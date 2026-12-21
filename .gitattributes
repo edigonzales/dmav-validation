@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.sqlite binary
+*.ili -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof,-space-before-tab
+*.xtf -text
+testsuite/examples/*/upstream/*.ini -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
+testsuite/examples/*/upstream/*.xtf -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof

@@ -1,0 +1,25 @@
+INTERLIS 2.4;
+
+!! Local typed variant of the Geowerkstatt GWRC02a rule.
+MODEL DMAV_BodenbedeckungGwr_Validierung_V1_1 (de)
+AT "https://github.com/edigonzales/dmav-validation"
+VERSION "2026-12-21" =
+    IMPORTS DMAV_Bodenbedeckung_V1_1, IliValidGwr_V1_0, DMAV_GwrRuntime_V1_0;
+
+    VIEW TOPIC Gwr =
+        DEPENDS ON DMAV_Bodenbedeckung_V1_1.Bodenbedeckung;
+        VIEW v_Bodenbedeckung
+            PROJECTION OF DMAV_Bodenbedeckung_V1_1.Bodenbedeckung.Bodenbedeckung;
+        =
+            ALL OF Bodenbedeckung;
+            !!@ name = GWRC02a
+            !!@ message="(GWRC02a) EGID existiert nicht im GWR";
+            !!@ message_de="(GWRC02a) EGID existiert nicht im GWR";
+            !!@ message_fr="(GWRC02a) L'EGID n'existe pas dans le RegBL";
+            !!@ message_it="(GWRC02a) L'EGID non esiste nel REA";
+            MANDATORY CONSTRAINT GWRC02a:
+                DEFINED(EGID) => IliValidGwr_V1_0.egidExistsInGWR(
+                    EGID, PARAMETER DMAV_GwrRuntime_V1_0.Municipality);
+        END v_Bodenbedeckung;
+    END Gwr;
+END DMAV_BodenbedeckungGwr_Validierung_V1_1.

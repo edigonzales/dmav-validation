@@ -1,0 +1,279 @@
+package guru.interlis.dmav;
+
+import com.sun.management.ThreadMXBean;
+import guru.interlis.execution.CancellationToken;
+import guru.interlis.model.QualifiedName;
+import guru.interlis.transfer.*;
+import guru.interlis.validation.*;
+import guru.interlis.validation.host.*;
+import guru.interlis.repository.DatasetIndex;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import guru.interlis.dmav.topology.DmavTopologyFunctions;
+import guru.interlis.validation.functions.ObjectPoolFunctions;
+import guru.interlis.validation.jts.JtsGeometryEngine;
+import guru.interlis.xtf24.Xtf24Reader;
+
+import java.io.ByteArrayInputStream;
+import java.lang.management.ManagementFactory;
+import java.nio.file.Files;
+import java.util.*;
+
+/** Compares validation plans on a shared transfer plan and XTF input. */
+class DmavBenchmark {
+    private static final CancellationToken TOKEN = CancellationToken.none();
+    private static final ThreadMXBean ALLOCATION = ManagementFactory.getPlatformMXBean(ThreadMXBean.class);
+
+    private static class Storage implements ValidationStorage, ValidationObjectTable {
+        final InMemoryValidationStorage delegate = new InMemoryValidationStorage();
+        int scans, loads;
+
+        public ValidationTable table(StorageArea area) { return delegate.table(area); }
+        public void close() { delegate.close(); }
+        public void checkpoint() { delegate.checkpoint(); }
+        public StorageUsage usage() { return delegate.usage(); }
+        public ValidationObjectTable objects() { return this; }
+        public boolean putIfAbsent(byte[] key, byte[] header, Optional<byte[]> payload) {
+            return delegate.objects().putIfAbsent(key, header, payload);
+        }
+        public Optional<byte[]> getHeader(byte[] key) { return delegate.objects().getHeader(key); }
+        public Optional<byte[]> getPayload(byte[] key) {
+            loads++;
+            return delegate.objects().getPayload(key);
+        }
+        public EntryCursor scanHeaders(byte[] start, Optional<byte[]> end) {
+            scans++;
+            return delegate.objects().scanHeaders(start, end);
+        }
+    }
+
+    private record Sample(long nanos, long allocated, long stored, int scans, int loads) { }
+
+    private static Sample run(TransferPlan transfer, ValidationPlan plan, byte[] input, boolean views) {
+        long bytes = ALLOCATION.getCurrentThreadAllocatedBytes();
+        long start = System.nanoTime();
+        try (var storage = new Storage();
+             var session = DatasetValidator.session(plan, DatasetOptions.defaults(), storage);
+             var reader = new Xtf24Reader(transfer, new ByteArrayInputStream(input))) {
+            session.readInput(new InputDescriptor(new InputId("test"), InputRole.PRIMARY), reader, TOKEN);
+            var report = session.finish(TOKEN);
+            long nanos = System.nanoTime() - start;
+            long allocated = ALLOCATION.getCurrentThreadAllocatedBytes() - bytes;
+            var constraints = report.coverage().constraints();
+            // In DMAV the base model checks one rule per feature and two per survey point.
+            long expected = 666 + 2 * 436 + (views ? 37 * 666 : 0);
+            long checked = 0, open = 0;
+            for (var entry : constraints) {
+                if (entry.status() == ValidationCoverage.ConstraintStatus.CHECKED) {
+                    checked += entry.occurrences();
+                } else if (entry.status() == ValidationCoverage.ConstraintStatus.MISSING_RUNTIME_CONTEXT
+                        && plan.declarationName(entry.constraint()).last().equals("CH054351")) {
+                    open += entry.occurrences();
+                } else throw new AssertionError(entry);
+            }
+            if (report.detectedViolations() != 0 || report.inspectedObjects() != 1122
+                    || checked != expected || open != (views ? 436 : 0)) {
+                throw new AssertionError(report.examples() + " " + constraints);
+            }
+            return new Sample(nanos, allocated, storage.usage().bytes(), storage.scans, storage.loads);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (ALLOCATION == null || !ALLOCATION.isThreadAllocatedMemorySupported()) {
+            throw new UnsupportedOperationException("Requires JVM thread allocation counters");
+        }
+        ALLOCATION.setThreadAllocatedMemoryEnabled(true);
+        if (Arrays.equals(args, new String[]{"--references"})) {
+            references();
+            return;
+        }
+        if (Arrays.equals(args, new String[]{"--einzelobjekte"})) {
+            einzelobjekte();
+            return;
+        }
+        if (Arrays.equals(args, new String[]{"--perimeter"}) || Arrays.equals(args, new String[]{"--land-cover"})) {
+            perimeter(args[0].equals("--land-cover"));
+            return;
+        }
+        throw new IllegalArgumentException("Expected --einzelobjekte, --perimeter, --land-cover or --references");
+    }
+
+    private static void references() throws Exception {
+        var dir = Models.HOME.resolve("testsuite");
+        var model = "DMAV_FixpunkteAVKategorie3_V1_1";
+        var checks = Models.profile("strict").validationModels(List.of(model));
+        var schema = Models.compile(Models.STRICT, checks);
+        var primary = schema.queries().findQualifiedName(QualifiedName.of(model));
+        var roots = TransferModels.withReferences(schema, List.of(model));
+        var transfer = ((TransferPlanningResult.Ready) TransferPlanner.plan(schema, TransferPlanner.Names.ORIGINAL, roots)).plan();
+        var bindings = Models.bindings(schema).withGeometry(JtsGeometryEngine.standard());
+        var plan = ((ValidationPlanningResult.Ready) ValidationPlanner.plan(transfer, ValidationProfile.DATASET,
+                bindings, primary, schema.rootModels())).plan();
+        var mappingReader = new ReferenceDataMapping.Reader(TOKEN);
+        var points = Models.DATA.resolve("FixpunkteKategorie3.xtf");
+        var zones = Models.DATA.resolve("Toleranzstufen.xtf").toRealPath();
+        measure(List.of("direct", "mapping", "ilidata"), 4, 9, mode -> {
+            long bytes = ALLOCATION.getCurrentThreadAllocatedBytes();
+            long start = System.nanoTime();
+            try (var storage = new Storage();
+                 var session = DatasetValidator.session(plan, DatasetOptions.defaults(), storage)) {
+                var observed = new PrimaryTopics(plan);
+                var index = new DatasetIndex(mode == 2 ? List.of(dir) : List.of(), TOKEN);
+                var mapping = mode == 0 ? null : mappingReader.read(List.of(dir.resolve(mode == 1
+                        ? "mappings/FixpunkteKategorie3.xtf" : "mappings/Fixpunkte-Katalog.xtf")), TOKEN);
+                try (var reader = new Xtf24Reader(transfer, Files.newInputStream(points))) {
+                    reader.observeEvents((e, token) -> {
+                        if (e instanceof TransferEvent.StartBasket b) observed.observe(InputRole.PRIMARY, b);
+                    });
+                    session.readInput(new InputDescriptor(new InputId("points"), InputRole.PRIMARY), reader, TOKEN);
+                }
+                var paths = mode == 0 ? List.of(zones) : ReferenceDataResolver.select(mapping, index, Optional.empty(),
+                        observed.names(), TOKEN).files();
+                if (!paths.equals(List.of(zones))) throw new AssertionError(paths);
+                for (Path path : paths) {
+                    try (var reader = new Xtf24Reader(transfer, Files.newInputStream(path))) {
+                        session.readInput(new InputDescriptor(new InputId("zones"), InputRole.REFERENCE), reader, TOKEN);
+                    }
+                }
+                var result = session.finish(TOKEN);
+                var sample = new Sample(System.nanoTime() - start, ALLOCATION.getCurrentThreadAllocatedBytes() - bytes,
+                        storage.usage().bytes(), storage.scans, storage.loads);
+                var rules = new HashSet<String>();
+                for (var count : result.coverage().constraints()) {
+                    var name = plan.declarationName(count.constraint());
+                    if (!name.toString().startsWith(checks.getFirst() + ".")) continue;
+                    rules.add(name.last());
+                    if (count.status() == ValidationCoverage.ConstraintStatus.CHECKED) continue;
+                    if (count.status() != ValidationCoverage.ConstraintStatus.UNDEFINED_BY_DATA ||
+                            !name.last().equals("CH031151") || count.occurrences() != 1) throw new AssertionError(count);
+                }
+                if (result.detectedDiagnostics() != 0 || result.inspectedObjects() != 119 || rules.size() != 22)
+                    throw new AssertionError(result.examples() + " " + rules);
+                return sample;
+            } catch (IOException problem) {
+                throw new UncheckedIOException(problem);
+            }
+        });
+    }
+
+    private static void einzelobjekte() throws Exception {
+        var dir = Models.DATA;
+        var model = "DMAV_Einzelobjekte_V1_1";
+        var checks = "DMAV_Einzelobjekte_Validierung_ElementCount_V1_1";
+        var schema = Models.compile(model, checks);
+        var primary = schema.queries().findQualifiedName(QualifiedName.of(model));
+        var additional = schema.queries().findQualifiedName(QualifiedName.of(checks));
+        var transfer = ((TransferPlanningResult.Ready) TransferPlanner.plan(schema, TransferPlanner.Names.ORIGINAL, primary)).plan();
+        var registry = new FunctionRegistry(schema);
+        new ObjectPoolFunctions().register(registry);
+        new DmavTopologyFunctions().register(registry);
+        var bindings = registry.bindings().withGeometry(JtsGeometryEngine.standard());
+        var plans = new ArrayList<ValidationPlan>();
+        for (var selection : List.of(List.<guru.interlis.model.SymbolRef>of(), additional)) {
+            var result = ValidationPlanner.plan(transfer, ValidationProfile.DATASET, bindings, primary, selection);
+            plans.add(((ValidationPlanningResult.Ready) result).plan());
+        }
+        var bytes = Files.readAllBytes(dir.resolve("Einzelobjekte.xtf"));
+        measure(List.of("baseline", checks), 5, 9, n -> run(transfer, plans.get(n), bytes, n != 0));
+    }
+
+    private static void perimeter(boolean landCover) throws Exception {
+        var dir = Models.DATA;
+        var checks = new ArrayList<String>();
+        var models = new ArrayList<String>();
+        var files = new ArrayList<byte[]>();
+        if (landCover) {
+            checks.addAll(List.of("DMAV_Bodenbedeckung_Validierung_V1_1", "DMAV_HoheitsgrenzenAV_Validierung_V1_0"));
+            models.addAll(List.of("DMAV_Bodenbedeckung_V1_1", "DMAV_HoheitsgrenzenAV_V1_0"));
+            files.add(Files.readAllBytes(dir.resolve("Bodenbedeckung.xtf")));
+            files.add(Files.readAllBytes(dir.resolve("HoheitsgrenzenAV.xtf")));
+        }
+        checks.addAll(List.of("DMAV_Toleranzstufen_Validierung_V1_1", "DMAV_Nomenklatur_Validierung_V1_1"));
+        models.addAll(List.of("DMAV_Toleranzstufen_V1_1", "DMAV_Nomenklatur_V1_1", "DMAV_Grundstuecke_V1_1"));
+        files.add(Files.readAllBytes(dir.resolve("Toleranzstufen.xtf")));
+        files.add(Files.readAllBytes(dir.resolve("Nomenklatur.xtf")));
+        files.add(Files.readAllBytes(dir.resolve("../references/dmav/Grundstuecke.xtf")));
+        if (landCover) {
+            models.add("DMAV_FixpunkteAVKategorie3_V1_1");
+            files.add(Files.readAllBytes(dir.resolve("FixpunkteKategorie3.xtf")));
+        }
+        var schema = Models.compile(Models.STRICT, checks);
+        var roots = models.stream().map(n -> schema.queries().findQualifiedName(QualifiedName.of(n)).getFirst()).toList();
+        var transfer = ((TransferPlanningResult.Ready) TransferPlanner.plan(schema, TransferPlanner.Names.ORIGINAL, roots)).plan();
+        var registry = new FunctionRegistry(schema);
+        new ObjectPoolFunctions().register(registry);
+        new DmavTopologyFunctions().register(registry);
+        var bindings = registry.bindings().withGeometry(JtsGeometryEngine.standard());
+        var plans = new ArrayList<ValidationPlan>();
+        var masks = landCover ? List.of(0, 1, 2, 3, 15) : List.of(0, 1, 2, 3);
+        for (var mask : masks) {
+            var views = java.util.stream.IntStream.range(0, checks.size()).filter(i -> (mask & (1 << i)) != 0)
+                    .mapToObj(checks::get).map(n -> schema.queries().findQualifiedName(QualifiedName.of(n)).getFirst()).toList();
+            var result = ValidationPlanner.plan(transfer, ValidationProfile.DATASET, bindings, roots.subList(0, checks.size()), views);
+            plans.add(((ValidationPlanningResult.Ready) result).plan());
+        }
+        var labels = landCover ? List.of("baseline", "Bodenbedeckung", "Hoheitsgrenzen", "both", "all four")
+                : List.of("baseline", "Toleranzstufen", "Nomenklatur", "both");
+        measure(labels, landCover ? 2 : 3, landCover ? 3 : 7, n -> {
+            var plan = plans.get(n);
+            long bytes = ALLOCATION.getCurrentThreadAllocatedBytes();
+            long start = System.nanoTime();
+            try (var storage = new Storage();
+                 var session = DatasetValidator.session(plan, DatasetOptions.defaults(), storage)) {
+                for (int i = 0; i < files.size(); i++) {
+                    var role = i >= checks.size() ? InputRole.REFERENCE : InputRole.PRIMARY;
+                    try (var reader = new Xtf24Reader(transfer, new ByteArrayInputStream(files.get(i)))) {
+                        session.readInput(new InputDescriptor(new InputId("input" + i), role), reader, TOKEN);
+                    }
+                }
+                var report = session.finish(TOKEN);
+                var sample = new Sample(System.nanoTime() - start, ALLOCATION.getCurrentThreadAllocatedBytes() - bytes,
+                        storage.usage().bytes(), storage.scans, storage.loads);
+                int actual = 0;
+                long missing = 0;
+                for (var count : report.coverage().constraints()) {
+                    var name = plan.declarationName(count.constraint()).last();
+                    if (name.equals("CH043452") && count.status() == ValidationCoverage.ConstraintStatus.MISSING_RUNTIME_CONTEXT) {
+                        missing += count.occurrences();
+                        continue;
+                    }
+                    if (count.status() != ValidationCoverage.ConstraintStatus.CHECKED) throw new AssertionError(count);
+                    int bit = switch (name) {
+                        case "CH043451" -> 1;
+                        case "CH113051" -> 2;
+                        case "CH160351" -> landCover ? 4 : 1;
+                        case "CH070951" -> landCover ? 8 : 2;
+                        default -> 0;
+                    };
+                    if (bit != 0 && count.occurrences() != 1) throw new AssertionError(count);
+                    actual |= bit;
+                }
+                if (actual != masks.get(n) || missing != (landCover && (actual & 1) != 0 ? 3861 : 0)
+                        || report.detectedDiagnostics() != 0 || report.inspectedObjects() != (landCover ? 5607 : 190)) {
+                    throw new AssertionError(report);
+                }
+                return sample;
+            }
+        });
+    }
+
+    private static void measure(List<String> names, int warmup, int runs, java.util.function.IntFunction<Sample> run) {
+        var samples = new Sample[names.size()][runs];
+        for (int r = 0; r < warmup + runs; r++) {
+            for (int j = 0; j < names.size(); j++) {
+                int n = (r + j) % names.size();
+                var sample = run.apply(n);
+                if (r >= warmup) samples[n][r - warmup] = sample;
+            }
+        }
+        for (int n = 0; n < names.size(); n++) {
+            var times = Arrays.stream(samples[n]).mapToLong(Sample::nanos).sorted().toArray();
+            var bytes = Arrays.stream(samples[n]).mapToLong(Sample::allocated).sorted().toArray();
+            var sample = samples[n][0];
+            System.out.printf(Locale.ROOT, "%s %.2f ms, %d bytes allocated, %d stored, %d scans, %d payload loads%n",
+                    names.get(n), times[runs / 2] / 1e6, bytes[runs / 2], sample.stored(), sample.scans(), sample.loads());
+        }
+    }
+}

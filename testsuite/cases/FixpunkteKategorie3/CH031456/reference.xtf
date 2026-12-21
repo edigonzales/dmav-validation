@@ -1,0 +1,34 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_Toleranzstufen_V1_1">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_Toleranzstufen_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>interlis-java</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <ns1:Toleranzstufen ili:bid="b0dd459e-8e72-4df4-a341-9f407158e87a">
+      <ns1:TSNachfuehrung ili:tid="45722b97-5a7a-4275-8632-13fc3c100c71">
+        <ns1:NBIdent>BE0200000115</ns1:NBIdent>
+        <ns1:Identifikator>conversion</ns1:Identifikator>
+        <ns1:Beschreibung>Conversion into DMAV</ns1:Beschreibung>
+        <ns1:GueltigerEintrag>2024-01-01T12:00:00</ns1:GueltigerEintrag>
+      </ns1:TSNachfuehrung>
+      <ns1:Toleranzstufe ili:tid="e2517917-9a7d-465a-9de3-b6f16fd234fe">
+        <ns1:NBIdent>BE0200000115</ns1:NBIdent>
+        <ns1:Identifikator>TS2-1</ns1:Identifikator>
+        <ns1:Geometrie>
+          <g:surface><g:exterior><g:polyline>
+            <g:coord><g:c1>2590251</g:c1><g:c2>1227955</g:c2></g:coord>
+            <g:coord><g:c1>2590261</g:c1><g:c2>1227955</g:c2></g:coord>
+            <g:coord><g:c1>2590261</g:c1><g:c2>1227965</g:c2></g:coord>
+            <g:coord><g:c1>2590251</g:c1><g:c2>1227965</g:c2></g:coord>
+            <g:coord><g:c1>2590251</g:c1><g:c2>1227955</g:c2></g:coord>
+          </g:polyline></g:exterior></g:surface>
+        </ns1:Geometrie>
+        <ns1:Toleranzstufe>TS3</ns1:Toleranzstufe>
+        <ns1:Fiktiv>false</ns1:Fiktiv>
+        <ns1:Entstehung ili:ref="45722b97-5a7a-4275-8632-13fc3c100c71" />
+      </ns1:Toleranzstufe>
+    </ns1:Toleranzstufen>
+  </ili:datasection>
+</ili:transfer>

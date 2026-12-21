@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+home=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+java=${JAVA_HOME:+$JAVA_HOME/bin/}java
+if [ -x "$home/runtime/bin/java" ]; then java="$home/runtime/bin/java"; fi
+exec "$java" "-Ddmav.home=$home" -cp "$home/lib/*" guru.interlis.dmav.Main "$@"

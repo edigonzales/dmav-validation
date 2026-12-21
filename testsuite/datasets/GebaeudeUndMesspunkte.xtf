@@ -1,0 +1,92 @@
+<i:transfer xmlns:i="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:g="http://www.interlis.ch/geometry/1.0"
+            xmlns="http://www.interlis.ch/xtf/2.4/DMAV_Bodenbedeckung_V1_1">
+  <i:headersection>
+    <i:models><i:model>DMAV_Bodenbedeckung_V1_1</i:model></i:models>
+    <i:sender>interlis-java</i:sender>
+  </i:headersection>
+  <i:datasection>
+    <Bodenbedeckung i:bid="ce3ff5f6-e63c-47ea-9137-000000000000">
+      <BBNachfuehrung i:tid="ce3ff5f6-e63c-47ea-9137-000000000001">
+        <NBIdent>BE0200000428</NBIdent>
+        <Identifikator>Test</Identifikator>
+        <Beschreibung>Gebäude</Beschreibung>
+        <GueltigerEintrag>2025-01-01T12:00:00</GueltigerEintrag>
+      </BBNachfuehrung>
+      <Bodenbedeckung i:tid="ce3ff5f6-e63c-47ea-9137-000000000002">
+        <Geometrie>
+          <g:surface><g:exterior><g:polyline>
+            <g:coord><g:c1>2600000</g:c1><g:c2>1200000</g:c2></g:coord>
+            <g:coord><g:c1>2600005</g:c1><g:c2>1200000</g:c2></g:coord>
+            <g:coord><g:c1>2600005</g:c1><g:c2>1200005</g:c2></g:coord>
+            <g:coord><g:c1>2600000</g:c1><g:c2>1200005</g:c2></g:coord>
+            <g:coord><g:c1>2600000</g:c1><g:c2>1200000</g:c2></g:coord>
+          </g:polyline></g:exterior></g:surface>
+        </Geometrie>
+        <Qualitaetsstandard>AV93</Qualitaetsstandard>
+        <Bodenbedeckungsart>Gebaeude</Bodenbedeckungsart>
+        <Fiktiv>false</Fiktiv>
+        <Objektstatus>real</Objektstatus>
+        <EGID>102</EGID>
+        <Entstehung i:ref="ce3ff5f6-e63c-47ea-9137-000000000001"/>
+      </Bodenbedeckung>
+      <Bodenbedeckung i:tid="ce3ff5f6-e63c-47ea-9137-000000000003">
+        <Geometrie>
+          <g:surface><g:exterior><g:polyline>
+            <g:coord><g:c1>2600010</g:c1><g:c2>1200000</g:c2></g:coord>
+            <g:coord><g:c1>2600015</g:c1><g:c2>1200000</g:c2></g:coord>
+            <g:coord><g:c1>2600015</g:c1><g:c2>1200005</g:c2></g:coord>
+            <g:coord><g:c1>2600010</g:c1><g:c2>1200005</g:c2></g:coord>
+            <g:coord><g:c1>2600010</g:c1><g:c2>1200000</g:c2></g:coord>
+          </g:polyline></g:exterior></g:surface>
+        </Geometrie>
+        <Qualitaetsstandard>AV93</Qualitaetsstandard>
+        <Bodenbedeckungsart>Gebaeude</Bodenbedeckungsart>
+        <Fiktiv>false</Fiktiv>
+        <Objektstatus>real</Objektstatus>
+        <EGID>103</EGID>
+        <Entstehung i:ref="ce3ff5f6-e63c-47ea-9137-000000000001"/>
+      </Bodenbedeckung>
+      <Bodenbedeckung i:tid="ce3ff5f6-e63c-47ea-9137-000000000004">
+        <Geometrie>
+          <g:surface><g:exterior><g:polyline>
+            <g:coord><g:c1>2600001</g:c1><g:c2>1200001</g:c2></g:coord>
+            <g:coord><g:c1>2600004</g:c1><g:c2>1200001</g:c2></g:coord>
+            <g:coord><g:c1>2600004</g:c1><g:c2>1200004</g:c2></g:coord>
+            <g:coord><g:c1>2600001</g:c1><g:c2>1200004</g:c2></g:coord>
+            <g:coord><g:c1>2600001</g:c1><g:c2>1200001</g:c2></g:coord>
+          </g:polyline></g:exterior></g:surface>
+        </Geometrie>
+        <Qualitaetsstandard>AV93</Qualitaetsstandard>
+        <Bodenbedeckungsart>Gebaeude</Bodenbedeckungsart>
+        <Fiktiv>false</Fiktiv>
+        <Objektstatus>projektiert</Objektstatus>
+        <EGID>104</EGID>
+        <Entstehung i:ref="ce3ff5f6-e63c-47ea-9137-000000000001"/>
+      </Bodenbedeckung>
+      <Messpunkt i:tid="ce3ff5f6-e63c-47ea-9137-000000000005">
+        <Geometrie><g:coord><g:c1>2600000.000</g:c1><g:c2>1200000</g:c2></g:coord></Geometrie>
+        <Lagegenauigkeit>0.04</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <IstExaktDefiniert>true</IstExaktDefiniert>
+      </Messpunkt>
+      <Messpunkt i:tid="ce3ff5f6-e63c-47ea-9137-000000000006">
+        <Geometrie><g:coord><g:c1>2600001</g:c1><g:c2>1200000</g:c2></g:coord></Geometrie>
+        <Lagegenauigkeit>0.04</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <IstExaktDefiniert>true</IstExaktDefiniert>
+      </Messpunkt>
+      <Messpunkt i:tid="ce3ff5f6-e63c-47ea-9137-000000000007">
+        <Geometrie><g:coord><g:c1>2600002</g:c1><g:c2>1200000</g:c2></g:coord></Geometrie>
+        <Lagegenauigkeit>0.04</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <IstExaktDefiniert>true</IstExaktDefiniert>
+      </Messpunkt>
+      <Messpunkt i:tid="ce3ff5f6-e63c-47ea-9137-000000000008">
+        <Geometrie><g:coord><g:c1>2600001.001</g:c1><g:c2>1200000</g:c2></g:coord></Geometrie>
+        <Lagegenauigkeit>0.04</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <IstExaktDefiniert>true</IstExaktDefiniert>
+      </Messpunkt>
+    </Bodenbedeckung>
+  </i:datasection>
+</i:transfer>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TRANSFER xmlns="http://www.interlis.ch/INTERLIS2.3">
+  <HEADERSECTION SENDER="dmav-validation" VERSION="2.3">
+    <MODELS><MODEL NAME="DatasetIdx16" VERSION="2018-11-21" URI="mailto:ce@eisenhutinformatik.ch"/></MODELS>
+  </HEADERSECTION>
+  <DATASECTION>
+    <DatasetIdx16.DataIndex BID="b1">
+      <DatasetIdx16.DataIndex.DatasetMetadata TID="d1">
+        <id>dmav.test.toleranzstufen</id>
+        <version>1.0</version>
+        <publishingDate>2026-12-21</publishingDate>
+        <owner>https://github.com/edigonzales/dmav-validation</owner>
+        <files>
+          <DatasetIdx16.DataFile>
+            <fileFormat>application/interlis+xml;version=2.4</fileFormat>
+            <file><DatasetIdx16.File><path>datasets/Toleranzstufen.xtf</path></DatasetIdx16.File></file>
+          </DatasetIdx16.DataFile>
+        </files>
+      </DatasetIdx16.DataIndex.DatasetMetadata>
+      <DatasetIdx16.DataIndex.DatasetMetadata TID="d2">
+        <id>dmav.test.grundstuecke</id>
+        <version>1.0</version>
+        <publishingDate>2026-12-21</publishingDate>
+        <owner>https://github.com/edigonzales/dmav-validation</owner>
+        <files>
+          <DatasetIdx16.DataFile>
+            <fileFormat>application/interlis+xml;version=2.4</fileFormat>
+            <file><DatasetIdx16.File><path>references/dmav/Grundstuecke.xtf</path></DatasetIdx16.File></file>
+          </DatasetIdx16.DataFile>
+        </files>
+      </DatasetIdx16.DataIndex.DatasetMetadata>
+      <DatasetIdx16.DataIndex.DatasetMetadata TID="d3">
+        <id>dmav.test.mapping</id>
+        <version>1.0</version>
+        <publishingDate>2026-12-21</publishingDate>
+        <owner>https://github.com/edigonzales/dmav-validation</owner>
+        <files>
+          <DatasetIdx16.DataFile>
+            <fileFormat>application/interlis+xml;version=2.4</fileFormat>
+            <file><DatasetIdx16.File><path>mappings/Grundbestand-Katalog.xtf</path></DatasetIdx16.File></file>
+          </DatasetIdx16.DataFile>
+        </files>
+      </DatasetIdx16.DataIndex.DatasetMetadata>
+    </DatasetIdx16.DataIndex>
+  </DATASECTION>
+</TRANSFER>

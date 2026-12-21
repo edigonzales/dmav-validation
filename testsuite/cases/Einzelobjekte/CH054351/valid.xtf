@@ -1,0 +1,31 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_Einzelobjekte_V1_1">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_Einzelobjekte_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>ili2fme-7.3.4-bb03f172c2e34df93b207e37204252813cf349f9</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <ns1:Einzelobjekte ili:bid="39aa2dfa-85b8-43f7-b7a4-58ec8a748e6e">
+      <ns1:EONachfuehrung ili:tid="9dca4dca-d89e-4d98-bce6-029858b91683">
+        <ns1:NBIdent>BE0200000428</ns1:NBIdent>
+        <ns1:Identifikator>202000005</ns1:Identifikator>
+        <ns1:Beschreibung>Premier relevé/Renouvellement</ns1:Beschreibung>
+        <ns1:GueltigerEintrag>2020-03-26T12:00:00</ns1:GueltigerEintrag>
+      </ns1:EONachfuehrung>
+      <ns1:Messpunkt ili:tid="d2796812-72c8-4d87-9a5a-987b9d0ed52c">
+        <ns1:Nummer>8592420072</ns1:Nummer>
+        <ns1:Geometrie>
+          <g:coord>
+            <g:c1>2585908.6</g:c1>
+            <g:c2>1224247.8</g:c2>
+          </g:coord>
+        </ns1:Geometrie>
+        <ns1:Lagegenauigkeit>0.05</ns1:Lagegenauigkeit>
+        <ns1:IstLagezuverlaessig>true</ns1:IstLagezuverlaessig>
+        <ns1:IstExaktDefiniert>true</ns1:IstExaktDefiniert>
+        <ns1:Entstehung ili:ref="9dca4dca-d89e-4d98-bce6-029858b91683" />
+      </ns1:Messpunkt>
+    </ns1:Einzelobjekte>
+  </ili:datasection>
+</ili:transfer>

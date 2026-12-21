@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ili:transfer xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS"
+              xmlns="http://www.interlis.ch/xtf/2.4/IliVRefData_V1_0">
+  <ili:headersection>
+    <ili:models><ili:model>IliVRefData_V1_0</ili:model></ili:models>
+    <ili:sender>dmav-validation</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <Mapping ili:bid="cbea161a-e19f-4323-8664-0645b84ea7d0">
+      <RefData ili:tid="r1">
+        <topic>DMAV_Nomenklatur_V1_1.Nomenklatur</topic>
+        <refdata>file:../references/synthetic/Liegenschaft.xtf</refdata>
+      </RefData>
+    </Mapping>
+  </ili:datasection>
+</ili:transfer>

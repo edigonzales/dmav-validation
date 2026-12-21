@@ -1,0 +1,10 @@
+INTERLIS 2.4;
+
+MODEL DMAV_GwrRuntime_V1_0
+AT "https://github.com/edigonzales/dmav-validation"
+VERSION "2026-12-21" =
+    IMPORTS IliValidGwr_V1_0;
+
+    PARAMETER
+        Municipality : IliValidGwr_V1_0.MunicipalityId;
+END DMAV_GwrRuntime_V1_0.

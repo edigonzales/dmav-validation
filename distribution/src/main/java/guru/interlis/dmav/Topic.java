@@ -1,0 +1,24 @@
+package guru.interlis.dmav;
+
+import java.util.Arrays;
+
+/** Short names for the supported DMAV primary models. */
+enum Topic {
+    Bodenbedeckung("DMAV_Bodenbedeckung_V1_1"),
+    HoheitsgrenzenAV("DMAV_HoheitsgrenzenAV_V1_0"),
+    Einzelobjekte("DMAV_Einzelobjekte_V1_1"),
+    Toleranzstufen("DMAV_Toleranzstufen_V1_1"),
+    Nomenklatur("DMAV_Nomenklatur_V1_1"),
+    FixpunkteKategorie3("DMAV_FixpunkteAVKategorie3_V1_1");
+
+    final String data;
+
+    Topic(String data) {
+        this.data = data;
+    }
+
+    static Topic named(String name) {
+        return Arrays.stream(values()).filter(t -> t.name().equalsIgnoreCase(name) || t.data.equals(name))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Unsupported DMAV topic " + name));
+    }
+}

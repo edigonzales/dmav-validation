@@ -1,0 +1,35 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_Einzelobjekte_V1_1">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_Einzelobjekte_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>ili2fme-7.3.4-bb03f172c2e34df93b207e37204252813cf349f9</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <ns1:Einzelobjekte ili:bid="39aa2dfa-85b8-43f7-b7a4-58ec8a748e6e">
+      <ns1:EONachfuehrung ili:tid="9dca4dca-d89e-4d98-bce6-029858b91683">
+        <ns1:NBIdent>BE0200000428</ns1:NBIdent>
+        <ns1:Identifikator>202000005</ns1:Identifikator>
+        <ns1:Beschreibung>Premier relevé/Renouvellement</ns1:Beschreibung>
+        <ns1:GueltigerEintrag>2020-03-26T12:00:00</ns1:GueltigerEintrag>
+      </ns1:EONachfuehrung>
+      <ns1:Einzelobjekt ili:tid="92543db1-a320-430e-8d94-9e04f0f0ecfb">
+        <ns1:Qualitaetsstandard>AV93</ns1:Qualitaetsstandard>
+        <ns1:Einzelobjektart>Schwelle</ns1:Einzelobjektart>
+        <ns1:Punktelement>
+          <ns1:Punktelement>
+            <ns1:Geometrie>
+              <g:coord>
+                <g:c1>2589151.51</g:c1>
+                <g:c2>1226802.65</g:c2>
+              </g:coord>
+            </ns1:Geometrie>
+            <ns1:SymbolOri>100.0</ns1:SymbolOri>
+          </ns1:Punktelement>
+        </ns1:Punktelement>
+        <ns1:Objektstatus>real</ns1:Objektstatus>
+        <ns1:Entstehung ili:ref="9dca4dca-d89e-4d98-bce6-029858b91683" />
+      </ns1:Einzelobjekt>
+    </ns1:Einzelobjekte>
+  </ili:datasection>
+</ili:transfer>

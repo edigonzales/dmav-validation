@@ -1,0 +1,63 @@
+<i:transfer xmlns:i="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:g="http://www.interlis.ch/geometry/1.0">
+  <i:headersection>
+    <i:models><i:model>FixpunkteLV_V1_0</i:model><i:model>KGKCGC_FPDS2_V1_1</i:model></i:models>
+    <i:sender>interlis-java</i:sender>
+  </i:headersection>
+  <i:datasection>
+    <FixpunkteLV xmlns="http://www.interlis.ch/xtf/2.4/FixpunkteLV_V1_0" i:bid="ce3ff5f6-e63c-47ea-9137-000000000010">
+      <LFP1 i:tid="ce3ff5f6-e63c-47ea-9137-000000000011">
+        <NBIDENT>BE0200000428</NBIDENT>
+        <Nummer>Test1</Nummer>
+        <Geometrie><g:coord><g:c1>2600000</g:c1><g:c2>1200000</g:c2></g:coord></Geometrie>
+        <Lagegenauigkeit>0.01</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <Begehbar>true</Begehbar>
+      </LFP1>
+    </FixpunkteLV>
+    <FPDS2 xmlns="http://www.interlis.ch/xtf/2.4/KGKCGC_FPDS2_V1_1" i:bid="ce3ff5f6-e63c-47ea-9137-000000000012">
+      <UebersichtGeodienst i:tid="ce3ff5f6-e63c-47ea-9137-000000000020">
+        <Bezeichnung>Test</Bezeichnung><URL>https://example.org/</URL>
+      </UebersichtGeodienst>
+      <UebersichtMassstab i:tid="ce3ff5f6-e63c-47ea-9137-000000000021"><Massstabszahl>1000.0</Massstabszahl></UebersichtMassstab>
+      <Zustaendigkeit i:tid="ce3ff5f6-e63c-47ea-9137-000000000022"><Kanton>BE</Kanton><Name>Test</Name></Zustaendigkeit>
+      <Fixpunkt i:tid="ce3ff5f6-e63c-47ea-9137-000000000023">
+        <Art>LFP2</Art>
+        <Begehbarkeit>begehbar</Begehbarkeit>
+        <GNSSSichtbarkeit>gut</GNSSSichtbarkeit>
+        <NBIdent>BE0200000428</NBIdent>
+        <Nummer>Test2</Nummer>
+        <ProtokollSprache>deutsch</ProtokollSprache>
+        <SymbolOri>0.0</SymbolOri>
+        <TSP>false</TSP>
+        <Unterhaltsstrategie>aktiv</Unterhaltsstrategie>
+        <UG i:ref="ce3ff5f6-e63c-47ea-9137-000000000020"/><UM i:ref="ce3ff5f6-e63c-47ea-9137-000000000021"/><ZS i:ref="ce3ff5f6-e63c-47ea-9137-000000000022"/>
+      </Fixpunkt>
+      <FixpunkteNachfuehrung i:tid="ce3ff5f6-e63c-47ea-9137-000000000024">
+        <Beschreibung>Test</Beschreibung>
+        <DatumEroeffnung>2025-01-01</DatumEroeffnung>
+        <Identifikator>Test</Identifikator>
+        <NBIdent>BE0200000428</NBIdent>
+        <Status>abgeschlossen</Status>
+      </FixpunkteNachfuehrung>
+      <FixpunktVersion i:tid="ce3ff5f6-e63c-47ea-9137-000000000025">
+        <Geometrie><g:coord><g:c1>2600001</g:c1><g:c2>1200000</g:c2></g:coord></Geometrie>
+        <Koordinatenbestimmung>gemessen_LV95</Koordinatenbestimmung>
+        <LageGen>0.01</LageGen>
+        <LageZuv>ja</LageZuv>
+        <Punktzeichen>Stein</Punktzeichen>
+        <FP i:ref="ce3ff5f6-e63c-47ea-9137-000000000023"/>
+        <FPN i:ref="ce3ff5f6-e63c-47ea-9137-000000000024"/>
+      </FixpunktVersion>
+      <FixpunktVersion i:tid="ce3ff5f6-e63c-47ea-9137-000000000026">
+        <Geometrie><g:coord><g:c1>2600002</g:c1><g:c2>1200000</g:c2></g:coord></Geometrie>
+        <UntergegangenAm>2025-02-01</UntergegangenAm>
+        <Koordinatenbestimmung>gemessen_LV95</Koordinatenbestimmung>
+        <LageGen>0.01</LageGen>
+        <LageZuv>ja</LageZuv>
+        <Punktzeichen>Stein</Punktzeichen>
+        <FP i:ref="ce3ff5f6-e63c-47ea-9137-000000000023"/>
+        <FPN i:ref="ce3ff5f6-e63c-47ea-9137-000000000024"/>
+      </FixpunktVersion>
+    </FPDS2>
+  </i:datasection>
+</i:transfer>

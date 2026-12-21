@@ -1,0 +1,179 @@
+package guru.interlis.dmav;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamConstants;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.DriverManager;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static guru.interlis.dmav.Models.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class DistributionTest {
+    private static final List<String> DATASET = List.of("--refdata", "../references/dmav/Grundstuecke.xtf",
+            "FixpunkteKategorie3.xtf", "Toleranzstufen.xtf", "Nomenklatur.xtf",
+            "Einzelobjekte.xtf", "Bodenbedeckung.xtf", "HoheitsgrenzenAV.xtf");
+
+    @Test
+    void referenceTransferContainsTheCompleteLandBasket() throws Exception {
+        int count = 0;
+        try (var stream = Files.newInputStream(DATA.resolve("../references/dmav/Grundstuecke.xtf"))) {
+            var reader = XMLInputFactory.newDefaultFactory().createXMLStreamReader(stream);
+            while (reader.hasNext()) {
+                if (reader.next() == XMLStreamConstants.START_ELEMENT
+                        && reader.getAttributeValue("http://www.interlis.ch/xtf/2.4/INTERLIS", "tid") != null) count++;
+            }
+            reader.close();
+        }
+        assertEquals(12_582, count);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"memory", "mvstore", "file-pool"})
+    void sixModelDatasetPreservesCoverageAndOnlyTwoOpenRules(String storage) throws Exception {
+        var args = new ArrayList<>(List.of("--storage", storage));
+        args.addAll(DATASET);
+        assertCoverage(args, false);
+    }
+
+    @Test
+    void syntheticRegisterCoversAllBuildingIdsWhileBothPointRulesRemainOpen(@TempDir Path temp) throws Exception {
+        // Only checks profile integration. Independent EGIDs and wrong municipalities use separate FULL cases.
+        var database = temp.resolve("test register.sqlite");
+        try (var db = DriverManager.getConnection("jdbc:sqlite:" + database);
+             var statement = db.createStatement();
+             var stream = Files.newInputStream(DATA.resolve("Bodenbedeckung.xtf"))) {
+            statement.execute("CREATE TABLE building (EGID INTEGER PRIMARY KEY, GGDENR INTEGER NOT NULL)");
+            try (var insert = db.prepareStatement("INSERT INTO building VALUES (?, 449)")) {
+                var reader = XMLInputFactory.newDefaultFactory().createXMLStreamReader(stream);
+                while (reader.hasNext()) {
+                    if (reader.next() == XMLStreamConstants.START_ELEMENT && reader.getLocalName().equals("EGID")) {
+                        insert.setInt(1, Integer.parseInt(reader.getElementText()));
+                        insert.addBatch();
+                    }
+                }
+                reader.close();
+                db.setAutoCommit(false);
+                assertEquals(863, insert.executeBatch().length);
+                db.commit();
+            }
+        }
+        var args = new ArrayList<>(List.of("--profile", "strict-gwr", "--scope", "449", "--gwr", database.toString()));
+        args.addAll(DATASET);
+        assertCoverage(args, true);
+    }
+
+    private void assertCoverage(List<String> args, boolean gwr) throws Exception {
+        var report = Validator.dmav(5, args);
+        assertEquals(6848, report.get("objects").getAsInt());
+        assertEquals(0, report.get("violations").getAsInt());
+        assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
+        assertEquals(2, report.getAsJsonArray("unchecked").size());
+        var rules = new HashSet<String>();
+        var missing = new HashMap<String,Integer>();
+        var undefined = new HashMap<String,Integer>();
+        for (var entry : report.getAsJsonArray("viewConstraints")) {
+            var row = entry.getAsJsonObject();
+            var name = row.get("constraint").getAsString();
+            if (!name.contains("_Validierung_")) continue;
+            var rule = name.substring(name.lastIndexOf('.') + 1);
+            rules.add(rule);
+            int count = row.get("occurrences").getAsInt();
+            switch (row.get("status").getAsString()) {
+                case "CHECKED" -> assertTrue(count > 0);
+                case "MISSING_RUNTIME_CONTEXT" -> missing.merge(rule, count, Integer::sum);
+                case "UNDEFINED_BY_DATA" -> undefined.merge(rule, count, Integer::sum);
+                default -> fail(row.toString());
+            }
+        }
+        var cases = HOME.resolve("testsuite/cases");
+        try (var paths = Files.walk(cases, 2)) {
+            assertEquals(paths.filter(Files::isDirectory).filter(p -> p.getNameCount() == cases.getNameCount() + 2)
+                    .map(p -> p.getFileName().toString()).filter(id -> gwr || !id.startsWith("GWRC"))
+                    .collect(Collectors.toSet()), rules);
+        }
+        assertEquals(gwr ? 71 : 69, rules.size());
+        assertEquals(Map.of("CH043452", 3861, "CH054351", 436), missing);
+        assertEquals(Map.of("CH031151", 1), undefined);
+    }
+
+    @Test
+    void localGwrProfileLoadsBothPluginsAndPreservesTheFailingObject() {
+        var report = Validator.dmav(1, List.of("--profile", "strict-gwr", "--scope", "449",
+                "--gwr", "../references/gwr/buildings.sqlite", "--refdata", "../references/synthetic/Liegenschaft.xtf",
+                "../cases/Bodenbedeckung/GWRC02a/valid.xtf", "../cases/Einzelobjekte/GWRC02c/invalid.xtf"));
+        assertTrue(report.getAsJsonArray("unchecked").isEmpty());
+        assertEquals(1, report.get("violations").getAsInt());
+        var diagnostic = report.getAsJsonArray("diagnostics").get(0).getAsJsonObject();
+        assertEquals("GWRC02c", diagnostic.getAsJsonObject("ruleLocation").get("declaration").getAsString());
+        assertEquals("92543db1-a320-430e-8d94-9e04f0f0ecfb", diagnostic.getAsJsonObject("location").get("tid").getAsString());
+    }
+
+    @Test
+    void genericValidatorHasNoImplicitTopologyProvider() {
+        var report = Validator.invoke(DATA, 5, List.of("--offline", "--json", "--repository", STRICT.toString(),
+                "--config", HOME.resolve("config/dmav.ini").toString(), "--refdata", "Toleranzstufen.xtf",
+                "FixpunkteKategorie3.xtf"));
+        var unchecked = report.getAsJsonArray("unchecked");
+        assertEquals(20, unchecked.size());
+        for (var gap : unchecked) assertTrue(gap.getAsString().contains("isInside"), gap::toString);
+    }
+
+    @Test
+    void ownConfigurationIsTheOnlyEntryPointAndMayInheritThePackagedProfile(@TempDir Path dir) throws Exception {
+        var user = dir.resolve("custom.ini");
+        Files.writeString(user, "[interlis.validator]\nscope=449");
+        var args = List.of("--explain-config", "--config", user.toString(), "FixpunkteKategorie3.xtf");
+        var own = Validator.dmav(0, args);
+        assertEquals(0, own.getAsJsonArray("validationModels").size());
+        Files.writeString(user, "[CONFIGURATION]\nbaseConfig=ilidata:dmav.validation.strict.v1_1");
+        var inherited = Validator.dmav(0, args);
+        assertEquals(1, inherited.getAsJsonArray("validationModels").size());
+        assertEquals("DMAV_FixpunkteKategorie3_Validierung_V1_1",
+                inherited.getAsJsonArray("validationModels").get(0).getAsString());
+        var gwr = Validator.dmav(0, List.of("--profile", "strict-gwr", "--explain-config", "--model", "Einzelobjekte"));
+        assertEquals(2, gwr.getAsJsonArray("validationModels").size());
+    }
+
+    @Test
+    void solothurnExampleUsesOnlyTheConfiguredMunicipalityAndLocalCatalogue() {
+        var args = List.of("--config", "../examples/sogis/fixpunkte.ini", "--data-repository", "..",
+                "--scope", "449", "FixpunkteKategorie3.xtf");
+        var report = Validator.dmav(0, args);
+        assertEquals(119, report.get("objects").getAsInt());
+        assertEquals(1, report.getAsJsonArray("mappedReferences").size());
+        assertEquals("449", report.get("validationScope").getAsString());
+        var other = new ArrayList<>(args);
+        other.set(other.indexOf("449"), "450");
+        var incomplete = Validator.dmav(5, other);
+        assertFalse(incomplete.get("completed").getAsBoolean());
+        assertFalse(incomplete.has("violations"));
+    }
+
+    @Test
+    void mappingAndLocalCatalogueSelectTheSameLandDataset() throws Exception {
+        var mapped = new ArrayList<>(List.of("--config", "../examples/geowerkstatt/meta.ini",
+                "--scope", "449", "--data-repository", ".."));
+        mapped.addAll(DATASET.subList(2, DATASET.size()));
+        assertCoverage(mapped, false);
+        var directMapping = new ArrayList<>(List.of("--refmapping", "../mappings/Grundbestand-Lokal.xtf",
+                "--scope", "449"));
+        directMapping.addAll(DATASET.subList(2, DATASET.size()));
+        assertCoverage(directMapping, false);
+    }
+
+    @Test
+    void frenchMessageComesFromTheOriginalModel() {
+        var report = Validator.dmav(1, List.of("--language", "fr", "--refmapping",
+                "../mappings/FixpunkteKategorie3.xtf", "../cases/FixpunkteKategorie3/CH031151/invalid.xtf"));
+        assertEquals("(CH031151) GeometrieAltitude ne peut pas être égale à 0.0",
+                report.getAsJsonArray("diagnostics").get(0).getAsJsonObject().get("message").getAsString());
+    }
+}

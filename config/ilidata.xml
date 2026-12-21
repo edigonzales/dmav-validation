@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TRANSFER xmlns="http://www.interlis.ch/INTERLIS2.3">
+  <HEADERSECTION SENDER="dmav-validation" VERSION="2.3">
+    <MODELS><MODEL NAME="DatasetIdx16" VERSION="2018-11-21" URI="mailto:ce@eisenhutinformatik.ch"/></MODELS>
+  </HEADERSECTION>
+  <DATASECTION>
+    <DatasetIdx16.DataIndex BID="b1">
+      <DatasetIdx16.DataIndex.DatasetMetadata TID="d1">
+        <id>dmav.validation.strict.v1_1</id>
+        <version>1.0</version>
+        <publishingDate>2026-12-21</publishingDate>
+        <owner>https://github.com/edigonzales/dmav-validation</owner>
+        <files>
+          <DatasetIdx16.DataFile>
+            <fileFormat>text/plain</fileFormat>
+            <file><DatasetIdx16.File><path>dmav.ini</path></DatasetIdx16.File></file>
+          </DatasetIdx16.DataFile>
+        </files>
+      </DatasetIdx16.DataIndex.DatasetMetadata>
+      <DatasetIdx16.DataIndex.DatasetMetadata TID="d2">
+        <id>dmav.validation.strict-gwr.v1_1</id>
+        <version>1.0</version>
+        <publishingDate>2026-12-21</publishingDate>
+        <owner>https://github.com/edigonzales/dmav-validation</owner>
+        <files>
+          <DatasetIdx16.DataFile>
+            <fileFormat>text/plain</fileFormat>
+            <file><DatasetIdx16.File><path>dmav-gwr.ini</path></DatasetIdx16.File></file>
+          </DatasetIdx16.DataFile>
+        </files>
+      </DatasetIdx16.DataIndex.DatasetMetadata>
+    </DatasetIdx16.DataIndex>
+  </DATASECTION>
+</TRANSFER>

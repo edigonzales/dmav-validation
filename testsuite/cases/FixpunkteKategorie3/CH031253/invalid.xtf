@@ -1,0 +1,52 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_FixpunkteAVKategorie3_V1_1" xmlns:ns3="http://www.interlis.ch/xtf/2.4/DMAVTYM_Grafik_V1_0">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_FixpunkteAVKategorie3_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>ili2fme-7.3.4-bb03f172c2e34df93b207e37204252813cf349f9</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <ns1:FixpunkteAVKategorie3 ili:bid="1331ee4d-9b33-466e-98a1-82eb52ed9c82">
+      <ns1:LFP3Nachfuehrung ili:tid="df419b12-454a-4e3b-a5d8-836cceedaff5">
+        <ns1:NBIdent>BE0200000428</ns1:NBIdent>
+        <ns1:Identifikator>202000005</ns1:Identifikator>
+        <ns1:Beschreibung>Premier relevé/Renouvellement</ns1:Beschreibung>
+        <ns1:GueltigerEintrag>2020-03-30T12:00:00</ns1:GueltigerEintrag>
+      </ns1:LFP3Nachfuehrung>
+      <ns1:LFP3 ili:tid="ce59ae4d-719f-4a84-875e-8327b8173b3e">
+        <ns1:NBIdent>BE0200000115</ns1:NBIdent>
+        <ns1:Nummer>47000068</ns1:Nummer>
+        <ns1:LFPArt>LFP3</ns1:LFPArt>
+        <ns1:Geometrie>
+          <g:coord>
+            <g:c1>2590256.451</g:c1>
+            <g:c2>1227960.472</g:c2>
+          </g:coord>
+        </ns1:Geometrie>
+        <ns1:Hoehengeometrie>1075.184</ns1:Hoehengeometrie>
+        <ns1:Lagegenauigkeit>0.150</ns1:Lagegenauigkeit>
+        <ns1:IstLagezuverlaessig>true</ns1:IstLagezuverlaessig>
+        <ns1:Hoehengenauigkeit>0.04</ns1:Hoehengenauigkeit>
+        <ns1:IstHoehenzuverlaessig>true</ns1:IstHoehenzuverlaessig>
+        <ns1:Punktzeichen>Bolzen</ns1:Punktzeichen>
+        <ns1:Grenzpunktfunktion>keine</ns1:Grenzpunktfunktion>
+        <ns1:AktiverUnterhalt>true</ns1:AktiverUnterhalt>
+        <ns1:SymbolOri>0.0</ns1:SymbolOri>
+        <ns1:Textposition>
+          <ns3:Textposition>
+            <ns3:Position>
+              <g:coord>
+                <g:c1>2590257.451</g:c1>
+                <g:c2>1227961.472</g:c2>
+              </g:coord>
+            </ns3:Position>
+            <ns3:Orientierung>100.0</ns3:Orientierung>
+            <ns3:HReferenzpunkt>Left</ns3:HReferenzpunkt>
+            <ns3:VReferenzpunkt>Bottom</ns3:VReferenzpunkt>
+          </ns3:Textposition>
+        </ns1:Textposition>
+        <ns1:Entstehung ili:ref="df419b12-454a-4e3b-a5d8-836cceedaff5" />
+      </ns1:LFP3>
+    </ns1:FixpunkteAVKategorie3>
+  </ili:datasection>
+</ili:transfer>

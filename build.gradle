@@ -1,0 +1,192 @@
+import java.security.MessageDigest
+
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+version = '0.1.0-SNAPSHOT'
+
+allprojects {
+    group = 'guru.interlis.dmav'
+    plugins.withId('java') {
+        java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+        tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+    }
+}
+
+def validator = file(providers.gradleProperty('validatorHome')
+        .orElse('../interlis-java/interlis-validator-cli/build/install/interlis-validator').get())
+def checkValidator = tasks.register('checkValidator') {
+    doLast {
+        if (!new File(validator, 'bin/interlis-validator').isFile() || !new File(validator, 'lib').isDirectory())
+            throw new GradleException('Build :interlis-validator-cli:installDist or supply -PvalidatorHome=…')
+    }
+}
+subprojects {
+    tasks.withType(JavaCompile).configureEach { dependsOn checkValidator }
+}
+def libraries = fileTree(new File(validator, 'lib')) { include '*.jar' }
+ext.validatorApi = libraries.matching {
+    include 'interlis-validation-?.*.jar', 'interlis-model-*.jar', 'interlis-transfer-*.jar'
+}
+def sdk = libraries.matching { exclude 'interlis-validator-cli-*' }
+def profiles = layout.buildDirectory.dir('profiles')
+def topology = project(':dmav-topology')
+evaluationDependsOn(topology.path)
+def gwr = project(':ilivalid-gwr')
+evaluationDependsOn(gwr.path)
+sourceSets {
+    main.java.srcDirs = ['distribution/src/main/java']
+    test.java.srcDirs = ['integration-tests/src/test/java', 'integration-tests/src/shared/java']
+    benchmark.java.srcDirs = ['benchmarks', 'integration-tests/src/shared/java']
+}
+dependencies {
+    testImplementation sdk
+    testImplementation project(':ilivalid-gwr')
+    testImplementation project(':dmav-topology')
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'org.junit.platform:junit-platform-console'
+    benchmarkImplementation sdk
+    benchmarkImplementation project(':dmav-topology')
+}
+
+tasks.register('verifyModels') {
+    inputs.dir('models/upstream')
+    inputs.file('models/SHA256SUMS')
+    doLast {
+        def expected = file('models/SHA256SUMS').readLines().collectEntries {
+            def (hash, name) = it.split('  ', 2)
+            [(file(name)): hash]
+        }
+        if (expected.keySet() != fileTree('models/upstream').matching { include '**/*.ili' }.files)
+            throw new GradleException('Unexpected upstream model inventory')
+        expected.each { source, hash ->
+            if (MessageDigest.getInstance('SHA-256').digest(source.bytes).encodeHex().toString() != hash)
+                throw new GradleException("Upstream model changed: $source")
+        }
+    }
+}
+
+def modelProfiles = tasks.register('modelProfiles', Sync) {
+    dependsOn 'verifyModels'
+    into profiles
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    ['original', 'strict', 'strict-gwr', 'geowerkstatt'].each { profile ->
+        into(profile) {
+            from('models/upstream/dependencies', 'models/upstream/ilitools', 'models/upstream/gwr')
+            from('models/upstream/kgk') {
+                if (profile != 'original') exclude 'KGKCGC_DMAVTYM_Topologie*'
+            }
+            from('models/upstream/dmav') {
+                if (profile.startsWith('strict')) exclude 'DMAV_Einzelobjekte_Validierung_V1_1.ili',
+                        'DMAV_Grundstuecke_Validierung*', 'DMAV_Gebaeudeadressen_Validierung*',
+                        'DMAV_Rohrleitungen_Validierung*'
+                if (profile == 'geowerkstatt') exclude '*_Validierung_*.ili', 'DMAVTYM_Topologie*'
+            }
+            if (profile.startsWith('strict')) from('models/local') { include '*.ili' }
+            if (profile == 'strict-gwr') from('models/local/gwr')
+            if (profile == 'geowerkstatt') from('models/upstream/geowerkstatt')
+        }
+    }
+}
+
+def testJar = tasks.register('testJar', Jar) {
+    archiveClassifier = 'tests'
+    from sourceSets.test.output
+}
+def suiteContent = copySpec {
+    from 'README.md', 'LICENSE', 'NOTICE.md'
+    from('config') { into 'config' }
+    from('docs') { into 'docs' }
+    from('benchmarks') { into 'benchmarks' }
+    from('integration-tests/src') { into 'integration-tests/src' }
+    from('models') { into 'models' }
+    from(modelProfiles) { into 'models' }
+    from('testsuite') { into 'testsuite' }
+}
+def install = tasks.register('installDist', Sync) {
+    into layout.buildDirectory.dir('install/dmav')
+    with suiteContent
+    from('distribution/bin') { into 'bin' }
+    from(tasks.jar) { into 'lib' }
+    from(validator) { into 'validator'; exclude 'runtime/**' }
+    from(topology.tasks.jar) { into 'plugins' }
+    from(gwr.tasks.jar) { into 'plugins/gwr' }
+    from(gwr.configurations.runtimeClasspath) { into 'plugins/gwr/lib' }
+    from(testJar) { into 'tests' }
+    from(configurations.testRuntimeClasspath.filter { it.name.startsWith('junit-') ||
+            it.name.startsWith('opentest4j-') || it.name.startsWith('apiguardian-') }) { into 'tests' }
+}
+test {
+    useJUnitPlatform()
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+    dependsOn install
+    inputs.files(fileTree(install.get().destinationDir) {
+        include '**/*.jar', '**/*.xtf', '**/*.ili', '**/*.ini', '**/ilidata.xml', '**/*.sqlite'
+    })
+    systemProperty 'dmav.home', install.get().destinationDir
+    maxHeapSize = '768m'
+}
+tasks.register('benchmark', JavaExec) {
+    dependsOn install
+    classpath = sourceSets.benchmark.runtimeClasspath
+    mainClass = 'guru.interlis.dmav.DmavBenchmark'
+    systemProperty 'dmav.home', install.get().destinationDir
+    args providers.gradleProperty('dataset').orElse('--einzelobjekte').get()
+    maxHeapSize = '512m'
+    minHeapSize = '512m'
+}
+tasks.register('testsuiteZip', Zip) {
+    archiveFileName = 'dmav-testsuite.zip'
+    with suiteContent
+}
+def runtime = tasks.register('runtime', Exec) {
+    def image = layout.buildDirectory.dir('runtime').get().asFile
+    outputs.dir(image)
+    def jdk = javaToolchains.launcherFor(java.toolchain).get().metadata
+    inputs.property('jdk', jdk.javaRuntimeVersion)
+    doFirst { delete image }
+    commandLine jdk.installationPath.file('bin/jlink').asFile, '--add-modules',
+            'java.se,jdk.unsupported,jdk.crypto.ec,jdk.zipfs,jdk.localedata',
+            '--no-man-pages', '--no-header-files', '--output', image
+}
+tasks.register('distZip', Zip) {
+    archiveClassifier = "${System.getProperty('os.name').replace(' ', '-')}-${System.getProperty('os.arch')}"
+    into('dmav') {
+        from(install) {
+            filesMatching(['bin/dmav', 'validator/bin/interlis-validator']) { permissions { unix('rwxr-xr-x') } }
+        }
+        from(runtime) {
+            into 'runtime'
+            filesMatching(['bin/*', 'lib/jspawnhelper']) { permissions { unix('rwxr-xr-x') } }
+        }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifact(tasks.named('distZip'))
+            artifact(tasks.named('testsuiteZip')) {
+                classifier = 'testsuite'
+            }
+            pom {
+                name = 'DMAV Validation'
+                description = 'DMAV validator distribution and FULL transfer test suite'
+                url = 'https://github.com/edigonzales/dmav-validation'
+            }
+        }
+    }
+    repositories {
+        if (project.version.toString().endsWith('-SNAPSHOT')) {
+            maven {
+                name = 'sogeoSnapshots'
+                url = uri('https://jars.sogeo.services/snapshots')
+                credentials(PasswordCredentials)
+            }
+        }
+    }
+}

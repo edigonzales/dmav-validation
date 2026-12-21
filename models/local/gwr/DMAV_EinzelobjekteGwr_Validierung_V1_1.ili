@@ -1,0 +1,25 @@
+INTERLIS 2.4;
+
+!! Local typed variant of the Geowerkstatt GWRC02c rule.
+MODEL DMAV_EinzelobjekteGwr_Validierung_V1_1 (de)
+AT "https://github.com/edigonzales/dmav-validation"
+VERSION "2026-12-21" =
+    IMPORTS DMAV_Einzelobjekte_V1_1, IliValidGwr_V1_0, DMAV_GwrRuntime_V1_0;
+
+    VIEW TOPIC Gwr =
+        DEPENDS ON DMAV_Einzelobjekte_V1_1.Einzelobjekte;
+        VIEW v_Einzelobjekt
+            PROJECTION OF DMAV_Einzelobjekte_V1_1.Einzelobjekte.Einzelobjekt;
+        =
+            ALL OF Einzelobjekt;
+            !!@ name = GWRC02c
+            !!@ message="(GWRC02c) EGID existiert nicht im GWR";
+            !!@ message_de="(GWRC02c) EGID existiert nicht im GWR";
+            !!@ message_fr="(GWRC02c) L'EGID n'existe pas dans le RegBL";
+            !!@ message_it="(GWRC02c) L'EGID non esiste nel REA";
+            MANDATORY CONSTRAINT GWRC02c:
+                DEFINED(EGID) => IliValidGwr_V1_0.egidExistsInGWR(
+                    EGID, PARAMETER DMAV_GwrRuntime_V1_0.Municipality);
+        END v_Einzelobjekt;
+    END Gwr;
+END DMAV_EinzelobjekteGwr_Validierung_V1_1.

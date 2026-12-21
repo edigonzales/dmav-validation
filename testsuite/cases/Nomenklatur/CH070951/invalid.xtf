@@ -1,0 +1,46 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_Nomenklatur_V1_1" xmlns:ns3="http://www.interlis.ch/xtf/2.4/DMAVTYM_Grafik_V1_0">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_Nomenklatur_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>interlis-java</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <ns1:Nomenklatur ili:bid="1f021f89-505b-419b-80c2-d80130307a8c">
+      <ns1:NKNachfuehrung ili:tid="d01ac93c-3523-4fa4-adab-b84674ecb706">
+        <ns1:NBIdent>BE0200000428</ns1:NBIdent>
+        <ns1:Identifikator>202000005</ns1:Identifikator>
+        <ns1:Beschreibung>Premier relevé/Renouvellement</ns1:Beschreibung>
+        <ns1:GueltigerEintrag>2020-03-30T12:00:00</ns1:GueltigerEintrag>
+      </ns1:NKNachfuehrung>
+      <ns1:Flurname ili:tid="66c7c805-631c-41da-8af6-4b53019d90e3">
+        <ns1:Name>Les Champs dô Fo</ns1:Name>
+        <ns1:Geometrie>
+          <g:surface><g:exterior><g:polyline>
+            <g:coord><g:c1>2600000</g:c1><g:c2>1200000</g:c2></g:coord>
+            <g:coord><g:c1>2600005.010</g:c1><g:c2>1200000</g:c2></g:coord>
+            <g:coord><g:c1>2600005.010</g:c1><g:c2>1200005</g:c2></g:coord>
+            <g:coord><g:c1>2600000</g:c1><g:c2>1200005</g:c2></g:coord>
+            <g:coord><g:c1>2600000</g:c1><g:c2>1200000</g:c2></g:coord>
+          </g:polyline></g:exterior></g:surface>
+        </ns1:Geometrie>
+        <ns1:Fiktiv>false</ns1:Fiktiv>
+        <ns1:Textposition>
+          <ns3:Textposition>
+            <ns3:Position>
+              <g:coord>
+                <g:c1>2587991.851</g:c1>
+                <g:c2>1226469.359</g:c2>
+              </g:coord>
+            </ns3:Position>
+            <ns3:Orientierung>100.0</ns3:Orientierung>
+            <ns3:Textgroesse>Klein</ns3:Textgroesse>
+            <ns3:HReferenzpunkt>Center</ns3:HReferenzpunkt>
+            <ns3:VReferenzpunkt>Half</ns3:VReferenzpunkt>
+          </ns3:Textposition>
+        </ns1:Textposition>
+        <ns1:Entstehung ili:ref="d01ac93c-3523-4fa4-adab-b84674ecb706" />
+      </ns1:Flurname>
+    </ns1:Nomenklatur>
+  </ili:datasection>
+</ili:transfer>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ili:transfer xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:IliVRefData_V1_0="http://www.interlis.ch/xtf/2.4/IliVRefData_V1_0">
+    <ili:headersection>
+        <ili:models>
+            <ili:model>IliVRefData_V1_0</ili:model>
+        </ili:models>
+        <ili:sender>test_agi</ili:sender>
+    </ili:headersection>
+    <ili:datasection>
+        <IliVRefData_V1_0:Mapping ili:bid="c9f02df4-ff5a-4b7b-ac3e-fd9c07fb726e">
+            <IliVRefData_V1_0:RefData ili:tid="o1">
+                <IliVRefData_V1_0:ignore>false</IliVRefData_V1_0:ignore>
+                <IliVRefData_V1_0:topic>DMAV_FixpunkteAVKategorie3_V1_1.FixpunkteAVKategorie3</IliVRefData_V1_0:topic>
+                <IliVRefData_V1_0:scope>449</IliVRefData_V1_0:scope>
+                <IliVRefData_V1_0:refdata>ilidata:dmav.test.toleranzstufen</IliVRefData_V1_0:refdata>
+            </IliVRefData_V1_0:RefData>
+        </IliVRefData_V1_0:Mapping>
+    </ili:datasection>
+</ili:transfer>

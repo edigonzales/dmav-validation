@@ -1,0 +1,56 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_Einzelobjekte_V1_1">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_Einzelobjekte_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>ili2fme-7.3.4-bb03f172c2e34df93b207e37204252813cf349f9</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <ns1:Einzelobjekte ili:bid="39aa2dfa-85b8-43f7-b7a4-58ec8a748e6e">
+      <ns1:EONachfuehrung ili:tid="9dca4dca-d89e-4d98-bce6-029858b91683">
+        <ns1:NBIdent>BE0200000428</ns1:NBIdent>
+        <ns1:Identifikator>202000005</ns1:Identifikator>
+        <ns1:Beschreibung>Premier relevé/Renouvellement</ns1:Beschreibung>
+        <ns1:GueltigerEintrag>2020-03-26T12:00:00</ns1:GueltigerEintrag>
+      </ns1:EONachfuehrung>
+      <ns1:Einzelobjekt ili:tid="b554a433-2518-4708-98ad-b1b8638816d1">
+        <ns1:Qualitaetsstandard>AV93</ns1:Qualitaetsstandard>
+        <ns1:Einzelobjektart>Hochkamin</ns1:Einzelobjektart>
+        <ns1:Flaechenelement>
+          <ns1:Flaechenelement>
+            <ns1:Geometrie>
+              <g:surface>
+                <g:exterior>
+                  <g:polyline>
+                    <g:coord>
+                      <g:c1>2589280.35</g:c1>
+                      <g:c2>1226282.783</g:c2>
+                    </g:coord>
+                    <g:coord>
+                      <g:c1>2589286.864</g:c1>
+                      <g:c2>1226285.387</g:c2>
+                    </g:coord>
+                    <g:coord>
+                      <g:c1>2589288.456</g:c1>
+                      <g:c2>1226281.403</g:c2>
+                    </g:coord>
+                    <g:coord>
+                      <g:c1>2589281.942</g:c1>
+                      <g:c2>1226278.8</g:c2>
+                    </g:coord>
+                    <g:coord>
+                      <g:c1>2589280.35</g:c1>
+                      <g:c2>1226282.783</g:c2>
+                    </g:coord>
+                  </g:polyline>
+                </g:exterior>
+              </g:surface>
+            </ns1:Geometrie>
+          </ns1:Flaechenelement>
+        </ns1:Flaechenelement>
+        <ns1:Objektstatus>real</ns1:Objektstatus>
+        <ns1:Entstehung ili:ref="9dca4dca-d89e-4d98-bce6-029858b91683" />
+      </ns1:Einzelobjekt>
+    </ns1:Einzelobjekte>
+  </ili:datasection>
+</ili:transfer>

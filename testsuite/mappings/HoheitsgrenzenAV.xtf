@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ili:transfer xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS"
+              xmlns="http://www.interlis.ch/xtf/2.4/IliVRefData_V1_0">
+  <ili:headersection>
+    <ili:models><ili:model>IliVRefData_V1_0</ili:model></ili:models>
+    <ili:sender>dmav-validation</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <Mapping ili:bid="895c8e3f-f2af-47fb-8531-6c3a1d553f52">
+      <RefData ili:tid="r1">
+        <topic>DMAV_HoheitsgrenzenAV_V1_0.HoheitsgrenzenAV</topic>
+        <refdata>file:../references/dmav/Grundstuecke.xtf</refdata>
+      </RefData>
+    </Mapping>
+  </ili:datasection>
+</ili:transfer>

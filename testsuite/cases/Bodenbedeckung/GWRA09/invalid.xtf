@@ -1,0 +1,90 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_Bodenbedeckung_V1_1">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_Bodenbedeckung_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>interlis-java</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <ns1:Bodenbedeckung ili:bid="ce3ff5f6-e63c-47ea-9137-000000000000">
+      <ns1:BBNachfuehrung ili:tid="ce3ff5f6-e63c-47ea-9137-000000000001">
+        <ns1:NBIdent>BE0200000428</ns1:NBIdent>
+        <ns1:Identifikator>Test</ns1:Identifikator>
+        <ns1:Beschreibung>Gebäude</ns1:Beschreibung>
+        <ns1:GueltigerEintrag>2025-01-01T12:00:00</ns1:GueltigerEintrag>
+      </ns1:BBNachfuehrung>
+      <ns1:Bodenbedeckung ili:tid="ce3ff5f6-e63c-47ea-9137-000000000002">
+        <ns1:Geometrie>
+          <g:surface>
+            <g:exterior>
+              <g:polyline>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600005</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600005</g:c1>
+                  <g:c2>1200005</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200005</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+              </g:polyline>
+            </g:exterior>
+          </g:surface>
+        </ns1:Geometrie>
+        <ns1:Qualitaetsstandard>AV93</ns1:Qualitaetsstandard>
+        <ns1:Bodenbedeckungsart>Gebaeude</ns1:Bodenbedeckungsart>
+        <ns1:Fiktiv>false</ns1:Fiktiv>
+        <ns1:Objektstatus>real</ns1:Objektstatus>
+        <ns1:EGID>102</ns1:EGID>
+        <ns1:Entstehung ili:ref="ce3ff5f6-e63c-47ea-9137-000000000001" />
+      </ns1:Bodenbedeckung>
+      <ns1:Bodenbedeckung ili:tid="ce3ff5f6-e63c-47ea-9137-000000000004">
+        <ns1:Geometrie>
+          <g:surface>
+            <g:exterior>
+              <g:polyline>
+                <g:coord>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600004</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600004</g:c1>
+                  <g:c2>1200004</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200004</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+              </g:polyline>
+            </g:exterior>
+          </g:surface>
+        </ns1:Geometrie>
+        <ns1:Qualitaetsstandard>AV93</ns1:Qualitaetsstandard>
+        <ns1:Bodenbedeckungsart>Gebaeude</ns1:Bodenbedeckungsart>
+        <ns1:Fiktiv>false</ns1:Fiktiv>
+        <ns1:Objektstatus>projektiert</ns1:Objektstatus>
+        <ns1:EGID>102</ns1:EGID>
+        <ns1:Entstehung ili:ref="ce3ff5f6-e63c-47ea-9137-000000000001" />
+      </ns1:Bodenbedeckung>
+    </ns1:Bodenbedeckung>
+  </ili:datasection>
+</ili:transfer>
