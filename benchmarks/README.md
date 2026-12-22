@@ -19,6 +19,34 @@ Die allokierten Bytes des aufrufenden Threads sind kein Spitzenwert für
 den belegten Heap. Gespeicherte Bytes, Scans und Nutzlastzugriffe stammen
 aus dem ersten Messdurchgang. Jeder Durchgang prüft auch das fachliche Ergebnis.
 
+## Gebäudeadressen
+
+```sh
+./gradlew --include-build ../interlis-java benchmark -Pdataset=--addresses
+```
+
+Lokale Messung vom 22. Dezember 2026, macOS ARM64, drei Aufwärm- und
+sieben Messrunden. Beide Pläne lesen denselben Adressbasket, die
+Bodenbedeckung und den Ortschaftenauszug mit sechs Objekten.
+
+| Plan | Zeit (ms) | Allokationen (MB) | Gespeichert (Bytes) | Scans | Nutzlastzugriffe |
+|---|---:|---:|---:|---:|---:|
+| Fachmodell | 144,83 | 389,83 | 13 394 529 | 10 | 6 493 |
+| Mit zwölf Zusatzregeln | 252,66 | 873,88 | 13 671 137 | 13 | 13 555 |
+
+Pro Sitzung mit Zusatzmodell entstanden ein PLZ-Index, 925 Punktabfragen,
+1 597 Kandidaten und drei exakt vorbereitete PLZ-Geometrien. Die View
+ermittelt die Referenz für alle 925 Eingänge. GWRB05 vergleicht die 916
+realen Eingänge. Der Benchmark prüft 11 100 bestimmte Auswertungen.
+
+Eine separate CLI-Gegenprobe mit dem lokal vorhandenen schweizweiten
+[Ortschaftenverzeichnis](../docs/gebaeudeadressen.md#herkunft-und-ergebnisse)
+(382 750 705 Bytes), `file-pool` und 512 MiB Java-Heap lieferte dieselben
+Regelergebnisse. Ein Kaltstart des Prozesses einschliesslich Modellplanung
+und Einlesen dauerte 7,23 s bei 494 092 288 Bytes maximalem RSS.
+Diese Einzelmessung bei parallel laufenden Tests ist kein Zeitgrenzwert.
+Der Index wird für jede Sitzung neu aufgebaut.
+
 ## Rohrleitungen
 
 ```sh

@@ -1,0 +1,11 @@
+INTERLIS 2.4;
+
+MODEL DMAV_Gebaeudeadressen_Funktionen_V1_0 (de)
+AT "https://github.com/edigonzales/dmav-validation"
+VERSION "2026-12-22" =
+    IMPORTS OfficialIndexOfLocalities_V1_0;
+
+    FUNCTION uniqueZip (candidates: BAG OF ANYSTRUCTURE):
+        REFERENCE TO (EXTERNAL) OfficialIndexOfLocalities_V1_0.OfficialIndexOfLocalities.ZIP;
+
+END DMAV_Gebaeudeadressen_Funktionen_V1_0.

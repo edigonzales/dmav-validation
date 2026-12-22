@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 /** Short names for the supported DMAV primary models. */
 enum Topic {
+    Gebaeudeadressen("DMAV_Gebaeudeadressen_V1_1"),
     Bodenbedeckung("DMAV_Bodenbedeckung_V1_1"),
     HoheitsgrenzenAV("DMAV_HoheitsgrenzenAV_V1_0"),
     Rohrleitungen("DMAV_Rohrleitungen_V1_1"),

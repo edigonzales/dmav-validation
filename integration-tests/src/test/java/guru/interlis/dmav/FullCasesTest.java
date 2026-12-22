@@ -50,7 +50,7 @@ class FullCasesTest {
                             || filter.equalsIgnoreCase(p.getParent().getFileName().toString()))
                     .sorted().map(cases::relativize).toList();
             assertFalse(pairs.isEmpty(), () -> "Unknown DMAV case " + filter);
-            if (filter == null) assertEquals(84, pairs.stream().map(Path::getFileName).distinct().count());
+            if (filter == null) assertEquals(96, pairs.stream().map(Path::getFileName).distinct().count());
             return pairs.stream();
         }
     }
@@ -105,6 +105,7 @@ class FullCasesTest {
                     assertTrue(selected.matched(), "Missing references for " + primary);
                     for (var file : selected.files()) {
                         try (var reader = new Xtf24Reader(plan.transfer(), Files.newInputStream(file))) {
+                            reader.allowAdditionalHeaderModels();
                             session.readInput(new InputDescriptor(new InputId(file.toString()), InputRole.REFERENCE), reader, token);
                         }
                     }
@@ -114,8 +115,9 @@ class FullCasesTest {
                         plan.validation().declarationName(row.constraint()).last().equals(rule)
                         && row.status() == ValidationCoverage.ConstraintStatus.CHECKED && row.occurrences() > 0),
                         () -> "Unchecked " + primary + ": " + report.examples());
-                // Three mandatory rules overlap a constraint in the data model.
+                // Some failcases also violate an unconditional or data-model rule.
                 var companion = switch (rule) {
+                    case "GWRA09a" -> "CH194651"; // duplicate real pairs also violate unconditional uniqueness
                     case "CH086852" -> "CH041402";
                     case "CH087252" -> "CH041802";
                     case "CH087652" -> "CH042202";
@@ -127,7 +129,7 @@ class FullCasesTest {
                 for (var issue : report.examples()) {
                     var declaration = plan.validation().declarationName(issue.rule().declaration()).last();
                     actual.add(declaration);
-                    boolean warning = Set.of("CH160351", "CH070951", "CH113051", "CH043451", "CH086951").contains(declaration);
+                    boolean warning = Set.of("CH193851", "CH194451", "GWRB04", "GWRB05", "CH160351", "CH070951", "CH113051", "CH043451", "CH086951").contains(declaration);
                     assertEquals(warning ? Severity.WARNING : Severity.ERROR, issue.severity());
                 }
                 assertEquals(expected, actual, primary.toString());

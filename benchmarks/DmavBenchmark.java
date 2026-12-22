@@ -85,6 +85,10 @@ class DmavBenchmark {
             throw new UnsupportedOperationException("Requires JVM thread allocation counters");
         }
         ALLOCATION.setThreadAllocatedMemoryEnabled(true);
+        if (Arrays.equals(args, new String[]{"--addresses"})) {
+            addresses();
+            return;
+        }
         if (args.length == 1 && Set.of("--pipelines", "--pipelines-mixed").contains(args[0])) {
             pipelines(args[0].equals("--pipelines-mixed"));
             return;
@@ -105,7 +109,92 @@ class DmavBenchmark {
             perimeter(args[0].equals("--land-cover"));
             return;
         }
-        throw new IllegalArgumentException("Expected --pipelines, --pipelines-mixed, --parcels, --einzelobjekte, --perimeter, --land-cover or --references");
+        throw new IllegalArgumentException("Expected --addresses, --pipelines, --pipelines-mixed, --parcels, --einzelobjekte, --perimeter, --land-cover or --references");
+    }
+
+    private static final class AddressGeometry implements GeometryEngine {
+        private final GeometryEngine delegate = JtsGeometryEngine.standard();
+        int indexes, inserted, queries, candidates, prepared;
+
+        @Override public Check checkValue(Input input, Control control) { return delegate.checkValue(input, control); }
+        @Override public Measurement measure(Measure op, Input input, Control control) {
+            return delegate.measure(op, input, control);
+        }
+        @Override public Check checkCoverage(Source source, CoveragePurpose purpose, Control control) {
+            return delegate.checkCoverage(source, purpose, control);
+        }
+        @Override public Optional<SurfaceIndex> prepareSurfaces(List<Input> inputs, Runnable checkpoint) {
+            if (inputs.size() == 1 && inputs.getFirst().value() instanceof TransferGeometry.MultiSurface) prepared++;
+            return delegate.prepareSurfaces(inputs, checkpoint);
+        }
+        @Override public Optional<SurfaceCandidates> surfaceCandidates() {
+            indexes++;
+            var index = delegate.surfaceCandidates().orElseThrow();
+            return Optional.of(new SurfaceCandidates() {
+                @Override public boolean add(int ordinal, TransferGeometry value, Runnable checkpoint) {
+                    inserted++;
+                    return index.add(ordinal, value, checkpoint);
+                }
+                @Override public List<Integer> query(TransferGeometry.Coordinate point, Runnable checkpoint) {
+                    queries++;
+                    var result = index.query(point, checkpoint);
+                    candidates += result.size();
+                    return result;
+                }
+            });
+        }
+    }
+
+    private static void addresses() throws Exception {
+        var model = "DMAV_Gebaeudeadressen_V1_1";
+        var checks = Models.profile("strict").validationModels(List.of(model));
+        var schema = Models.compile(Models.STRICT, checks);
+        var roots = TransferModels.withReferences(schema, List.of(model));
+        var transfer = ((TransferPlanningResult.Ready) TransferPlanner.plan(schema, TransferPlanner.Names.ORIGINAL, roots)).plan();
+        var primary = schema.queries().findQualifiedName(QualifiedName.of(model));
+        var extra = schema.queries().findQualifiedName(QualifiedName.of(checks.getFirst()));
+        var geometry = new AddressGeometry();
+        var bindings = Models.bindings(schema).withGeometry(geometry);
+        var plans = new ArrayList<ValidationPlan>();
+        for (boolean enabled : List.of(false, true)) {
+            plans.add(((ValidationPlanningResult.Ready) ValidationPlanner.plan(transfer, ValidationProfile.DATASET,
+                    bindings, primary, enabled ? extra : List.of())).plan());
+        }
+        var files = List.of(Files.readAllBytes(Models.DATA.resolve("Gebaeudeadressen.xtf")),
+                Files.readAllBytes(Models.DATA.resolve("Bodenbedeckung.xtf")),
+                Files.readAllBytes(Models.DATA.resolve("../references/swisstopo/OfficialIndexOfLocalities_449.xtf")));
+        var lastStrict = new String[1];
+        measure(List.of("addresses baseline", "addresses strict"), 3, 7, stage -> {
+            geometry.indexes = geometry.inserted = geometry.queries = geometry.candidates = geometry.prepared = 0;
+            var allocated = ALLOCATION.getCurrentThreadAllocatedBytes();
+            long start = System.nanoTime();
+            try (var storage = new Storage();
+                 var session = DatasetValidator.session(plans.get(stage), DatasetOptions.defaults(), storage)) {
+                for (int i = 0; i < files.size(); i++) {
+                    try (var reader = new Xtf24Reader(transfer, new ByteArrayInputStream(files.get(i)))) {
+                        reader.allowAdditionalHeaderModels();
+                        session.readInput(new InputDescriptor(new InputId("input" + i),
+                                i == 0 ? InputRole.PRIMARY : InputRole.REFERENCE), reader, TOKEN);
+                    }
+                }
+                var report = session.finish(TOKEN);
+                var sample = new Sample(System.nanoTime() - start, ALLOCATION.getCurrentThreadAllocatedBytes() - allocated,
+                        storage.usage().bytes(), storage.scans, storage.loads);
+                long count = report.coverage().constraints().stream().filter(row ->
+                        plans.get(stage).declarationName(row.constraint()).toString().contains("Gebaeudeadressen_Validierung")
+                        && row.status() == ValidationCoverage.ConstraintStatus.CHECKED)
+                        .mapToLong(ValidationCoverage.ConstraintCount::occurrences).sum();
+                if (report.detectedDiagnostics() != 0 || report.inspectedObjects() != 1030 || count != stage * 11100
+                        || geometry.indexes != stage || geometry.inserted != stage * 3 || geometry.prepared != stage * 3
+                        || geometry.queries != stage * 925)
+                    throw new AssertionError("checked=" + count + " indexes=" + geometry.indexes + " queries=" +
+                            geometry.queries + " prepared=" + geometry.prepared + " inserted=" + geometry.inserted);
+                if (stage == 1) lastStrict[0] = "%d index, %d queries, %d candidates, %d prepared ZIP surfaces"
+                        .formatted(geometry.indexes, geometry.queries, geometry.candidates, geometry.prepared);
+                return sample;
+            }
+        });
+        System.out.println("Last strict session: " + lastStrict[0]);
     }
 
     private static void pipelines(boolean mixed) throws Exception {

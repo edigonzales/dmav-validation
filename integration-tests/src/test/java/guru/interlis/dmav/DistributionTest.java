@@ -21,6 +21,15 @@ class DistributionTest {
             "FixpunkteKategorie3.xtf", "Toleranzstufen.xtf", "Nomenklatur.xtf",
             "Einzelobjekte.xtf", "Bodenbedeckung.xtf", "HoheitsgrenzenAV.xtf");
 
+    @ParameterizedTest
+    @ValueSource(strings = {"memory", "mvstore", "file-pool"})
+    void ninePrimaryModelsUseLocalitiesOnlyAsReference(String storage) throws Exception {
+        var args = new ArrayList<>(List.of("--storage", storage, "--refmapping", "../mappings/Gebaeudeadressen.xtf",
+                "Gebaeudeadressen.xtf", "Rohrleitungen.xtf"));
+        args.addAll(DATASET.subList(1, DATASET.size()));
+        assertCoverage(args, false, true);
+    }
+
     @Test
     void referenceTransferContainsTheCompleteLandBasket() throws Exception {
         int count = 0;
@@ -119,11 +128,16 @@ class DistributionTest {
     private void assertCoverage(List<String> args, boolean gwr, boolean parcels) throws Exception {
         var report = Validator.dmav(5, args);
         boolean pipes = args.contains("Rohrleitungen.xtf");
-        assertEquals((parcels ? 19430 : 6848) + (pipes ? 5 : 0), report.get("objects").getAsInt());
+        boolean addresses = args.contains("Gebaeudeadressen.xtf");
+        assertEquals((parcels ? 19430 : 6848) + (pipes ? 5 : 0) + (addresses ? 1030 : 0), report.get("objects").getAsInt());
         if (parcels) {
-            assertEquals(pipes ? 8 : 7, report.getAsJsonArray("inputs").size());
-            report.getAsJsonArray("inputs").forEach(input ->
-                    assertEquals("primary", input.getAsJsonObject().get("role").getAsString()));
+            var inputs = report.getAsJsonArray("inputs");
+            assertEquals(addresses ? 10 : pipes ? 8 : 7, inputs.size());
+            for (var entry : inputs) {
+                var input = entry.getAsJsonObject();
+                boolean zip = addresses && input.get("path").getAsString().endsWith("OfficialIndexOfLocalities_449.xtf");
+                assertEquals(zip ? "reference" : "primary", input.get("role").getAsString());
+            }
         }
         assertEquals(0, report.get("violations").getAsInt());
         assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
@@ -142,6 +156,7 @@ class DistributionTest {
             switch (row.get("status").getAsString()) {
                 case "CHECKED" -> {
                     assertTrue(count > 0);
+                    if (name.startsWith("DMAV_Gebaeudeadressen_Validierung_")) assertEquals(925, count);
                     if (name.startsWith("DMAV_Grundstuecke_Validierung_")) parcelChecks.merge(rule, count, Integer::sum);
                 }
                 case "MISSING_RUNTIME_CONTEXT" -> missing.merge(rule, count, Integer::sum);
@@ -153,13 +168,14 @@ class DistributionTest {
         try (var paths = Files.walk(cases, 2)) {
             assertEquals(paths.filter(Files::isDirectory).filter(p -> p.getNameCount() == cases.getNameCount() + 2)
                     .filter(p -> parcels || !p.getParent().getFileName().toString().equals("Grundstuecke"))
+                    .filter(p -> addresses || !p.getParent().getFileName().toString().equals("Gebaeudeadressen"))
                     .filter(p -> pipes || !p.getParent().getFileName().toString().equals("Rohrleitungen"))
                     .map(p -> p.getFileName().toString()).filter(id -> gwr || !id.startsWith("GWRC"))
                     // No Bergwerk occurrences in the full municipal basket.
                     .filter(id -> !Set.of("CH087651", "CH087652").contains(id))
                     .collect(Collectors.toSet()), rules);
         }
-        assertEquals(69 + (gwr ? 2 : 0) + (parcels ? 9 : 0) + (pipes ? 2 : 0), rules.size());
+        assertEquals(69 + (gwr ? 2 : 0) + (parcels ? 9 : 0) + (pipes ? 2 : 0) + (addresses ? 12 : 0), rules.size());
         if (parcels) {
             assertEquals(Map.of("CH085554", 1468, "CH085551", 1468, "CH085952", 2, "CH086951", 1458,
                     "CH086852", 1458, "CH086851", 1458, "CH087251", 12, "CH087252", 12), parcelChecks);

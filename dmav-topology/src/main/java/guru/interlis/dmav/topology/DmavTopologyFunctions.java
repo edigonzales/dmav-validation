@@ -54,6 +54,11 @@ public final class DmavTopologyFunctions implements ValidationFunctionProvider {
                     List.of(OBJECT_SET, ATTRIBUTE_PATH, STRUCTURE_VALUE, ATTRIBUTE_PATH),
                     BOOLEAN, "guru.interlis.dmav.topology", "1", new Coverage(false, null, null));
         }
+        String references = "DMAV_Gebaeudeadressen_Funktionen_V1_0";
+        if (registry.hasModel(references, "2026-12-22")) {
+            registry.register(references + ".uniqueZip", "2026-12-22", List.of(COLLECTION), REFERENCE,
+                    "guru.interlis.dmav.references", "1", new UniqueReference());
+        }
         var local = VERSION + "-interlis-java.1";
         var version = registry.hasModel(MODEL, local) ? local : VERSION;
         if (!registry.hasModel(MODEL, version)) return;
@@ -68,6 +73,9 @@ public final class DmavTopologyFunctions implements ValidationFunctionProvider {
         registry.register(MODEL + ".coversWithTolerance", version,
                 List.of(STRUCTURE_VALUE, ATTRIBUTE_PATH, STRUCTURE_VALUE, ATTRIBUTE_PATH, NUMERIC),
                 BOOLEAN, "guru.interlis.dmav.topology", "1", new Coverage(true, null, null));
+        registry.register(MODEL + ".geometricFilter", version,
+                List.of(STRUCTURE_VALUE, ATTRIBUTE_PATH, COLLECTION, ATTRIBUTE_PATH),
+                COLLECTION, "guru.interlis.dmav.topology", "1", new GeometricFilter(null, null));
         registry.register(MODEL + ".isInside", version,
                 List.of(STRUCTURE_VALUE, ATTRIBUTE_PATH, STRUCTURE_VALUE, ATTRIBUTE_PATH),
                 BOOLEAN, "guru.interlis.dmav.topology", "1", new Inside());
@@ -80,6 +88,33 @@ public final class DmavTopologyFunctions implements ValidationFunctionProvider {
         var type = new TypeRelations(graph).resolveAliases(new TypeRef(schema.snapshotId(), attribute.declaredType()));
         return new Field(new SymbolRef(schema.snapshotId(), attribute.id()),
                 graph.type(type.known().orElseThrow().effectiveType()).orElseThrow());
+    }
+
+    private static final class UniqueReference implements ValidationFunction {
+        @Override public boolean requiresDataset() { return true; }
+        @Override public TransferValue evaluate(List<TransferValue> args, FunctionContext context, CancellationToken token) {
+            return context.uniqueReference(args.getFirst());
+        }
+    }
+
+    private record GeometricFilter(SymbolRef coordinate, SymbolRef surface) implements ValidationFunction.WithObjectSets {
+        @Override public boolean acceptsPopulation(int index) { return index == 2; }
+
+        @Override public ValidationFunction prepare(CompiledSchema schema, FunctionCallExpression call) {
+            var a = field(schema, call, 1);
+            var b = field(schema, call, 3);
+            if (a == null || b == null || !(a.type() instanceof CoordinateType point) || point.dimensions() < 2
+                    || point.multiCoordinate() || !(b.type() instanceof GeometryType)) return this;
+            return new GeometricFilter(a.reference(), b.reference());
+        }
+
+        @Override public TransferValue evaluateSets(FunctionArguments args, FunctionContext context, CancellationToken token) {
+            if (coordinate == null) return context.unsupported();
+            if (!(args.value(0) instanceof TransferValue.Structured row)
+                    || !(context.attribute(row, coordinate) instanceof TransferGeometry.Coordinate point))
+                return TransferValue.Undefined.INSTANCE;
+            return args.coveringObjects(2, surface, point, context);
+        }
     }
 
     private static final class Inside implements ValidationFunction {

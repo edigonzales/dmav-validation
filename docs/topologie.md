@@ -53,3 +53,13 @@ einschliesslich der Kreisbögen. Sie verwendet exakte Dezimalvergleiche
 an Geraden und Intervallrechnung an Bögen. Unentscheidbare Ergebnisse
 bleiben offen. An sehr nahen Grenzen kann das Ergebnis von einer
 polygonalen Pufferapproximation abweichen.
+
+`geometricFilter` liefert alle passenden Objekte in der Reihenfolge
+der Kandidaten als BAG. Die Punktprüfung umfasst den Rand mit Toleranz
+null. Der gebundene Koordinatenpfad und der Flächenpfad bestimmen die
+Geometrien. Bei einer direkt übergebenen Klassenpopulation liest der
+Validator die Kandidaten mit einem Cursor. Pro Sitzung und konstanter
+Auswahl wird der räumliche Index einmal aufgebaut. Der letzte Punkt
+kann für mehrere abgeleitete Schlüsselbestandteile wiederverwendet werden.
+Die [Gebäudeadressen](gebaeudeadressen.md) verlangen anschliessend eine
+eindeutige Referenz. Der räumliche Filter selbst kennt keinen Modellnamen.

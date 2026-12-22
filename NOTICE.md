@@ -6,6 +6,10 @@ und ihre jeweiligen Bedingungen. Die [Modelldokumentation](models/README.md)
 und die [FULL-Testsuite](testsuite/README.md) nennen Quellen, Revisionen und
 lokale Bearbeitungen. Die Java-Implementierung des GWR-Plugins ist eigenständig.
 
+Der [Auszug aus dem amtlichen Ortschaftenverzeichnis](docs/gebaeudeadressen.md)
+stammt vom Bundesamt für Landestopografie swisstopo und enthält drei
+PLZ-Gebiete mit den zugehörigen Ortschaften.
+
 Das Plattformpaket enthält den INTERLIS-Validator mit seinen Hinweisen unter
 `validator/licenses` und die Java-Laufzeit mit Hinweisen unter `runtime/legal`.
 Weitere Bibliotheken des Plattformpakets sind

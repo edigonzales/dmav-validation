@@ -5,11 +5,12 @@ Vergleich. Jeweils **eine** der beiden XTF-Dateien als Primärdatei öffnen.
 `valid.xtf` ergibt keine Meldung, `invalid.xtf` eine Meldung zur
 angegebenen Regel. Drei Grundstücksregeln verletzen zusätzlich eine Regel
 des Fachmodells. CH086852 löst auch CH041402 aus, CH087252 auch CH041802
-und CH087652 auch CH042202. Alle Eingaben sind FULL-Transfers. Es gibt keinen
+und CH087652 auch CH042202. GWRA09a verletzt zugleich CH194651. Alle Eingaben sind FULL-Transfers. Es gibt keinen
 Initialisierungslauf und keine UPDATE-Reihenfolge. Die beiden Alternativen
 verwenden zum Teil dieselben Objektidentitäten.
 
-Die Negativfälle CH043451, CH070951, CH113051, CH160351 und CH086951 erwarten eine
+Die Negativfälle CH043451, CH070951, CH113051, CH160351, CH086951, CH193851,
+CH194451, GWRB04 und GWRB05 erwarten eine
 **Warnung**. Bei ihnen kann der Exitcode 0 sein. Alle übrigen Negativfälle
 erwarten einen Fehler. Die Regelkennung in der Diagnose ist ausschlaggebend.
 
@@ -17,7 +18,7 @@ erwarten einen Fehler. Die Regelkennung in der Diagnose ist ausschlaggebend.
 
 Im entpackten Plattformpaket führt `bin/dmav test CH031151` das Paar,
 `bin/dmav test Grundstuecke` alle elf Paare dieses Themas und `bin/dmav test`
-alle 84 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
+alle 96 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
 des Laufs wiederverwendet. `bin/dmav test --all` ergänzt die technischen
 Integrationstests einschliesslich separater CLI-Prozesse für die
 Speichervarianten und kann mehrere Minuten dauern. Unbekannte Kennungen
@@ -42,6 +43,7 @@ die zusätzlichen Eingaben. Die folgenden Pfade gelten relativ zu `testsuite`.
 | CH087251, CH087252, CH087351 | `references/synthetic/GrundstueckeLFP3.xtf` und `references/synthetic/Testfixpunkte.xtf` |
 | Übrige Grundstücksfälle | Keine |
 | Rohrleitungen | Keine |
+| Gebäudeadressen | `datasets/Bodenbedeckung.xtf` und `references/swisstopo/OfficialIndexOfLocalities_449.xtf` |
 | GWRC02a, GWRC02c | Profil strict-gwr, Gemeinde 449, `references/gwr/buildings.sqlite`. Für GWRC02a bei gleichzeitiger Perimeterprüfung zusätzlich `references/synthetic/Liegenschaft.xtf` |
 
 Der SDK-Test verwendet zuerst `mapping.xtf` aus dem Fallordner, sonst
@@ -63,12 +65,16 @@ bin/dmav validate --json --refdata testsuite/datasets/Toleranzstufen.xtf \
   testsuite/cases/FixpunkteKategorie3/CH031151/invalid.xtf
 ```
 
-Die 84 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
+Die 96 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
 oder gezielt konstruierte Geometrien. Bei den Fixpunkten variieren Höhe,
 Genauigkeit und zugehörige Toleranzstufe. Bei den Einzelobjekten wechseln
 Objektart und Geometrie. Die Flächenvergleiche prüfen Abweichungen über
 der Toleranz, die Grenzvergleiche verschobene Stützpunkte. Die GWR-Paare
 verwenden bewusst eine EGID aus einer anderen Gemeinde.
+Die zwölf [Gebäudeadressenpaare](../docs/gebaeudeadressen.md) verwenden
+vollständige Auszüge mit Lokalisation und Nachführungen. Quelle der sechs
+Ortschaften- und PLZ-Objekte ist das Bundesamt für Landestopografie swisstopo,
+Amtliches Ortschaftenverzeichnis mit Postleitzahl und Perimeter.
 Die beiden [Rohrleitungspaare](../docs/rohrleitungen.md) ergänzen den
 lokalen Basket um Höhen. Die Negativfälle setzen jeweils nur eine Höhe
 auf null. Beim Messpunkt bleiben Genauigkeit und Zuverlässigkeit gesetzt.

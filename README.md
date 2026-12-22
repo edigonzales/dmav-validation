@@ -2,7 +2,7 @@
 
 Die Distribution prüft lokale FULL-Transfers mit dem INTERLIS-Validator,
 dem Topologie-Plugin und den mitgelieferten [Modellprofilen](models/README.md).
-Das Profil `strict` kennt 82 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen.
+Das Profil `strict` kennt 94 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen.
 Modell-, Daten- und Plugin-Downloads sind im Prüflauf deaktiviert.
 
 ## Schnellstart mit dem Plattform-ZIP
@@ -17,11 +17,12 @@ bin/dmav test CH031151
 bin/dmav test Einzelobjekte
 bin/dmav test Grundstuecke
 bin/dmav test Rohrleitungen
+bin/dmav test Gebaeudeadressen
 bin/dmav test GWRC02a
 bin/dmav test
 ```
 
-`dmav test` führt alle 84 FULL-Paare aus. `dmav test --all` schliesst
+`dmav test` führt alle 96 FULL-Paare aus. `dmav test --all` schliesst
 die technischen Integrations- und Speichertests ein.
 
 `dmav validate meine-daten.xtf` aktiviert die Zusatzmodelle anhand der
@@ -40,6 +41,7 @@ Ausführung mit anderen Validatoren.
 | [Bodenbedeckung](docs/perimeter.md) | 4 | GWRC02a |
 | [HoheitsgrenzenAV](docs/perimeter.md) | 3 | |
 | [Grundstücke](docs/grundstuecke.md) | 11 | |
+| [Gebäudeadressen](docs/gebaeudeadressen.md) | 12 | |
 | [Rohrleitungen](docs/rohrleitungen.md) | 2 | |
 
 ### Grundbestand
@@ -47,17 +49,18 @@ Ausführung mit anderen Validatoren.
 ```sh
 data=testsuite/datasets
 bin/dmav validate --storage memory --json \
-  testsuite/references/dmav/Grundstuecke.xtf \
+  --scope 449 --refmapping testsuite/mappings/Gebaeudeadressen-449.xtf \
+  "$data/Gebaeudeadressen.xtf" testsuite/references/dmav/Grundstuecke.xtf \
   "$data/FixpunkteKategorie3.xtf" "$data/Toleranzstufen.xtf" \
   "$data/Nomenklatur.xtf" "$data/Einzelobjekte.xtf" \
   "$data/Bodenbedeckung.xtf" "$data/HoheitsgrenzenAV.xtf" "$data/Rohrleitungen.xtf"
 ```
 
-Der Lauf prüft 19 435 Primärobjekte. Die 12 582 Objekte aus dem Grundstücke-Basket
-dienen zugleich den anderen Themen als Vergleichsdaten. Ohne `Rohrleitungen.xtf`
-bleibt der bisherige Lauf mit sieben Primärmodellen möglich. Mit `--refdata`
-vor der Grundstücksdatei verbleiben dann sechs Primärmodelle.
-Der Grundbestand enthält kein Bergwerk. Zwei der 82 Regeln haben deshalb
+Der Lauf prüft 20 465 Primärobjekte. Die 12 582 Objekte aus dem Grundstücke-Basket
+dienen zugleich den anderen Themen als Vergleichsdaten. Das Mapping
+lädt die sechs Objekte des lokalen Ortschaftenauszugs als Referenzen.
+Die bereits primär gelieferte Bodenbedeckung wird nur einmal gelesen.
+Der Grundbestand enthält kein Bergwerk. Zwei der 94 Regeln haben deshalb
 nur in den synthetischen FULL-Fällen Kandidaten.
 
 Der Lauf findet keine Verletzung und endet mit **Code 5**. Vollständige
@@ -122,6 +125,7 @@ Für lokale Änderungen in beiden Repositories den Pfad zum Checkout von
 ./gradlew --include-build ../interlis-java installDist
 ./gradlew --include-build ../interlis-java test --tests '*ParcelTest'
 ./gradlew --include-build ../interlis-java test --tests '*PipelineTest'
+./gradlew --include-build ../interlis-java test --tests '*AddressTest'
 ```
 
 Gradle ersetzt die SDK-Module und das Validator-ZIP durch die Projekte des

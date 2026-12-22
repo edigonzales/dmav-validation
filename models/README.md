@@ -4,15 +4,15 @@
 und erstellt vier getrennte flache Modellverzeichnisse unter `build/profiles`.
 Im ZIP liegen diese unter `models`. Für die manuelle Prüfung im Projekt-
 oder Paketverzeichnis genügt `shasum -a 256 -c models/SHA256SUMS`.
-Die sieben lokalen Quellen liegen separat unter [local](local).
+Die neun lokalen Quellen liegen separat unter [local](local).
 Ein rekursiver Modellsuchpfad über alle Profile wäre mehrdeutig.
 
 | Profil | Auswahl und Zweck |
 |---|---|
 | original | Neun veröffentlichte Validierungsmodelle, unveränderte Topologie. Dient dem Vergleich und den negativen Compilertests. |
-| strict | Acht ausführbare Zusatzmodelle mit vier lokalen Varianten, 82 Regeln. |
+| strict | Neun ausführbare Zusatzmodelle mit fünf lokalen Varianten und einer typisierten Zusatzfunktion, 94 Regeln. |
 | geowerkstatt | Neun Validierungsmodelle, eigene Topologie und Gemeinden95 von Geowerkstatt. Dient dem Quellenvergleich. |
-| strict-gwr | strict plus typisierter Gemeindeparameter und zwei zusätzliche Views, 84 Regeln. |
+| strict-gwr | strict plus typisierter Gemeindeparameter und zwei zusätzliche Views, 96 Regeln. |
 
 Das CLI-Kommando `dmav validate` akzeptiert die beiden ausführbaren Profile.
 Die 94 bzw. 107 deklarierten Zusatzregeln in den beiden Quellprofilen sind
@@ -30,6 +30,7 @@ aus dem Profil für eine konkrete Lieferung aktiviert werden.
 - `DMAV_Bodenbedeckung_Validierung_V1_1`
 - `DMAV_HoheitsgrenzenAV_Validierung_V1_0`
 - `DMAV_Grundstuecke_Validierung_V1_1`
+- `DMAV_Gebaeudeadressen_Validierung_Strict_V1_1`
 - `DMAV_Rohrleitungen_Validierung_Inspection_V1_1`
 - `DMAV_BodenbedeckungGwr_Validierung_V1_1` und `DMAV_EinzelobjekteGwr_Validierung_V1_1` nur für strict-gwr
 
@@ -44,6 +45,12 @@ Die [Elements-Variante](local/Elements_V1_0.ili) mit Version
 `BAG OF ProjectedCoord2`. Nur `strict` und `strict-gwr` verwenden diese
 Deklaration. Das [Grundstücke-Validierungsmodell](../docs/grundstuecke.md),
 der strenge Compiler und die Originaldeklarationen bleiben unverändert.
+
+Die [Gebäudeadressen](../docs/gebaeudeadressen.md) binden die
+[typisierte Funktion](local/DMAV_Gebaeudeadressen_Funktionen_V1_0.ili)
+an eine generische Implementierung für eindeutige Referenzen. Die
+[Variante](local/DMAV_Gebaeudeadressen_Validierung_Strict_V1_1.ili)
+prüft GWRA17 pro Eingang und erhält die zwölf aktiven Regelkennungen.
 
 Für [Rohrleitungen](../docs/rohrleitungen.md) verwenden beide strikten Profile die
 [lokale Variante](local/DMAV_Rohrleitungen_Validierung_Inspection_V1_1.ili)
