@@ -2,7 +2,7 @@
 
 Die Distribution prüft lokale FULL-Transfers mit dem INTERLIS-Validator,
 dem Topologie-Plugin und den mitgelieferten [Modellprofilen](models/README.md).
-Das Profil `strict` kennt 69 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen.
+Das Profil `strict` kennt 80 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen.
 Modell-, Daten- und Plugin-Downloads sind im Prüflauf deaktiviert.
 
 ## Schnellstart mit dem Plattform-ZIP
@@ -15,11 +15,12 @@ bin/dmav validate --refdata testsuite/datasets/Toleranzstufen.xtf \
   testsuite/datasets/FixpunkteKategorie3.xtf
 bin/dmav test CH031151
 bin/dmav test Einzelobjekte
+bin/dmav test Grundstuecke
 bin/dmav test GWRC02a
 bin/dmav test
 ```
 
-`dmav test` führt alle 71 FULL-Paare aus. `dmav test --all` schliesst
+`dmav test` führt alle 82 FULL-Paare aus. `dmav test --all` schliesst
 die technischen Integrations- und Speichertests ein.
 
 `dmav validate meine-daten.xtf` aktiviert die Zusatzmodelle anhand der
@@ -37,22 +38,29 @@ Ausführung mit anderen Validatoren.
 | [Toleranzstufen und Nomenklatur](docs/perimeter.md) | 2 | |
 | [Bodenbedeckung](docs/perimeter.md) | 4 | GWRC02a |
 | [HoheitsgrenzenAV](docs/perimeter.md) | 3 | |
+| [Grundstücke](docs/grundstuecke.md) | 11 | |
 
 ### Grundbestand
 
 ```sh
 data=testsuite/datasets
 bin/dmav validate --storage memory --json \
-  --refdata testsuite/references/dmav/Grundstuecke.xtf \
+  testsuite/references/dmav/Grundstuecke.xtf \
   "$data/FixpunkteKategorie3.xtf" "$data/Toleranzstufen.xtf" \
   "$data/Nomenklatur.xtf" "$data/Einzelobjekte.xtf" \
   "$data/Bodenbedeckung.xtf" "$data/HoheitsgrenzenAV.xtf"
 ```
 
-Der Lauf prüft 6 848 Primärobjekte mit 12 582 Referenzobjekten.
-Er findet keine Verletzung und endet mit **Code 5**. Für 3 861 Messpunkte
-in CH043452 und 436 in CH054351 fehlen vollständige Fixpunktbestände.
-Eine LFP3-Höhe ist undefiniert. `viewConstraints` unterscheidet diese Fälle,
+Der Lauf prüft 19 430 Primärobjekte. Die 12 582 Objekte aus dem Grundstücke-Basket
+dienen zugleich den anderen Themen als Vergleichsdaten. Mit `--refdata` vor
+der Grundstücksdatei bleibt der bisherige Lauf mit sechs Primärmodellen möglich.
+Der Grundbestand enthält kein Bergwerk. Zwei der 80 Regeln haben deshalb
+nur in den synthetischen FULL-Fällen Kandidaten.
+
+Der Lauf findet keine Verletzung und endet mit **Code 5**. Vollständige
+Fixpunktbestände fehlen für 3 861 Messpunkte in CH043452, 436 in CH054351
+und zwölf Rechte in CH087351. Eine LFP3-Höhe und 1 466 Gesamtflächenmasse
+sind fachlich undefiniert. `viewConstraints` unterscheidet diese Fälle,
 `unchecked` nennt die offenen Prüfungen. `mvstore` und `file-pool` sind
 Alternativen zu `memory`. Eine nachgewiesene Verletzung hat Vorrang (Code 1).
 Ein vollständiger Lauf ohne Fehler ergibt Code 0, falsche Aufrufparameter Code 2.
@@ -88,20 +96,39 @@ der Validator Code 5 und `completed: false`.
 
 ## Entwicklung mit Java 25
 
-Als Build-Eingabe dient eine entpackte Validator-Distribution mit
-`bin/interlis-validator`, `lib`, dem öffentlichen SDK 0.23, ObjectPool
-und dem Modul `interlis-validation-host`. Für den aktuellen Entwicklungsstand
-die beiden Repositories nebeneinander auschecken und den Validator zuerst
-bauen. Die Quelle des Validators wird im DMAV-Build nicht verändert.
+Gradle bezieht die Bibliotheken und das plattformunabhängige ZIP
+`guru.interlis:interlis-validator-bindist` aus dem
+[SOGEO-Snapshot-Repository](https://jars.sogeo.services/snapshots/).
+`interlisVersion` in [gradle.properties](gradle.properties) bestimmt die
+gemeinsame Version. Für einen eigenständigen Checkout genügt folgender Build.
 
 ```sh
-(cd ../interlis-java && ./gradlew :interlis-validator-cli:installDist)
-./gradlew test distZip testsuiteZip
+./gradlew check benchmarkClasses distZip testsuiteZip
 build/install/dmav/bin/dmav test GWRC02c
 ```
 
-Bei anderer Verzeichnisstruktur `-PvalidatorHome=/pfad/zum/interlis-validator`
-angeben. `./gradlew installDist` erstellt die lokale Installation mit dem
+Mit `--refresh-dependencies` holt Gradle bei Bedarf den neuesten Snapshot
+derselben Version. Ein Snapshot kann sich unter derselben Versionsnummer ändern.
+
+### Gemeinsam mit interlis-java entwickeln
+
+Für lokale Änderungen in beiden Repositories den Pfad zum Checkout von
+`interlis-java` beim Gradle-Aufruf angeben.
+
+```sh
+./gradlew --include-build ../interlis-java installDist
+./gradlew --include-build ../interlis-java test --tests '*ParcelTest'
+```
+
+Gradle ersetzt die SDK-Module und das Validator-ZIP durch die Projekte des
+eingebundenen Builds. Es baut die benötigten Artefakte selbst. Eine lokale
+Maven-Veröffentlichung entfällt. Ohne `--include-build` gilt wieder die
+Repository-Version.
+
+Die Plugins verwenden `interlis-validation` als `compileOnlyApi`.
+Der Starter lädt die Validator-CLI aus `validator/lib` in einem eigenen
+JVM-Prozess. Tests und Benchmarks verwenden die öffentlichen SDK-Module.
+`./gradlew installDist` erstellt die lokale Installation mit dem
 vorhandenen Java 25. `distZip` legt das plattformspezifische Paket samt
 jlink-Laufzeit unter `build/distributions` ab. `testsuiteZip` benötigt keinen
 Validator und erzeugt ein datenorientiertes ZIP mit Modellen, FULL-Dateien,
@@ -110,17 +137,17 @@ Maven-Abhängigkeiten im Cache oder einen Zugang zu deren Repositories.
 
 Die beiden JPMS-Module `dmav-topology` und `ilivalid-gwr` registrieren
 `ValidationFunctionProvider` über ServiceLoader. Sie sind getrennt baubar.
-Der gemeinsame Validator stellt ObjectPool, Parameterbindung, Objektzugriff
+Der gemeinsame Validator stellt die allgemeinen Funktionen, Parameterbindung, Objektzugriff
 und Geometriedienste. Hinweise zu [Topologie](docs/topologie.md),
 [Messungen](benchmarks/README.md) und [Fremdquellen](NOTICE.md) ergänzen
-die Abnahme. Weitere Zusatzmodelle wie Grundstücke und die übrigen
-GWR-Funktionen sind vorerst nur als Modellquellen enthalten.
+die Abnahme. Die übrigen Zusatzmodelle und GWR-Funktionen sind vorerst nur als Modellquellen enthalten.
 
 ## CI und Snapshots
 
-[GitHub Actions](.github/workflows/ci.yml) baut den im Workflow festgelegten
-Commit von `interlis-java` und prüft DMAV mit Java 25 auf Linux x86-64.
-Bei Änderungen an der Validator-API den Commit unter `ref` mitführen.
+[GitHub Actions](.github/workflows/ci.yml) prüft DMAV mit Java 25 auf Linux x86-64.
+Der Workflow aktualisiert die SOGEO-Snapshots vor dem Build. Bei gemeinsamen
+Änderungen zuerst den Snapshot von `interlis-java` über dessen Main-CI
+veröffentlichen und danach den DMAV-Build starten.
 Pull Requests laufen ohne SOGEO-Zugangsdaten. Reine Markdown-Änderungen
 lösen keinen automatischen Lauf aus.
 

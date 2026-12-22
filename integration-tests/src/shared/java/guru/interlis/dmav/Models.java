@@ -8,6 +8,9 @@ import guru.interlis.syntax.*;
 import guru.interlis.validation.*;
 import guru.interlis.repository.DatasetIndex;
 import guru.interlis.validation.host.*;
+import guru.interlis.validation.functions.MathFunctions;
+import guru.interlis.validation.functions.TextFunctions;
+import guru.interlis.validation.functions.ElementsFunctions;
 import guru.interlis.validation.functions.ObjectPoolFunctions;
 import guru.interlis.dmav.topology.DmavTopologyFunctions;
 
@@ -33,6 +36,9 @@ final class Models {
 
     static RuntimeBindings bindings(CompiledSchema schema) {
         var registry = new FunctionRegistry(schema);
+        new MathFunctions().register(registry);
+        new TextFunctions().register(registry);
+        new ElementsFunctions().register(registry);
         new ObjectPoolFunctions().register(registry);
         new DmavTopologyFunctions().register(registry);
         return registry.bindings();

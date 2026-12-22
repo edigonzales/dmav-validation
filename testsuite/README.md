@@ -2,20 +2,22 @@
 
 Jeder Ordner unter `cases/<Thema>/<Regel>` bildet einen eigenständigen
 Vergleich. Jeweils **eine** der beiden XTF-Dateien als Primärdatei öffnen.
-`valid.xtf` ergibt keine Meldung, `invalid.xtf` genau eine Meldung zur
-angegebenen Regel. Alle Eingaben sind FULL-Transfers. Es gibt keinen
+`valid.xtf` ergibt keine Meldung, `invalid.xtf` eine Meldung zur
+angegebenen Regel. Drei Grundstücksregeln verletzen zusätzlich eine Regel
+des Fachmodells. CH086852 löst auch CH041402 aus, CH087252 auch CH041802
+und CH087652 auch CH042202. Alle Eingaben sind FULL-Transfers. Es gibt keinen
 Initialisierungslauf und keine UPDATE-Reihenfolge. Die beiden Alternativen
 verwenden zum Teil dieselben Objektidentitäten.
 
-Die Negativfälle CH043451, CH070951, CH113051 und CH160351 erwarten eine
+Die Negativfälle CH043451, CH070951, CH113051, CH160351 und CH086951 erwarten eine
 **Warnung**. Bei ihnen kann der Exitcode 0 sein. Alle übrigen Negativfälle
 erwarten einen Fehler. Die Regelkennung in der Diagnose ist ausschlaggebend.
 
 ## Ausführen
 
 Im entpackten Plattformpaket führt `bin/dmav test CH031151` das Paar,
-`bin/dmav test Einzelobjekte` alle Paare dieses Themas und `bin/dmav test`
-alle 71 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
+`bin/dmav test Grundstuecke` alle elf Paare dieses Themas und `bin/dmav test`
+alle 82 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
 des Laufs wiederverwendet. `bin/dmav test --all` ergänzt die technischen
 Integrationstests einschliesslich separater CLI-Prozesse für die
 Speichervarianten und kann mehrere Minuten dauern. Unbekannte Kennungen
@@ -36,6 +38,9 @@ die zusätzlichen Eingaben. Die folgenden Pfade gelten relativ zu `testsuite`.
 | Übrige Einzelobjekte ohne GWR | Keine |
 | Toleranzstufen, Nomenklatur, übrige Bodenbedeckung | `references/synthetic/Liegenschaft.xtf` |
 | HoheitsgrenzenAV | `references/dmav/Grundstuecke.xtf` |
+| CH086951 | `references/synthetic/GrundstueckeLFP3.xtf` |
+| CH087251, CH087252, CH087351 | `references/synthetic/GrundstueckeLFP3.xtf` und `references/synthetic/Testfixpunkte.xtf` |
+| Übrige Grundstücksfälle | Keine |
 | GWRC02a, GWRC02c | Profil strict-gwr, Gemeinde 449, `references/gwr/buildings.sqlite`. Für GWRC02a bei gleichzeitiger Perimeterprüfung zusätzlich `references/synthetic/Liegenschaft.xtf` |
 
 Der SDK-Test verwendet zuerst `mapping.xtf` aus dem Fallordner, sonst
@@ -57,12 +62,16 @@ bin/dmav validate --json --refdata testsuite/datasets/Toleranzstufen.xtf \
   testsuite/cases/FixpunkteKategorie3/CH031151/invalid.xtf
 ```
 
-Die 71 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
+Die 82 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
 oder gezielt konstruierte Geometrien. Bei den Fixpunkten variieren Höhe,
 Genauigkeit und zugehörige Toleranzstufe. Bei den Einzelobjekten wechseln
 Objektart und Geometrie. Die Flächenvergleiche prüfen Abweichungen über
 der Toleranz, die Grenzvergleiche verschobene Stützpunkte. Die GWR-Paare
 verwenden bewusst eine EGID aus einer anderen Gemeinde.
+Die elf [Grundstückspaare](../docs/grundstuecke.md) sind synthetisch und
+haben pro Paar dieselben Objektkennungen. Der Bogen in CH086951 prüft
+die Behandlung des Hilfspunkts. In CH087351 liegt der unzulässige
+Stützpunkt auf einer untergegangenen Fixpunktversion.
 Die [Fixpunkte](../docs/fixpunkte.md), [Einzelobjekte](../docs/einzelobjekte.md)
 und [Flächen und Grenzen](../docs/perimeter.md) dokumentieren die Überführung
 des [Ausgangsbestands](https://github.com/geostandards-ch/DMAV-Testsuite/tree/be68483050bc61fa1ef79dfcbb2213ea2d05c16e)

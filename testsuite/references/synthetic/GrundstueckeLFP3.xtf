@@ -1,0 +1,35 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_FixpunkteAVKategorie3_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>dmav-validation</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <FixpunkteAVKategorie3 ili:bid="2fc006e6-c4c6-5bad-bc8b-f2c7f12e82ed" xmlns="http://www.interlis.ch/xtf/2.4/DMAV_FixpunkteAVKategorie3_V1_1">
+      <LFP3Nachfuehrung ili:tid="95300c66-2834-53e5-b188-082e4694873c">
+        <NBIdent>BE0200000428</NBIdent>
+        <Identifikator>100</Identifikator>
+        <Beschreibung>Test</Beschreibung>
+        <GueltigerEintrag>2023-10-23T12:00:00</GueltigerEintrag>
+      </LFP3Nachfuehrung>
+      <LFP3 ili:tid="c7a67aaf-ca20-52f5-98f5-46d7b2d5b01c">
+        <NBIdent>BE0200000428</NBIdent>
+        <Nummer>1</Nummer>
+        <LFPArt>LFP3</LFPArt>
+        <Geometrie>
+          <g:coord>
+            <g:c1>2600001</g:c1>
+            <g:c2>1200001</g:c2>
+          </g:coord>
+        </Geometrie>
+        <Lagegenauigkeit>0.03</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <Punktzeichen>Bolzen</Punktzeichen>
+        <Grenzpunktfunktion>keine</Grenzpunktfunktion>
+        <AktiverUnterhalt>true</AktiverUnterhalt>
+        <Entstehung ili:ref="95300c66-2834-53e5-b188-082e4694873c" />
+      </LFP3>
+    </FixpunkteAVKategorie3>
+  </ili:datasection>
+</ili:transfer>

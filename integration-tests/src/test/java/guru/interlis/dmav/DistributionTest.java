@@ -43,6 +43,40 @@ class DistributionTest {
         assertCoverage(args, false);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"memory", "mvstore", "file-pool"})
+    void sevenModelsReadEachPrimaryExactlyOnce(String storage) throws Exception {
+        var args = new ArrayList<>(List.of("--storage", storage));
+        // A mapped file that already belongs to the primaries must not be opened again.
+        if (storage.equals("memory")) args.addAll(List.of("--refmapping", "../mappings/Grundbestand-Lokal.xtf", "--scope", "449"));
+        args.addAll(DATASET.subList(1, DATASET.size()));
+        assertCoverage(args, false, true);
+    }
+
+    @Test
+    void scopeSelectsOnlyLfp3ForTheRealParcelBasket() {
+        var report = Validator.dmav(5, List.of("--scope", "449", "--refmapping",
+                "../mappings/Grundstuecke-449.xtf", "../references/dmav/Grundstuecke.xtf"));
+        assertEquals(12582, report.get("objects").getAsInt());
+        assertEquals(1, report.getAsJsonArray("mappedReferences").size());
+        assertTrue(report.getAsJsonArray("mappedReferences").get(0).getAsString().endsWith("FixpunkteKategorie3.xtf"));
+        assertEquals(1, report.getAsJsonArray("unchecked").size());
+        assertTrue(report.getAsJsonArray("unchecked").get(0).getAsString().endsWith(".CH087351"));
+        assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
+    }
+
+    @Test
+    void missingVertexIsAWarningButAnIncorrectSumIsAnError() {
+        var warning = Validator.dmav(0, List.of("--refmapping", "../cases/Grundstuecke/CH086951/mapping.xtf",
+                "../cases/Grundstuecke/CH086951/invalid.xtf"));
+        assertEquals(0, warning.get("violations").getAsInt());
+        assertEquals("WARNING", warning.getAsJsonArray("diagnostics").get(0).getAsJsonObject().get("severity").getAsString());
+        var error = Validator.dmav(1, List.of("../cases/Grundstuecke/CH085952/invalid.xtf"));
+        assertEquals(1, error.get("violations").getAsInt());
+        assertEquals("CH085952", error.getAsJsonArray("diagnostics").get(0).getAsJsonObject()
+                .getAsJsonObject("ruleLocation").get("declaration").getAsString());
+    }
+
     @Test
     void syntheticRegisterCoversAllBuildingIdsWhileBothPointRulesRemainOpen(@TempDir Path temp) throws Exception {
         // Only checks profile integration. Independent EGIDs and wrong municipalities use separate FULL cases.
@@ -71,12 +105,22 @@ class DistributionTest {
     }
 
     private void assertCoverage(List<String> args, boolean gwr) throws Exception {
+        assertCoverage(args, gwr, false);
+    }
+
+    private void assertCoverage(List<String> args, boolean gwr, boolean parcels) throws Exception {
         var report = Validator.dmav(5, args);
-        assertEquals(6848, report.get("objects").getAsInt());
+        assertEquals(parcels ? 19430 : 6848, report.get("objects").getAsInt());
+        if (parcels) {
+            assertEquals(7, report.getAsJsonArray("inputs").size());
+            report.getAsJsonArray("inputs").forEach(input ->
+                    assertEquals("primary", input.getAsJsonObject().get("role").getAsString()));
+        }
         assertEquals(0, report.get("violations").getAsInt());
         assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
-        assertEquals(2, report.getAsJsonArray("unchecked").size());
+        assertEquals(parcels ? 3 : 2, report.getAsJsonArray("unchecked").size());
         var rules = new HashSet<String>();
+        var parcelChecks = new HashMap<String, Integer>();
         var missing = new HashMap<String,Integer>();
         var undefined = new HashMap<String,Integer>();
         for (var entry : report.getAsJsonArray("viewConstraints")) {
@@ -87,7 +131,10 @@ class DistributionTest {
             rules.add(rule);
             int count = row.get("occurrences").getAsInt();
             switch (row.get("status").getAsString()) {
-                case "CHECKED" -> assertTrue(count > 0);
+                case "CHECKED" -> {
+                    assertTrue(count > 0);
+                    if (name.startsWith("DMAV_Grundstuecke_Validierung_")) parcelChecks.merge(rule, count, Integer::sum);
+                }
                 case "MISSING_RUNTIME_CONTEXT" -> missing.merge(rule, count, Integer::sum);
                 case "UNDEFINED_BY_DATA" -> undefined.merge(rule, count, Integer::sum);
                 default -> fail(row.toString());
@@ -96,12 +143,23 @@ class DistributionTest {
         var cases = HOME.resolve("testsuite/cases");
         try (var paths = Files.walk(cases, 2)) {
             assertEquals(paths.filter(Files::isDirectory).filter(p -> p.getNameCount() == cases.getNameCount() + 2)
+                    .filter(p -> parcels || !p.getParent().getFileName().toString().equals("Grundstuecke"))
                     .map(p -> p.getFileName().toString()).filter(id -> gwr || !id.startsWith("GWRC"))
+                    // No Bergwerk occurrences in the full municipal basket.
+                    .filter(id -> !Set.of("CH087651", "CH087652").contains(id))
                     .collect(Collectors.toSet()), rules);
         }
-        assertEquals(gwr ? 71 : 69, rules.size());
-        assertEquals(Map.of("CH043452", 3861, "CH054351", 436), missing);
-        assertEquals(Map.of("CH031151", 1), undefined);
+        assertEquals(69 + (gwr ? 2 : 0) + (parcels ? 9 : 0), rules.size());
+        if (parcels) {
+            assertEquals(Map.of("CH085554", 1468, "CH085551", 1468, "CH085952", 2, "CH086951", 1458,
+                    "CH086852", 1458, "CH086851", 1458, "CH087251", 12, "CH087252", 12), parcelChecks);
+            assertEquals(Map.of("CH043452", 3861, "CH054351", 436, "CH087351", 12), missing);
+            assertEquals(Map.of("CH031151", 1, "CH085952", 1466), undefined);
+        } else {
+            assertTrue(parcelChecks.isEmpty());
+            assertEquals(Map.of("CH043452", 3861, "CH054351", 436), missing);
+            assertEquals(Map.of("CH031151", 1), undefined);
+        }
     }
 
     @Test

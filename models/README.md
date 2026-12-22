@@ -4,15 +4,15 @@
 und erstellt vier getrennte flache Modellverzeichnisse unter `build/profiles`.
 Im ZIP liegen diese unter `models`. Für die manuelle Prüfung im Projekt-
 oder Paketverzeichnis genügt `shasum -a 256 -c models/SHA256SUMS`.
-Die fünf lokalen Quellen liegen separat unter [local](local).
+Die sechs lokalen Quellen liegen separat unter [local](local).
 Ein rekursiver Modellsuchpfad über alle Profile wäre mehrdeutig.
 
 | Profil | Auswahl und Zweck |
 |---|---|
 | original | Neun veröffentlichte Validierungsmodelle, unveränderte Topologie. Dient dem Vergleich und den negativen Compilertests. |
-| strict | Sechs ausführbare Zusatzmodelle mit zwei lokalen Varianten, 69 Regeln. |
+| strict | Sieben ausführbare Zusatzmodelle mit drei lokalen Varianten, 80 Regeln. |
 | geowerkstatt | Neun Validierungsmodelle, eigene Topologie und Gemeinden95 von Geowerkstatt. Dient dem Quellenvergleich. |
-| strict-gwr | strict plus typisierter Gemeindeparameter und zwei zusätzliche Views, 71 Regeln. |
+| strict-gwr | strict plus typisierter Gemeindeparameter und zwei zusätzliche Views, 82 Regeln. |
 
 Das CLI-Kommando `dmav validate` akzeptiert die beiden ausführbaren Profile.
 Die 94 bzw. 107 deklarierten Zusatzregeln in den beiden Quellprofilen sind
@@ -29,6 +29,7 @@ aus dem Profil für eine konkrete Lieferung aktiviert werden.
 - `DMAV_Nomenklatur_Validierung_V1_1`
 - `DMAV_Bodenbedeckung_Validierung_V1_1`
 - `DMAV_HoheitsgrenzenAV_Validierung_V1_0`
+- `DMAV_Grundstuecke_Validierung_V1_1`
 - `DMAV_BodenbedeckungGwr_Validierung_V1_1` und `DMAV_EinzelobjekteGwr_Validierung_V1_1` nur für strict-gwr
 
 [Einzelobjekte](../docs/einzelobjekte.md) verwendet seit der lokalen Version
@@ -37,7 +38,11 @@ Die [Topologievariante](../docs/perimeter.md) behält den importierten Namen und
 die bestehende Version `2026-02-26-interlis-java.1`. Für den Flächenvergleich
 sind die beiden Mengenparameter passend zu den tatsächlichen Argumenten
 deklariert. Die drei [GWR-Quellen](local/gwr) tragen die Version `2026-12-21`.
-Der strenge Compiler und die Originaldeklarationen bleiben unverändert.
+Die [Elements-Variante](local/Elements_V1_0.ili) mit Version
+`20251015-projection.1` liefert projizierte Koordinaten als
+`BAG OF ProjectedCoord2`. Nur `strict` und `strict-gwr` verwenden diese
+Deklaration. Das [Grundstücke-Validierungsmodell](../docs/grundstuecke.md),
+der strenge Compiler und die Originaldeklarationen bleiben unverändert.
 
 ## Herkunft
 

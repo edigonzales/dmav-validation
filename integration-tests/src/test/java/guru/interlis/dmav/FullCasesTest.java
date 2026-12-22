@@ -50,7 +50,7 @@ class FullCasesTest {
                             || filter.equalsIgnoreCase(p.getParent().getFileName().toString()))
                     .sorted().map(cases::relativize).toList();
             assertFalse(pairs.isEmpty(), () -> "Unknown DMAV case " + filter);
-            if (filter == null) assertEquals(71, pairs.stream().map(Path::getFileName).distinct().count());
+            if (filter == null) assertEquals(82, pairs.stream().map(Path::getFileName).distinct().count());
             return pairs.stream();
         }
     }
@@ -114,12 +114,29 @@ class FullCasesTest {
                         plan.validation().declarationName(row.constraint()).last().equals(rule)
                         && row.status() == ValidationCoverage.ConstraintStatus.CHECKED && row.occurrences() > 0),
                         () -> "Unchecked " + primary + ": " + report.examples());
-                assertEquals(valid ? 0 : 1, report.detectedDiagnostics(), () -> primary + " " + report.examples());
-                if (!valid) {
-                    var issue = report.examples().getFirst();
-                    assertEquals(rule, plan.validation().declarationName(issue.rule().declaration()).last());
-                    var warning = Set.of("CH160351", "CH070951", "CH113051", "CH043451").contains(rule);
+                // Three mandatory rules overlap a constraint in the data model.
+                var companion = switch (rule) {
+                    case "CH086852" -> "CH041402";
+                    case "CH087252" -> "CH041802";
+                    case "CH087652" -> "CH042202";
+                    default -> null;
+                };
+                var expected = valid ? Set.<String>of() : companion == null ? Set.of(rule) : Set.of(rule, companion);
+                assertEquals(expected.size(), report.detectedDiagnostics(), () -> primary + " " + report.examples());
+                var actual = new HashSet<String>();
+                for (var issue : report.examples()) {
+                    var declaration = plan.validation().declarationName(issue.rule().declaration()).last();
+                    actual.add(declaration);
+                    boolean warning = Set.of("CH160351", "CH070951", "CH113051", "CH043451", "CH086951").contains(declaration);
                     assertEquals(warning ? Severity.WARNING : Severity.ERROR, issue.severity());
+                }
+                assertEquals(expected, actual, primary.toString());
+                if (topic == Topic.Grundstuecke) {
+                    assertTrue(report.coverage().constraints().stream().allMatch(row ->
+                            row.status() == ValidationCoverage.ConstraintStatus.CHECKED
+                            || row.status() == ValidationCoverage.ConstraintStatus.UNDEFINED_BY_DATA
+                            && plan.validation().declarationName(row.constraint()).last().equals("CH085952")),
+                            () -> primary + " " + report.coverage().constraints());
                 }
             }
         }

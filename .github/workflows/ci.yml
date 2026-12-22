@@ -20,38 +20,22 @@ jobs:
     concurrency:
       group: dmav-validation-${{ github.ref == 'refs/heads/main' && 'snapshots' || github.run_id }}
       queue: max
-    defaults:
-      run:
-        working-directory: dmav-validation
     steps:
       - uses: actions/checkout@v7
         with:
-          path: dmav-validation
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          repository: edigonzales/interlis-java
-          ref: a31461e84ddd13acd91b6a088323883f864eba0f
-          path: interlis-java
           persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
-      - name: Build INTERLIS validator
-        working-directory: interlis-java
-        env:
-          ORG_GRADLE_PROJECT_sogeoMirrorUsername: ${{ github.event_name != 'pull_request' && secrets.SOGEO_MAVEN_MIRROR_USERNAME || '' }}
-          ORG_GRADLE_PROJECT_sogeoMirrorPassword: ${{ github.event_name != 'pull_request' && secrets.SOGEO_MAVEN_MIRROR_PASSWORD || '' }}
-        run: ./gradlew :interlis-validator-cli:installDist
-      - name: Build and test
+      - name: Build and test against SOGEO snapshots
         id: build
         env:
           ORG_GRADLE_PROJECT_sogeoMirrorUsername: ${{ github.event_name != 'pull_request' && secrets.SOGEO_MAVEN_MIRROR_USERNAME || '' }}
           ORG_GRADLE_PROJECT_sogeoMirrorPassword: ${{ github.event_name != 'pull_request' && secrets.SOGEO_MAVEN_MIRROR_PASSWORD || '' }}
         run: |
-          ./gradlew clean check distZip testsuiteZip
+          ./gradlew --refresh-dependencies clean check benchmarkClasses distZip testsuiteZip
           version=$(./gradlew -q properties --property version | sed -n 's/^version: //p')
           echo "version=${version:?Missing Gradle version}" >> "$GITHUB_OUTPUT"
       - name: Publish snapshot to SOGEO

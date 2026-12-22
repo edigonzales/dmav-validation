@@ -85,6 +85,10 @@ class DmavBenchmark {
             throw new UnsupportedOperationException("Requires JVM thread allocation counters");
         }
         ALLOCATION.setThreadAllocatedMemoryEnabled(true);
+        if (Arrays.equals(args, new String[]{"--parcels"})) {
+            parcels();
+            return;
+        }
         if (Arrays.equals(args, new String[]{"--references"})) {
             references();
             return;
@@ -97,7 +101,65 @@ class DmavBenchmark {
             perimeter(args[0].equals("--land-cover"));
             return;
         }
-        throw new IllegalArgumentException("Expected --einzelobjekte, --perimeter, --land-cover or --references");
+        throw new IllegalArgumentException("Expected --parcels, --einzelobjekte, --perimeter, --land-cover or --references");
+    }
+
+    private static void parcels() throws Exception {
+        var model = "DMAV_Grundstuecke_V1_1";
+        var checks = "DMAV_Grundstuecke_Validierung_V1_1";
+        var schema = Models.compile(checks);
+        var primary = schema.queries().findQualifiedName(QualifiedName.of(model));
+        var roots = TransferModels.withReferences(schema, List.of(model));
+        var transfer = ((TransferPlanningResult.Ready) TransferPlanner.plan(schema, TransferPlanner.Names.ORIGINAL, roots)).plan();
+        var defaults = Models.bindings(schema);
+        var plans = new ArrayList<ValidationPlan>();
+        var engine = JtsGeometryEngine.standard();
+        for (int stage = 0; stage < 4; stage++) {
+            var functions = new HashMap<>(defaults.functions());
+            if (stage < 3) functions.values().removeIf(f -> f.signature().name().value().equals("valuesOfPathAnyStructure"));
+            if (stage < 2) functions.values().removeIf(f -> Set.of("sum", "substring").contains(f.signature().name().value()));
+            var bindings = new RuntimeBindings(Map.of(), functions).withGeometry(engine);
+            var ready = (ValidationPlanningResult.Ready) ValidationPlanner.plan(transfer, ValidationProfile.DATASET,
+                    bindings, primary, stage == 0 ? List.of() : schema.rootModels());
+            plans.add(ready.plan());
+        }
+        var parcels = Files.readAllBytes(Models.DATA.resolve("../references/dmav/Grundstuecke.xtf"));
+        var points = Files.readAllBytes(Models.DATA.resolve("FixpunkteKategorie3.xtf"));
+        measure(List.of("base", "numbers", "numbers+EGRID+sum", "all parcels"), 3, 7, stage -> {
+            var plan = plans.get(stage);
+            long bytes = ALLOCATION.getCurrentThreadAllocatedBytes();
+            long start = System.nanoTime();
+            try (var storage = new Storage();
+                 var session = DatasetValidator.session(plan, DatasetOptions.defaults(), storage);
+                 var data = new Xtf24Reader(transfer, new ByteArrayInputStream(parcels));
+                 var ref = new Xtf24Reader(transfer, new ByteArrayInputStream(points))) {
+                session.readInput(new InputDescriptor(new InputId("land"), InputRole.PRIMARY), data, TOKEN);
+                session.readInput(new InputDescriptor(new InputId("LFP3"), InputRole.REFERENCE), ref, TOKEN);
+                var report = session.finish(TOKEN);
+                var sample = new Sample(System.nanoTime() - start, ALLOCATION.getCurrentThreadAllocatedBytes() - bytes,
+                        storage.usage().bytes(), storage.scans, storage.loads);
+                long checked = 0, undefined = 0, unsupported = 0, missing = 0;
+                for (var row : report.coverage().constraints()) {
+                    var name = plan.declarationName(row.constraint());
+                    if (!name.toString().startsWith(checks + ".")) continue;
+                    switch (row.status()) {
+                        case CHECKED -> checked += row.occurrences();
+                        case UNDEFINED_BY_DATA -> undefined += row.occurrences();
+                        case UNSUPPORTED_VALUE -> unsupported += row.occurrences();
+                        case MISSING_RUNTIME_CONTEXT -> missing += row.occurrences();
+                        default -> throw new AssertionError(row);
+                    }
+                }
+                if (report.detectedDiagnostics() != 0 || report.inspectedObjects() != 12582
+                        || checked != List.of(0, 2940, 5878, 7336).get(stage)
+                        || unsupported != List.of(0, 5874, 1470, 0).get(stage)
+                        || undefined != (stage < 2 ? 0 : 1466) || missing != (stage == 3 ? 12 : 0)) {
+                    throw new AssertionError("Unexpected parcel coverage at stage " + stage + " " + report.examples()
+                            + " " + checked + "/" + unsupported + "/" + undefined + "/" + missing);
+                }
+                return sample;
+            }
+        });
     }
 
     private static void references() throws Exception {

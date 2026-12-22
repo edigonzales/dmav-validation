@@ -1,0 +1,61 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_Grundstuecke_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>dmav-validation</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <Grundstuecke ili:bid="355e6b6c-cc5c-5eeb-ab60-f6947580ba72" xmlns="http://www.interlis.ch/xtf/2.4/DMAV_Grundstuecke_V1_1">
+      <GSNachfuehrung ili:tid="38d62418-701c-53d7-be93-446030992ab0">
+        <NBIdent>BE0200000428</NBIdent>
+        <Identifikator>100</Identifikator>
+        <Beschreibung>Test</Beschreibung>
+        <Mutationsart>Normal</Mutationsart>
+        <GueltigerEintrag>2023-10-23T12:00:00</GueltigerEintrag>
+      </GSNachfuehrung>
+      <Grundstueck ili:tid="b13c1c32-e0a2-56c2-94dc-7e5f20b46a80">
+        <NBIdent>BE0200000428</NBIdent>
+        <Nummer>100</Nummer>
+        <EGRID>CH999900000075</EGRID>
+        <IstStreitig>false</IstStreitig>
+        <IstVollstaendig>true</IstVollstaendig>
+        <Grundstuecksart>Bergwerk</Grundstuecksart>
+        <Fiktiv>false</Fiktiv>
+        <Entstehung ili:ref="38d62418-701c-53d7-be93-446030992ab0" />
+      </Grundstueck>
+      <Bergwerk ili:tid="610f6b86-115f-554d-8947-dec0140e32a5">
+        <Geometrie>
+          <g:surface>
+            <g:exterior>
+              <g:polyline>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+              </g:polyline>
+            </g:exterior>
+          </g:surface>
+        </Geometrie>
+        <Flaechenmass>1</Flaechenmass>
+        <Grundstueck ili:ref="b13c1c32-e0a2-56c2-94dc-7e5f20b46a80" />
+      </Bergwerk>
+    </Grundstuecke>
+  </ili:datasection>
+</ili:transfer>

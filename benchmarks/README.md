@@ -6,17 +6,44 @@ Nach dem [Build des Validators](../README.md) im DMAV-Projekt starten.
 ./gradlew benchmark
 ./gradlew benchmark -Pdataset=--perimeter
 ./gradlew benchmark -Pdataset=--land-cover
+./gradlew benchmark -Pdataset=--parcels
 ```
 
 Der [SDK-Vergleich](DmavBenchmark.java) verwendet Java 25 mit 512 MiB Heap und
 den In-Memory-Speicher. Modellkompilation, Planung und das Laden der XTF-Bytes
 liegen ausserhalb der Zeitmessung. Die Messung beginnt mit dem Anlegen der
 Sitzung und umfasst Dekodierung und Validierung. Die Reihenfolge der Pläne
-wechselt pro Runde. Nach 5, 3 bzw. 2 Aufwärmrunden werden 9, 7 bzw. 3
-Durchgänge pro Plan gemessen. Laufzeit und Allokationen sind Mediane.
+wechselt pro Runde. Die Messung für Einzelobjekte verwendet 5 Aufwärmrunden und 9 Messrunden,
+die für den Perimeter und Grundstücke 3 und 7, die für Bodenbedeckung 2 und 3. Laufzeit und Allokationen sind Mediane.
 Die allokierten Bytes des aufrufenden Threads sind kein Spitzenwert für
 den belegten Heap. Gespeicherte Bytes, Scans und Nutzlastzugriffe stammen
 aus dem ersten Messdurchgang. Jeder Durchgang prüft auch das fachliche Ergebnis.
+
+## Grundstücke
+
+`./gradlew benchmark -Pdataset=--parcels` liest in jeder Stufe dieselben
+12 582 Primärobjekte und 119 Referenzobjekte aus dem LFP3-Bestand.
+Nach drei Aufwärmrunden folgen sieben Messrunden. Die Zwischenstufen
+lassen die noch fehlenden Funktionsbindungen offen. Der Benchmark prüft
+auch die erwartete Anzahl der offenen und bestimmten Auswertungen.
+
+| Aktivierte Prüfungen | Median | Allokationen des Threads | Gespeicherte Bytes | Scans | Nutzlastzugriffe |
+|---|---:|---:|---:|---:|---:|
+| Fachmodell | 829,60 ms | 2 950 487 992 | 21 055 586 | 24 | 73 492 |
+| Zusätzlich Teilnummern | 900,85 ms | 3 280 802 648 | 21 056 054 | 27 | 77 908 |
+| Dazu EGRID und Flächensummen | 958,35 ms | 3 328 724 952 | 21 056 054 | 27 | 79 378 |
+| Alle elf Zusatzregeln | 944,52 ms | 3 415 860 576 | 21 056 054 | 29 | 90 595 |
+
+Lokaler Lauf vom 22. Dezember 2026 mit Java 25 und 512 MiB Heap.
+Alle elf Regeln kosteten im Median rund 14 % zusätzliche Zeit und
+16 % zusätzliche Allokationen gegenüber dem Fachmodell. Die Differenz
+zwischen den letzten beiden Zeiten erlaubt keine Aussage über den
+Zeitbedarf der Topologie allein. Die Summen benötigen 1 470 zusätzliche
+Nutzlastzugriffe und keinen weiteren Scan. Die Punktprüfung ergänzt
+zwei Scans. Der [Sitzungstest](../integration-tests/src/test/java/guru/interlis/dmav/ParcelTest.java)
+prüft, dass die 1 458 Liegenschaften einen gemeinsamen Index mit 9 747
+Positionen verwenden. Die [Ergebnisse](../docs/grundstuecke.md) erläutern
+die zwölf offenen Prüfungen für selbständige und dauernde Rechte.
 
 ## Referenzdaten für die Fixpunkte
 

@@ -15,22 +15,9 @@ allprojects {
     }
 }
 
-def validator = file(providers.gradleProperty('validatorHome')
-        .orElse('../interlis-java/interlis-validator-cli/build/install/interlis-validator').get())
-def checkValidator = tasks.register('checkValidator') {
-    doLast {
-        if (!new File(validator, 'bin/interlis-validator').isFile() || !new File(validator, 'lib').isDirectory())
-            throw new GradleException('Build :interlis-validator-cli:installDist or supply -PvalidatorHome=…')
-    }
+configurations {
+    validatorDistribution { canBeConsumed = false }
 }
-subprojects {
-    tasks.withType(JavaCompile).configureEach { dependsOn checkValidator }
-}
-def libraries = fileTree(new File(validator, 'lib')) { include '*.jar' }
-ext.validatorApi = libraries.matching {
-    include 'interlis-validation-?.*.jar', 'interlis-model-*.jar', 'interlis-transfer-*.jar'
-}
-def sdk = libraries.matching { exclude 'interlis-validator-cli-*' }
 def profiles = layout.buildDirectory.dir('profiles')
 def topology = project(':dmav-topology')
 evaluationDependsOn(topology.path)
@@ -42,14 +29,20 @@ sourceSets {
     benchmark.java.srcDirs = ['benchmarks', 'integration-tests/src/shared/java']
 }
 dependencies {
-    testImplementation sdk
+    validatorDistribution "guru.interlis:interlis-validator-bindist:${interlisVersion}@zip"
+    ['compiler', 'model', 'transfer', 'xtf', 'repository', 'validation', 'validation-host',
+     'validation-functions', 'validation-jts'].each { module ->
+        def coordinate = "guru.interlis:interlis-${module}:$interlisVersion"
+        testImplementation coordinate
+        benchmarkImplementation coordinate
+    }
+    testImplementation 'com.google.code.gson:gson:2.14.0'
     testImplementation project(':ilivalid-gwr')
     testImplementation project(':dmav-topology')
     testImplementation platform('org.junit:junit-bom:6.1.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testRuntimeOnly 'org.junit.platform:junit-platform-console'
-    benchmarkImplementation sdk
     benchmarkImplementation project(':dmav-topology')
 }
 
@@ -76,13 +69,16 @@ def modelProfiles = tasks.register('modelProfiles', Sync) {
     duplicatesStrategy = DuplicatesStrategy.FAIL
     ['original', 'strict', 'strict-gwr', 'geowerkstatt'].each { profile ->
         into(profile) {
-            from('models/upstream/dependencies', 'models/upstream/ilitools', 'models/upstream/gwr')
+            from('models/upstream/dependencies', 'models/upstream/gwr')
+            from('models/upstream/ilitools') {
+                if (profile.startsWith('strict')) exclude 'Elements_V1_0.ili'
+            }
             from('models/upstream/kgk') {
                 if (profile != 'original') exclude 'KGKCGC_DMAVTYM_Topologie*'
             }
             from('models/upstream/dmav') {
                 if (profile.startsWith('strict')) exclude 'DMAV_Einzelobjekte_Validierung_V1_1.ili',
-                        'DMAV_Grundstuecke_Validierung*', 'DMAV_Gebaeudeadressen_Validierung*',
+                        'DMAV_Gebaeudeadressen_Validierung*',
                         'DMAV_Rohrleitungen_Validierung*'
                 if (profile == 'geowerkstatt') exclude '*_Validierung_*.ili', 'DMAVTYM_Topologie*'
             }
@@ -112,7 +108,10 @@ def install = tasks.register('installDist', Sync) {
     with suiteContent
     from('distribution/bin') { into 'bin' }
     from(tasks.jar) { into 'lib' }
-    from(validator) { into 'validator'; exclude 'runtime/**' }
+    dependsOn configurations.validatorDistribution
+    from({ zipTree(configurations.validatorDistribution.singleFile) }) {
+        into 'validator'
+    }
     from(topology.tasks.jar) { into 'plugins' }
     from(gwr.tasks.jar) { into 'plugins/gwr' }
     from(gwr.configurations.runtimeClasspath) { into 'plugins/gwr/lib' }

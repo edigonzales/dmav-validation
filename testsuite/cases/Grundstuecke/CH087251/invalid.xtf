@@ -1,0 +1,104 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_Grundstuecke_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>dmav-validation</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <Grundstuecke ili:bid="8e690a0a-ea72-53eb-9718-9ecb888d86eb" xmlns="http://www.interlis.ch/xtf/2.4/DMAV_Grundstuecke_V1_1">
+      <GSNachfuehrung ili:tid="cd9e4a8d-815e-5852-9942-a7d676502dbd">
+        <NBIdent>BE0200000428</NBIdent>
+        <Identifikator>100</Identifikator>
+        <Beschreibung>Test</Beschreibung>
+        <Mutationsart>Normal</Mutationsart>
+        <GueltigerEintrag>2023-10-23T12:00:00</GueltigerEintrag>
+      </GSNachfuehrung>
+      <Grenzpunkt ili:tid="9f9ab343-9fb9-597d-908f-f623a911c87b">
+        <Nummer>1</Nummer>
+        <Geometrie>
+          <g:coord>
+            <g:c1>2600000</g:c1>
+            <g:c2>1200001</g:c2>
+          </g:coord>
+        </Geometrie>
+        <Lagegenauigkeit>0.04</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <Punktzeichen>Kreuz</Punktzeichen>
+        <IstHoheitsgrenzpunkt>false</IstHoheitsgrenzpunkt>
+        <IstHoheitsgrenzsteinAlt>false</IstHoheitsgrenzsteinAlt>
+        <IstExaktDefiniert>true</IstExaktDefiniert>
+        <Entstehung ili:ref="cd9e4a8d-815e-5852-9942-a7d676502dbd" />
+      </Grenzpunkt>
+      <Grundstueck ili:tid="c5cc2f51-4464-5168-a44b-a29c014f5c72">
+        <NBIdent>BE0200000428</NBIdent>
+        <Nummer>100</Nummer>
+        <EGRID>CH999900000075</EGRID>
+        <IstStreitig>false</IstStreitig>
+        <IstVollstaendig>false</IstVollstaendig>
+        <Grundstuecksart>SelbstaendigesDauerndesRecht</Grundstuecksart>
+        <Fiktiv>false</Fiktiv>
+        <Gesamtflaechenmass>2</Gesamtflaechenmass>
+        <Entstehung ili:ref="cd9e4a8d-815e-5852-9942-a7d676502dbd" />
+      </Grundstueck>
+      <SelbstaendigesDauerndesRecht ili:tid="25c50655-9f2e-5abd-92c7-49d31e42657a">
+        <NummerTeilgrundstueck>1</NummerTeilgrundstueck>
+        <Geometrie>
+          <g:surface>
+            <g:exterior>
+              <g:polyline>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+              </g:polyline>
+            </g:exterior>
+          </g:surface>
+        </Geometrie>
+        <Flaechenmass>1</Flaechenmass>
+        <Grundstueck ili:ref="c5cc2f51-4464-5168-a44b-a29c014f5c72" />
+      </SelbstaendigesDauerndesRecht>
+      <SelbstaendigesDauerndesRecht ili:tid="93d4ac02-8187-5c91-9fb5-52d3aaccb527">
+        <NummerTeilgrundstueck>1</NummerTeilgrundstueck>
+        <Geometrie>
+          <g:surface>
+            <g:exterior>
+              <g:polyline>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+              </g:polyline>
+            </g:exterior>
+          </g:surface>
+        </Geometrie>
+        <Flaechenmass>1</Flaechenmass>
+        <Grundstueck ili:ref="c5cc2f51-4464-5168-a44b-a29c014f5c72" />
+      </SelbstaendigesDauerndesRecht>
+    </Grundstuecke>
+  </ili:datasection>
+</ili:transfer>

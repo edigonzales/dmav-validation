@@ -1,5 +1,5 @@
 plugins { id 'java-library' }
 
 dependencies {
-    compileOnlyApi rootProject.validatorApi
+    compileOnlyApi "guru.interlis:interlis-validation:$interlisVersion"
 }

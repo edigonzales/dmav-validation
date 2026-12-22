@@ -6,6 +6,7 @@ import java.util.Arrays;
 enum Topic {
     Bodenbedeckung("DMAV_Bodenbedeckung_V1_1"),
     HoheitsgrenzenAV("DMAV_HoheitsgrenzenAV_V1_0"),
+    Grundstuecke("DMAV_Grundstuecke_V1_1"),
     Einzelobjekte("DMAV_Einzelobjekte_V1_1"),
     Toleranzstufen("DMAV_Toleranzstufen_V1_1"),
     Nomenklatur("DMAV_Nomenklatur_V1_1"),

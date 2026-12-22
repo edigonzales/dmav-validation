@@ -1,0 +1,113 @@
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>DMAV_Grundstuecke_V1_1</ili:model>
+    </ili:models>
+    <ili:sender>dmav-validation</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <Grundstuecke ili:bid="34bbea5c-d3f5-52ad-ad7e-36ded95877b6" xmlns="http://www.interlis.ch/xtf/2.4/DMAV_Grundstuecke_V1_1">
+      <GSNachfuehrung ili:tid="dd202cc3-d767-5f47-a85c-fa1b1129cb1d">
+        <NBIdent>BE0200000428</NBIdent>
+        <Identifikator>100</Identifikator>
+        <Beschreibung>Test</Beschreibung>
+        <Mutationsart>Normal</Mutationsart>
+        <GueltigerEintrag>2023-10-23T12:00:00</GueltigerEintrag>
+      </GSNachfuehrung>
+      <Grenzpunkt ili:tid="82fbeb98-3570-584d-afe9-f97a23ab361f">
+        <Nummer>1</Nummer>
+        <Geometrie>
+          <g:coord>
+            <g:c1>2600000</g:c1>
+            <g:c2>1200000</g:c2>
+          </g:coord>
+        </Geometrie>
+        <Lagegenauigkeit>0.04</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <Punktzeichen>Kreuz</Punktzeichen>
+        <IstHoheitsgrenzpunkt>false</IstHoheitsgrenzpunkt>
+        <IstHoheitsgrenzsteinAlt>false</IstHoheitsgrenzsteinAlt>
+        <IstExaktDefiniert>true</IstExaktDefiniert>
+        <Entstehung ili:ref="dd202cc3-d767-5f47-a85c-fa1b1129cb1d" />
+      </Grenzpunkt>
+      <Grenzpunkt ili:tid="9ede6ab9-52fe-59cd-83c3-13f43679f929">
+        <Nummer>2</Nummer>
+        <Geometrie>
+          <g:coord>
+            <g:c1>2600001</g:c1>
+            <g:c2>1200000</g:c2>
+          </g:coord>
+        </Geometrie>
+        <Lagegenauigkeit>0.04</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <Punktzeichen>Kreuz</Punktzeichen>
+        <IstHoheitsgrenzpunkt>false</IstHoheitsgrenzpunkt>
+        <IstHoheitsgrenzsteinAlt>false</IstHoheitsgrenzsteinAlt>
+        <IstExaktDefiniert>true</IstExaktDefiniert>
+        <Entstehung ili:ref="dd202cc3-d767-5f47-a85c-fa1b1129cb1d" />
+      </Grenzpunkt>
+      <Grenzpunkt ili:tid="9775bdc5-8bb4-5aa2-bdd3-cd2bf62443f7">
+        <Nummer>3</Nummer>
+        <Geometrie>
+          <g:coord>
+            <g:c1>2600000</g:c1>
+            <g:c2>1200001</g:c2>
+          </g:coord>
+        </Geometrie>
+        <Lagegenauigkeit>0.04</Lagegenauigkeit>
+        <IstLagezuverlaessig>true</IstLagezuverlaessig>
+        <Punktzeichen>Kreuz</Punktzeichen>
+        <IstHoheitsgrenzpunkt>false</IstHoheitsgrenzpunkt>
+        <IstHoheitsgrenzsteinAlt>false</IstHoheitsgrenzsteinAlt>
+        <IstExaktDefiniert>true</IstExaktDefiniert>
+        <Entstehung ili:ref="dd202cc3-d767-5f47-a85c-fa1b1129cb1d" />
+      </Grenzpunkt>
+      <Grundstueck ili:tid="1fb592db-2638-5cbc-b2ea-657446832770">
+        <NBIdent>BE0200000428</NBIdent>
+        <Nummer>100</Nummer>
+        <EGRID>CH999900000075</EGRID>
+        <IstStreitig>false</IstStreitig>
+        <IstVollstaendig>true</IstVollstaendig>
+        <Grundstuecksart>Liegenschaft</Grundstuecksart>
+        <Fiktiv>false</Fiktiv>
+        <Entstehung ili:ref="dd202cc3-d767-5f47-a85c-fa1b1129cb1d" />
+      </Grundstueck>
+      <Liegenschaft ili:tid="e07b26c4-9895-5523-b47c-12af3c6ebe4d">
+        <Geometrie>
+          <g:surface>
+            <g:exterior>
+              <g:polyline>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+                <g:arc>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200000</g:c2>
+                  <g:a1>2600000.5</g:a1>
+                  <g:a2>1199999.9</g:a2>
+                </g:arc>
+                <g:coord>
+                  <g:c1>2600001</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200001</g:c2>
+                </g:coord>
+                <g:coord>
+                  <g:c1>2600000</g:c1>
+                  <g:c2>1200000</g:c2>
+                </g:coord>
+              </g:polyline>
+            </g:exterior>
+          </g:surface>
+        </Geometrie>
+        <Fiktiv>false</Fiktiv>
+        <Flaechenmass>1</Flaechenmass>
+        <Qualitaetsstandard>AV93</Qualitaetsstandard>
+        <Grundstueck ili:ref="1fb592db-2638-5cbc-b2ea-657446832770" />
+      </Liegenschaft>
+    </Grundstuecke>
+  </ili:datasection>
+</ili:transfer>

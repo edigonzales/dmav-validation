@@ -25,13 +25,25 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntConsumer;
 
 import static guru.interlis.model.TypeKind.*;
 
 /** Bound DMAV point, boundary and combined surface predicates. */
 public final class DmavTopologyFunctions implements ValidationFunctionProvider {
+    private final IntConsumer pointIndexBuilt;
+
     /** Creates a stateless provider. Registration is limited to the supported model version. */
-    public DmavTopologyFunctions() { }
+    public DmavTopologyFunctions() { this(size -> {}); }
+
+    /**
+     * Reports the number of distinct positions once per completed reference index.
+     * The non-null observer runs synchronously and must support concurrent sessions
+     * if the host shares a plan. It receives no coordinates or object identifiers.
+     */
+    public DmavTopologyFunctions(IntConsumer pointIndexBuilt) {
+        this.pointIndexBuilt = java.util.Objects.requireNonNull(pointIndexBuilt);
+    }
 
     private static final String MODEL = "KGKCGC_DMAVTYM_Topologie_V1_1";
     private static final String VERSION = "2026-02-26";
@@ -52,7 +64,7 @@ public final class DmavTopologyFunctions implements ValidationFunctionProvider {
         }
         registry.register(MODEL + ".pointInPoints", version,
                 List.of(STRUCTURE_VALUE, ATTRIBUTE_PATH, STRUCTURE_VALUE, ATTRIBUTE_PATH),
-                BOOLEAN, "guru.interlis.dmav.topology", "1", new Points(null, null));
+                BOOLEAN, "guru.interlis.dmav.topology", "2", new Points(null, null, false, pointIndexBuilt));
         registry.register(MODEL + ".coversWithTolerance", version,
                 List.of(STRUCTURE_VALUE, ATTRIBUTE_PATH, STRUCTURE_VALUE, ATTRIBUTE_PATH, NUMERIC),
                 BOOLEAN, "guru.interlis.dmav.topology", "1", new Coverage(true, null, null));
@@ -98,31 +110,76 @@ public final class DmavTopologyFunctions implements ValidationFunctionProvider {
         }
     }
 
-    private record PointIndex(HashSet<XY> points, boolean complete) { }
+    private record PointIndex(HashSet<XY> points, boolean complete) {
+        boolean contains(TransferGeometry value, FunctionContext context) {
+            return switch (value) {
+                case TransferGeometry.Coordinate point -> points.contains(new XY(point));
+                case TransferGeometry.Polyline line -> line(line, context);
+                case TransferGeometry.Surface surface -> surface(surface, context);
+                case TransferGeometry.MultiPolyline lines -> lines.lines().stream().allMatch(l -> line(l, context));
+                case TransferGeometry.MultiSurface surfaces -> surfaces.surfaces().stream().allMatch(s -> surface(s, context));
+                case TransferGeometry.MultiCoordinate ignored -> {
+                    context.unsupported();
+                    yield false;
+                }
+            };
+        }
 
-    private record Points(SymbolRef point, SymbolRef reference) implements ValidationFunction {
+        private boolean surface(TransferGeometry.Surface surface, FunctionContext context) {
+            if (!ring(surface.shell(), context)) return false;
+            for (var hole : surface.holes()) if (!ring(hole, context)) return false;
+            return true;
+        }
+
+        private boolean ring(TransferGeometry.Ring ring, FunctionContext context) {
+            for (var line : ring.lines()) if (!line(line, context)) return false;
+            return true;
+        }
+
+        private boolean line(TransferGeometry.Polyline line, FunctionContext context) {
+            for (var part : line.parts()) {
+                if (!points.contains(new XY(part.start()))) return false;
+                for (var segment : part.segments()) {
+                    context.checkpoint();
+                    // An arc support determines curvature. Only segment endpoints are survey points.
+                    if (!points.contains(new XY(segment.end()))) return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    private record Points(SymbolRef point, SymbolRef reference, boolean projected, IntConsumer indexBuilt) implements ValidationFunction {
         @Override public boolean requiresDataset() { return true; }
 
         @Override public ValidationFunction prepare(CompiledSchema schema, FunctionCallExpression call) {
             var a = field(schema, call, 1);
+            if (a == null || !(a.type() instanceof GeometryType
+                    || a.type() instanceof CoordinateType c && !c.multiCoordinate())) return this;
             var b = field(schema, call, 3);
-            if (a == null || b == null || !(a.type() instanceof CoordinateType source) || source.multiCoordinate()
-                    || !(b.type() instanceof CoordinateType target) || target.multiCoordinate()) return this;
-            return new Points(a.reference(), b.reference());
+            if (b != null && b.type() instanceof CoordinateType c && !c.multiCoordinate()) {
+                return new Points(a.reference(), b.reference(), false, indexBuilt);
+            }
+            if (schema.semanticGraph().expression(call.children().get(3)).orElseThrow()
+                    instanceof guru.interlis.model.UndefinedExpression) {
+                var field = schema.queries().findQualifiedName(
+                        guru.interlis.model.QualifiedName.of("Elements_V1_0", "ProjectedCoord2", "Value"));
+                if (field.size() == 1) return new Points(a.reference(), field.getFirst(), true, indexBuilt);
+            }
+            return this;
         }
 
         @Override public TransferValue evaluate(List<TransferValue> args, FunctionContext context, CancellationToken token) {
             if (point == null) return context.unsupported();
-            if (args.getFirst() == TransferValue.Undefined.INSTANCE || args.get(2) == TransferValue.Undefined.INSTANCE) {
-                return TransferValue.Undefined.INSTANCE;
-            }
+            if (args.getFirst() == TransferValue.Undefined.INSTANCE) return TransferValue.Undefined.INSTANCE;
+            if (args.get(2) == TransferValue.Undefined.INSTANCE) return new TransferValue.BooleanValue(false);
             var index = context.prepareArgument(2, reference, PointIndex.class, () -> build(args.get(2), context));
             for (var item : objects(args.getFirst())) {
                 if (!(item instanceof TransferValue.Structured row)) return context.unsupported();
                 var value = context.attribute(row, point);
                 if (value == TransferValue.Undefined.INSTANCE) return value;
-                if (!(value instanceof TransferGeometry.Coordinate position)) return context.unsupported();
-                if (!index.points().contains(new XY(position))) {
+                if (!(value instanceof TransferGeometry geometry)) return context.unsupported();
+                if (!index.contains(geometry, context)) {
                     return index.complete() ? new TransferValue.BooleanValue(false) : context.unsupported();
                 }
             }
@@ -135,11 +192,15 @@ public final class DmavTopologyFunctions implements ValidationFunctionProvider {
             boolean complete = true;
             for (var item : rows) {
                 context.checkpoint();
-                if (item instanceof TransferValue.Structured row
-                        && context.attribute(row, reference) instanceof TransferGeometry.Coordinate position) {
-                    points.add(new XY(position));
-                } else complete = false;
+                if (!(item instanceof TransferValue.Structured row)) {
+                    context.unsupported();
+                    continue;
+                }
+                var value = projected ? row.values().get(reference) : context.attribute(row, reference);
+                if (value instanceof TransferGeometry.Coordinate position) points.add(new XY(position));
+                else complete = false;
             }
+            indexBuilt.accept(points.size());
             return new PointIndex(points, complete);
         }
     }

@@ -1,0 +1,17 @@
+<ili:transfer xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>IliVRefData_V1_0</ili:model>
+    </ili:models>
+    <ili:sender>dmav-validation</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <Mapping ili:bid="d3fe81ee-5c88-509b-a0b2-11fb5cb2e0a1" xmlns="http://www.interlis.ch/xtf/2.4/IliVRefData_V1_0">
+      <RefData ili:tid="points">
+        <topic>DMAV_Grundstuecke_V1_1.Grundstuecke</topic>
+        <refdata>file:../../../references/synthetic/GrundstueckeLFP3.xtf</refdata>
+        <refdata>file:../../../references/synthetic/Testfixpunkte.xtf</refdata>
+      </RefData>
+    </Mapping>
+  </ili:datasection>
+</ili:transfer>

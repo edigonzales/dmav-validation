@@ -26,6 +26,16 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'interlisSnapshots'
+                    url = uri('https://jars.sogeo.services/snapshots/')
+                    mavenContent { snapshotsOnly() }
+                }
+            }
+            filter { includeGroup 'guru.interlis' }
+        }
         settings.ext.addSogeoMirror(delegate)
         mavenCentral()
     }

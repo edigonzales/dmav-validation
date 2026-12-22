@@ -7,7 +7,12 @@ Referenzattribut teilen den Index pro Sitzung, auch über verschiedene
 Validierungsmodelle hinweg. Ein Treffer steht auch bei weiteren unbestimmten
 Referenzkoordinaten fest. Bei unvollständigem Index bleibt ein fehlender
 Treffer offen. Die Messpunktregeln verwenden einzelne Koordinaten.
-Linien und Flächen als Punktquelle bleiben bei dieser Funktion offen.
+Bei [Grundstücken](grundstuecke.md) prüft der Provider Start- und
+Endpunkte der Linien und Flächenringe, einschliesslich Innenringen.
+Kreisbogenhilfspunkte bleiben ausgenommen. Für `UNDEFINED` als letztes Argument
+liest der Provider das Feld `ProjectedCoord2.Value` aus der lokalen
+Elements-Variante. Der optionale SDK-Beobachter von `DmavTopologyFunctions`
+erhält einmal pro aufgebautem Index die Anzahl verschiedener XY-Positionen.
 
 `GeometryEngine.prepareLines` bereitet vollständige zweidimensionale
 Referenzlinien und einzelne Aussen- und Innenringe vor. Das optionale
