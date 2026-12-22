@@ -19,6 +19,42 @@ Die allokierten Bytes des aufrufenden Threads sind kein Spitzenwert für
 den belegten Heap. Gespeicherte Bytes, Scans und Nutzlastzugriffe stammen
 aus dem ersten Messdurchgang. Jeder Durchgang prüft auch das fachliche Ergebnis.
 
+## Rohrleitungen
+
+```sh
+./gradlew --include-build ../interlis-java benchmark -Pdataset=--pipelines
+./gradlew --include-build ../interlis-java benchmark -Pdataset=--pipelines-mixed
+```
+
+Beide Pläne lesen dieselben Primärdaten. Nur der zweite aktiviert CH092551
+und CH101503. Die kleinen Läufe verwenden 7 Aufwärm- und 13 Messrunden.
+Der Gesamtbestand verwendet 2 und 3. Der Benchmark prüft die Zahl der
+Objekte, die Ergebnisse beider Regeln und die Abwesenheit von Diagnosen.
+
+Lokale Messung vom 22. Dezember 2026 auf macOS ARM64. Die Allokationen
+sind in dezimalen MB angegeben. Die Werte stehen jeweils in der Reihenfolge
+ohne und mit den zwei Zusatzregeln.
+
+| Primärdaten | Zeit (ms) | Allokationen (MB) | Nutzlastzugriffe |
+|---|---:|---:|---:|
+| Originalbasket, 5 Objekte | 4,44 / 5,18 | 1,12 / 1,19 | 11 / 14 |
+| 5 000 Punkte an einem Leitungsobjekt | 24,57 / 33,34 | 70,74 / 100,68 | 11 / 14 |
+| 5 000 Punkte an 5 000 Leitungsobjekten | 131,84 / 142,62 | 367,94 / 423,06 | 10 009 / 15 011 |
+| Gesamtbestand mit 19 435 Objekten | 6 781,83 / 7 321,24 | 17 579,58 / 17 589,61 | 120 867 / 120 870 |
+
+Im Gesamtbestand betrug der Zeitunterschied rund 8 %. Drei Messrunden
+reichen nicht aus, um ihn verlässlich den zwei Regeln zuzuordnen.
+Die Zahl der Nutzlastzugriffe stieg um drei, wie beim Originalbasket allein.
+
+Die beiden Views benötigen in allen vier Fällen zwei zusätzliche Scans.
+Die gespeicherte Datenmenge bleibt gleich. Weitere Punkte desselben
+Leitungsobjekts verursachen keine zusätzlichen Nutzlastzugriffe.
+Zum Vergleich ergab derselbe Versuch mit aktivierten Regeln und dem
+vorherigen lokalen Validator-Snapshot ohne Strukturpfade 33,90 ms und
+104,24 MB bei einem Besitzer sowie 142,24 ms und 425,95 MB bei 5 000.
+Die Allokationen sanken in beiden Lastfällen. Aus den kleinen Zeitdifferenzen
+zwischen den Validatorständen lässt sich kein Geschwindigkeitsgewinn ableiten.
+
 ## Grundstücke
 
 `./gradlew benchmark -Pdataset=--parcels` liest in jeder Stufe dieselben

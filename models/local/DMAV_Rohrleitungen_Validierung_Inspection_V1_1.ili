@@ -1,0 +1,65 @@
+INTERLIS 2.4;
+
+!! Local variant of DMAV_Rohrleitungen_Validierung_V1_1 (KGK 2025-03-30).
+!! Inspect each point separately. The two constraint expressions are unchanged.
+MODEL DMAV_Rohrleitungen_Validierung_Inspection_V1_1 (de)
+AT "https://github.com/edigonzales/dmav-validation"
+VERSION "2026-12-22-inspection.1" =
+
+IMPORTS UNQUALIFIED INTERLIS;
+IMPORTS UNQUALIFIED Text_V2;
+IMPORTS UNQUALIFIED Math_V2_1;
+IMPORTS UNQUALIFIED ObjectPool_V1_0;
+IMPORTS UNQUALIFIED Elements_V1_0;
+IMPORTS KGKCGC_DMAVTYM_Topologie_V1_1;
+IMPORTS DMAV_FixpunkteAVKategorie3_V1_1;
+IMPORTS DMAV_Bodenbedeckung_V1_1;
+IMPORTS DMAV_Einzelobjekte_V1_1;
+IMPORTS DMAV_Nomenklatur_V1_1;
+IMPORTS DMAV_Grundstuecke_V1_1;
+IMPORTS DMAV_Rohrleitungen_V1_1;
+IMPORTS DMAV_HoheitsgrenzenAV_V1_0;
+IMPORTS DMAV_Toleranzstufen_V1_1;
+IMPORTS DMAV_Gebaeudeadressen_V1_1;
+IMPORTS KGKCGC_FPDS2_V1_1;
+IMPORTS FixpunkteLV_V1_0;
+
+    VIEW TOPIC Rohrleitungen_Validierung =
+    DEPENDS ON DMAV_Rohrleitungen_V1_1.Rohrleitungen;
+
+        VIEW v_Leitungsobjekt
+            INSPECTION OF Punktelement~DMAV_Rohrleitungen_V1_1.Rohrleitungen.Leitungsobjekt->Punktelement;
+        =
+            ALL OF Punktelement;
+
+            !!@ name = CH092551
+            !!@ message="(CH092551) Hoehengeometrie darf nicht 0.0 sein";
+            !!@ message_de="(CH092551) Hoehengeometrie darf nicht 0.0 sein";
+            !!@ message_fr="(CH092551) GeometrieAltitude ne peut pas être égale à 0.0";
+            !!@ message_it="(CH092551) La geometria dell'altezza non deve essere uguale a 0.0";
+            !! AGI SH: Failcase umgesetzt;
+            MANDATORY CONSTRAINT CH092551: (
+                Punktelement->Hoehengeometrie <> 0.0
+            );
+
+        END v_Leitungsobjekt;
+
+        VIEW v_Messpunkt
+            PROJECTION OF DMAV_Rohrleitungen_V1_1.Rohrleitungen.Messpunkt;
+        =
+            ALL OF Messpunkt;
+
+            !!@ name = CH101503
+            !!@ message="(CH101503) Hoehengeometrie darf nicht 0.0 sein";
+            !!@ message_de="(CH101503) Hoehengeometrie darf nicht 0.0 sein";
+            !!@ message_fr="(CH101503) GeometrieAltitude ne peut pas être égale à 0.0";
+            !!@ message_it="(CH101503) La geometria dell'altezza non deve essere uguale a 0.0";
+            MANDATORY CONSTRAINT CH101503: (
+                Messpunkt->Hoehengeometrie <> 0.0
+            );
+
+        END v_Messpunkt;
+
+    END Rohrleitungen_Validierung;
+
+END DMAV_Rohrleitungen_Validierung_Inspection_V1_1.

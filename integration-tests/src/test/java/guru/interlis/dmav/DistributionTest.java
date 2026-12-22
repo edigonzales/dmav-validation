@@ -53,6 +53,14 @@ class DistributionTest {
         assertCoverage(args, false, true);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"memory", "mvstore", "file-pool"})
+    void eightModelsAddTwoUndefinedHeightsAndNoOpenRules(String storage) throws Exception {
+        var args = new ArrayList<>(List.of("--storage", storage, "Rohrleitungen.xtf"));
+        args.addAll(DATASET.subList(1, DATASET.size()));
+        assertCoverage(args, false, true);
+    }
+
     @Test
     void scopeSelectsOnlyLfp3ForTheRealParcelBasket() {
         var report = Validator.dmav(5, List.of("--scope", "449", "--refmapping",
@@ -110,9 +118,10 @@ class DistributionTest {
 
     private void assertCoverage(List<String> args, boolean gwr, boolean parcels) throws Exception {
         var report = Validator.dmav(5, args);
-        assertEquals(parcels ? 19430 : 6848, report.get("objects").getAsInt());
+        boolean pipes = args.contains("Rohrleitungen.xtf");
+        assertEquals((parcels ? 19430 : 6848) + (pipes ? 5 : 0), report.get("objects").getAsInt());
         if (parcels) {
-            assertEquals(7, report.getAsJsonArray("inputs").size());
+            assertEquals(pipes ? 8 : 7, report.getAsJsonArray("inputs").size());
             report.getAsJsonArray("inputs").forEach(input ->
                     assertEquals("primary", input.getAsJsonObject().get("role").getAsString()));
         }
@@ -144,17 +153,19 @@ class DistributionTest {
         try (var paths = Files.walk(cases, 2)) {
             assertEquals(paths.filter(Files::isDirectory).filter(p -> p.getNameCount() == cases.getNameCount() + 2)
                     .filter(p -> parcels || !p.getParent().getFileName().toString().equals("Grundstuecke"))
+                    .filter(p -> pipes || !p.getParent().getFileName().toString().equals("Rohrleitungen"))
                     .map(p -> p.getFileName().toString()).filter(id -> gwr || !id.startsWith("GWRC"))
                     // No Bergwerk occurrences in the full municipal basket.
                     .filter(id -> !Set.of("CH087651", "CH087652").contains(id))
                     .collect(Collectors.toSet()), rules);
         }
-        assertEquals(69 + (gwr ? 2 : 0) + (parcels ? 9 : 0), rules.size());
+        assertEquals(69 + (gwr ? 2 : 0) + (parcels ? 9 : 0) + (pipes ? 2 : 0), rules.size());
         if (parcels) {
             assertEquals(Map.of("CH085554", 1468, "CH085551", 1468, "CH085952", 2, "CH086951", 1458,
                     "CH086852", 1458, "CH086851", 1458, "CH087251", 12, "CH087252", 12), parcelChecks);
             assertEquals(Map.of("CH043452", 3861, "CH054351", 436, "CH087351", 12), missing);
-            assertEquals(Map.of("CH031151", 1, "CH085952", 1466), undefined);
+            assertEquals(pipes ? Map.of("CH031151", 1, "CH085952", 1466, "CH092551", 1, "CH101503", 1)
+                    : Map.of("CH031151", 1, "CH085952", 1466), undefined);
         } else {
             assertTrue(parcelChecks.isEmpty());
             assertEquals(Map.of("CH043452", 3861, "CH054351", 436), missing);

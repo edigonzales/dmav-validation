@@ -85,6 +85,10 @@ class DmavBenchmark {
             throw new UnsupportedOperationException("Requires JVM thread allocation counters");
         }
         ALLOCATION.setThreadAllocatedMemoryEnabled(true);
+        if (args.length == 1 && Set.of("--pipelines", "--pipelines-mixed").contains(args[0])) {
+            pipelines(args[0].equals("--pipelines-mixed"));
+            return;
+        }
         if (Arrays.equals(args, new String[]{"--parcels"})) {
             parcels();
             return;
@@ -101,7 +105,93 @@ class DmavBenchmark {
             perimeter(args[0].equals("--land-cover"));
             return;
         }
-        throw new IllegalArgumentException("Expected --parcels, --einzelobjekte, --perimeter, --land-cover or --references");
+        throw new IllegalArgumentException("Expected --pipelines, --pipelines-mixed, --parcels, --einzelobjekte, --perimeter, --land-cover or --references");
+    }
+
+    private static void pipelines(boolean mixed) throws Exception {
+        var model = "DMAV_Rohrleitungen_V1_1";
+        var check = "DMAV_Rohrleitungen_Validierung_Inspection_V1_1";
+        var models = mixed ? List.of(model, "DMAV_Grundstuecke_V1_1", "DMAV_FixpunkteAVKategorie3_V1_1",
+                "DMAV_Toleranzstufen_V1_1", "DMAV_Nomenklatur_V1_1", "DMAV_Einzelobjekte_V1_1",
+                "DMAV_Bodenbedeckung_V1_1", "DMAV_HoheitsgrenzenAV_V1_0") : List.of(model);
+        var checks = Models.profile("strict").validationModels(models);
+        var schema = Models.compile(Models.STRICT, checks);
+        var primary = models.stream().map(m -> schema.queries().findQualifiedName(QualifiedName.of(m)).getFirst()).toList();
+        var roots = TransferModels.withReferences(schema, models);
+        var transfer = ((TransferPlanningResult.Ready) TransferPlanner.plan(schema, TransferPlanner.Names.ORIGINAL, roots)).plan();
+        var bindings = Models.bindings(schema).withGeometry(JtsGeometryEngine.standard());
+        var plans = new ArrayList<ValidationPlan>();
+        for (boolean enabled : List.of(false, true)) {
+            var views = checks.stream().filter(name -> enabled || !name.equals(check))
+                    .map(name -> schema.queries().findQualifiedName(QualifiedName.of(name)).getFirst()).toList();
+            var ready = (ValidationPlanningResult.Ready) ValidationPlanner.plan(transfer, ValidationProfile.DATASET,
+                    bindings, primary, views);
+            plans.add(ready.plan());
+        }
+        var xml = Files.readString(Models.DATA.resolve("Rohrleitungen.xtf"));
+        var files = new ArrayList<byte[]>();
+        files.add(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        if (mixed) {
+            for (var path : List.of("../references/dmav/Grundstuecke", "FixpunkteKategorie3", "Toleranzstufen",
+                    "Nomenklatur", "Einzelobjekte", "Bodenbedeckung", "HoheitsgrenzenAV")) {
+                files.add(Files.readAllBytes(Models.DATA.resolve(path + ".xtf")));
+            }
+            measurePipelines("mixed", transfer, plans, files, 19435, 1);
+            return;
+        }
+        measurePipelines("base", transfer, plans, files, 5, 1);
+
+        // Retain the mandatory fields and creation reference. Vary only the grouping of 5,000 points.
+        int start = xml.indexOf("<rl:Leitungsobjekt ");
+        int end = xml.indexOf("</rl:Leitungsobjekt>", start) + "</rl:Leitungsobjekt>".length();
+        var head = xml.substring(start, xml.indexOf("<rl:Linienelement>", start));
+        var tail = xml.substring(xml.indexOf("<rl:Entstehung ", start), end);
+        var point = xml.substring(xml.indexOf("<rl:Punktelement>", start), xml.indexOf("<rl:Textposition>", start))
+                .replace("<rl:SymbolOri>", "<rl:Hoehengeometrie>700</rl:Hoehengeometrie><rl:SymbolOri>");
+        for (int owners : List.of(1, 5000)) {
+            var rows = new StringBuilder(xml.substring(0, start));
+            var points = point.repeat(5000 / owners);
+            for (int i = 1; i <= owners; i++) {
+                rows.append(head.replace("75caf4f3-1d15-46f0-bed6-775dae27ff02", new UUID(0, i).toString()))
+                        .append(points).append(tail);
+            }
+            var bytes = rows.append(xml.substring(end)).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            measurePipelines("owners=" + owners, transfer, plans, List.of(bytes), owners + 4, 5000);
+        }
+    }
+
+    private static void measurePipelines(String label, TransferPlan transfer, List<ValidationPlan> plans,
+                                         List<byte[]> files, int objects, int points) {
+        boolean mixed = files.size() > 1;
+        measure(List.of(label + " baseline", label + " pipelines"), mixed ? 2 : 7, mixed ? 3 : 13, stage -> {
+            var plan = plans.get(stage);
+            long bytes = ALLOCATION.getCurrentThreadAllocatedBytes();
+            long start = System.nanoTime();
+            try (var storage = new Storage();
+                 var session = DatasetValidator.session(plan, DatasetOptions.defaults(), storage)) {
+                for (int i = 0; i < files.size(); i++) {
+                    try (var reader = new Xtf24Reader(transfer, new ByteArrayInputStream(files.get(i)))) {
+                        session.readInput(new InputDescriptor(new InputId("input" + i), InputRole.PRIMARY), reader, TOKEN);
+                    }
+                }
+                var result = session.finish(TOKEN);
+                var sample = new Sample(System.nanoTime() - start, ALLOCATION.getCurrentThreadAllocatedBytes() - bytes,
+                        storage.usage().bytes(), storage.scans, storage.loads);
+                long inspected = 0, survey = 0;
+                for (var row : result.coverage().constraints()) {
+                    var rule = plan.declarationName(row.constraint()).last();
+                    if (!rule.equals("CH092551") && !rule.equals("CH101503")) continue;
+                    var expected = rule.equals("CH092551") && points > 1
+                            ? ValidationCoverage.ConstraintStatus.CHECKED : ValidationCoverage.ConstraintStatus.UNDEFINED_BY_DATA;
+                    if (row.status() != expected) throw new AssertionError(row);
+                    if (rule.equals("CH092551")) inspected += row.occurrences();
+                    else survey += row.occurrences();
+                }
+                if (result.detectedDiagnostics() != 0 || result.inspectedObjects() != objects
+                        || inspected != stage * points || survey != stage) throw new AssertionError(result);
+                return sample;
+            }
+        });
     }
 
     private static void parcels() throws Exception {

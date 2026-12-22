@@ -1,6 +1,6 @@
 # DMAV-Konfiguration
 
-Die Verteilung enthält [dmav.ini](dmav.ini) für die 80 Regeln des Profils
+Die Verteilung enthält [dmav.ini](dmav.ini) für die 82 Regeln des Profils
 `strict` und [dmav-gwr.ini](dmav-gwr.ini) für `strict-gwr`. Die zweite Datei
 erbt die erste und ergänzt die beiden GWR-Views. Die
 [lokalen Kennungen](ilidata.xml) bezeichnen jeweils eine INI-Datei.

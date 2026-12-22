@@ -17,7 +17,7 @@ erwarten einen Fehler. Die Regelkennung in der Diagnose ist ausschlaggebend.
 
 Im entpackten Plattformpaket führt `bin/dmav test CH031151` das Paar,
 `bin/dmav test Grundstuecke` alle elf Paare dieses Themas und `bin/dmav test`
-alle 82 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
+alle 84 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
 des Laufs wiederverwendet. `bin/dmav test --all` ergänzt die technischen
 Integrationstests einschliesslich separater CLI-Prozesse für die
 Speichervarianten und kann mehrere Minuten dauern. Unbekannte Kennungen
@@ -41,6 +41,7 @@ die zusätzlichen Eingaben. Die folgenden Pfade gelten relativ zu `testsuite`.
 | CH086951 | `references/synthetic/GrundstueckeLFP3.xtf` |
 | CH087251, CH087252, CH087351 | `references/synthetic/GrundstueckeLFP3.xtf` und `references/synthetic/Testfixpunkte.xtf` |
 | Übrige Grundstücksfälle | Keine |
+| Rohrleitungen | Keine |
 | GWRC02a, GWRC02c | Profil strict-gwr, Gemeinde 449, `references/gwr/buildings.sqlite`. Für GWRC02a bei gleichzeitiger Perimeterprüfung zusätzlich `references/synthetic/Liegenschaft.xtf` |
 
 Der SDK-Test verwendet zuerst `mapping.xtf` aus dem Fallordner, sonst
@@ -62,12 +63,15 @@ bin/dmav validate --json --refdata testsuite/datasets/Toleranzstufen.xtf \
   testsuite/cases/FixpunkteKategorie3/CH031151/invalid.xtf
 ```
 
-Die 82 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
+Die 84 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
 oder gezielt konstruierte Geometrien. Bei den Fixpunkten variieren Höhe,
 Genauigkeit und zugehörige Toleranzstufe. Bei den Einzelobjekten wechseln
 Objektart und Geometrie. Die Flächenvergleiche prüfen Abweichungen über
 der Toleranz, die Grenzvergleiche verschobene Stützpunkte. Die GWR-Paare
 verwenden bewusst eine EGID aus einer anderen Gemeinde.
+Die beiden [Rohrleitungspaare](../docs/rohrleitungen.md) ergänzen den
+lokalen Basket um Höhen. Die Negativfälle setzen jeweils nur eine Höhe
+auf null. Beim Messpunkt bleiben Genauigkeit und Zuverlässigkeit gesetzt.
 Die elf [Grundstückspaare](../docs/grundstuecke.md) sind synthetisch und
 haben pro Paar dieselben Objektkennungen. Der Bogen in CH086951 prüft
 die Behandlung des Hilfspunkts. In CH087351 liegt der unzulässige

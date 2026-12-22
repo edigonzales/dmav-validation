@@ -2,7 +2,7 @@
 
 Die Distribution prüft lokale FULL-Transfers mit dem INTERLIS-Validator,
 dem Topologie-Plugin und den mitgelieferten [Modellprofilen](models/README.md).
-Das Profil `strict` kennt 80 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen.
+Das Profil `strict` kennt 82 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen.
 Modell-, Daten- und Plugin-Downloads sind im Prüflauf deaktiviert.
 
 ## Schnellstart mit dem Plattform-ZIP
@@ -16,11 +16,12 @@ bin/dmav validate --refdata testsuite/datasets/Toleranzstufen.xtf \
 bin/dmav test CH031151
 bin/dmav test Einzelobjekte
 bin/dmav test Grundstuecke
+bin/dmav test Rohrleitungen
 bin/dmav test GWRC02a
 bin/dmav test
 ```
 
-`dmav test` führt alle 82 FULL-Paare aus. `dmav test --all` schliesst
+`dmav test` führt alle 84 FULL-Paare aus. `dmav test --all` schliesst
 die technischen Integrations- und Speichertests ein.
 
 `dmav validate meine-daten.xtf` aktiviert die Zusatzmodelle anhand der
@@ -39,6 +40,7 @@ Ausführung mit anderen Validatoren.
 | [Bodenbedeckung](docs/perimeter.md) | 4 | GWRC02a |
 | [HoheitsgrenzenAV](docs/perimeter.md) | 3 | |
 | [Grundstücke](docs/grundstuecke.md) | 11 | |
+| [Rohrleitungen](docs/rohrleitungen.md) | 2 | |
 
 ### Grundbestand
 
@@ -48,18 +50,19 @@ bin/dmav validate --storage memory --json \
   testsuite/references/dmav/Grundstuecke.xtf \
   "$data/FixpunkteKategorie3.xtf" "$data/Toleranzstufen.xtf" \
   "$data/Nomenklatur.xtf" "$data/Einzelobjekte.xtf" \
-  "$data/Bodenbedeckung.xtf" "$data/HoheitsgrenzenAV.xtf"
+  "$data/Bodenbedeckung.xtf" "$data/HoheitsgrenzenAV.xtf" "$data/Rohrleitungen.xtf"
 ```
 
-Der Lauf prüft 19 430 Primärobjekte. Die 12 582 Objekte aus dem Grundstücke-Basket
-dienen zugleich den anderen Themen als Vergleichsdaten. Mit `--refdata` vor
-der Grundstücksdatei bleibt der bisherige Lauf mit sechs Primärmodellen möglich.
-Der Grundbestand enthält kein Bergwerk. Zwei der 80 Regeln haben deshalb
+Der Lauf prüft 19 435 Primärobjekte. Die 12 582 Objekte aus dem Grundstücke-Basket
+dienen zugleich den anderen Themen als Vergleichsdaten. Ohne `Rohrleitungen.xtf`
+bleibt der bisherige Lauf mit sieben Primärmodellen möglich. Mit `--refdata`
+vor der Grundstücksdatei verbleiben dann sechs Primärmodelle.
+Der Grundbestand enthält kein Bergwerk. Zwei der 82 Regeln haben deshalb
 nur in den synthetischen FULL-Fällen Kandidaten.
 
 Der Lauf findet keine Verletzung und endet mit **Code 5**. Vollständige
 Fixpunktbestände fehlen für 3 861 Messpunkte in CH043452, 436 in CH054351
-und zwölf Rechte in CH087351. Eine LFP3-Höhe und 1 466 Gesamtflächenmasse
+und zwölf Rechte in CH087351. Eine LFP3-Höhe, zwei Höhen bei Rohrleitungen und 1 466 Gesamtflächenmasse
 sind fachlich undefiniert. `viewConstraints` unterscheidet diese Fälle,
 `unchecked` nennt die offenen Prüfungen. `mvstore` und `file-pool` sind
 Alternativen zu `memory`. Eine nachgewiesene Verletzung hat Vorrang (Code 1).
@@ -118,6 +121,7 @@ Für lokale Änderungen in beiden Repositories den Pfad zum Checkout von
 ```sh
 ./gradlew --include-build ../interlis-java installDist
 ./gradlew --include-build ../interlis-java test --tests '*ParcelTest'
+./gradlew --include-build ../interlis-java test --tests '*PipelineTest'
 ```
 
 Gradle ersetzt die SDK-Module und das Validator-ZIP durch die Projekte des

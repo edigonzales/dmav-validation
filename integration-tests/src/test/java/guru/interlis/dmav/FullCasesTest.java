@@ -50,7 +50,7 @@ class FullCasesTest {
                             || filter.equalsIgnoreCase(p.getParent().getFileName().toString()))
                     .sorted().map(cases::relativize).toList();
             assertFalse(pairs.isEmpty(), () -> "Unknown DMAV case " + filter);
-            if (filter == null) assertEquals(82, pairs.stream().map(Path::getFileName).distinct().count());
+            if (filter == null) assertEquals(84, pairs.stream().map(Path::getFileName).distinct().count());
             return pairs.stream();
         }
     }
@@ -131,7 +131,7 @@ class FullCasesTest {
                     assertEquals(warning ? Severity.WARNING : Severity.ERROR, issue.severity());
                 }
                 assertEquals(expected, actual, primary.toString());
-                if (topic == Topic.Grundstuecke) {
+                if (topic == Topic.Grundstuecke || topic == Topic.Rohrleitungen) {
                     assertTrue(report.coverage().constraints().stream().allMatch(row ->
                             row.status() == ValidationCoverage.ConstraintStatus.CHECKED
                             || row.status() == ValidationCoverage.ConstraintStatus.UNDEFINED_BY_DATA
