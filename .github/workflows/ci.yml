@@ -1,0 +1,109 @@
+name: DMAV Validation CI
+
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+      - '**.markdown'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - '**.markdown'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86_64:
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: dmav-validation-${{ github.ref == 'refs/heads/main' && 'snapshots' || github.run_id }}
+      queue: max
+    defaults:
+      run:
+        working-directory: dmav-validation
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: dmav-validation
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: edigonzales/interlis-java
+          ref: a31461e84ddd13acd91b6a088323883f864eba0f
+          path: interlis-java
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build INTERLIS validator
+        working-directory: interlis-java
+        env:
+          ORG_GRADLE_PROJECT_sogeoMirrorUsername: ${{ github.event_name != 'pull_request' && secrets.SOGEO_MAVEN_MIRROR_USERNAME || '' }}
+          ORG_GRADLE_PROJECT_sogeoMirrorPassword: ${{ github.event_name != 'pull_request' && secrets.SOGEO_MAVEN_MIRROR_PASSWORD || '' }}
+        run: ./gradlew :interlis-validator-cli:installDist
+      - name: Build and test
+        id: build
+        env:
+          ORG_GRADLE_PROJECT_sogeoMirrorUsername: ${{ github.event_name != 'pull_request' && secrets.SOGEO_MAVEN_MIRROR_USERNAME || '' }}
+          ORG_GRADLE_PROJECT_sogeoMirrorPassword: ${{ github.event_name != 'pull_request' && secrets.SOGEO_MAVEN_MIRROR_PASSWORD || '' }}
+        run: |
+          ./gradlew clean check distZip testsuiteZip
+          version=$(./gradlew -q properties --property version | sed -n 's/^version: //p')
+          echo "version=${version:?Missing Gradle version}" >> "$GITHUB_OUTPUT"
+      - name: Publish snapshot to SOGEO
+        id: publish
+        if: >-
+          github.repository == 'edigonzales/dmav-validation' &&
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          endsWith(steps.build.outputs.version, '-SNAPSHOT')
+        env:
+          ORG_GRADLE_PROJECT_sogeoMirrorUsername: ${{ secrets.SOGEO_MAVEN_MIRROR_USERNAME }}
+          ORG_GRADLE_PROJECT_sogeoMirrorPassword: ${{ secrets.SOGEO_MAVEN_MIRROR_PASSWORD }}
+          ORG_GRADLE_PROJECT_sogeoSnapshotsUsername: ${{ secrets.SOGEO_MAVEN_USERNAME }}
+          ORG_GRADLE_PROJECT_sogeoSnapshotsPassword: ${{ secrets.SOGEO_MAVEN_PASSWORD }}
+        run: |
+          : "${ORG_GRADLE_PROJECT_sogeoMirrorUsername:?Missing SOGEO_MAVEN_MIRROR_USERNAME}"
+          : "${ORG_GRADLE_PROJECT_sogeoMirrorPassword:?Missing SOGEO_MAVEN_MIRROR_PASSWORD}"
+          : "${ORG_GRADLE_PROJECT_sogeoSnapshotsUsername:?Missing SOGEO_MAVEN_USERNAME}"
+          : "${ORG_GRADLE_PROJECT_sogeoSnapshotsPassword:?Missing SOGEO_MAVEN_PASSWORD}"
+          ./gradlew publishMavenJavaPublicationToSogeoSnapshotsRepository
+      - name: Verify published snapshot
+        if: steps.publish.outcome == 'success'
+        shell: python
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          version = os.environ["VERSION"]
+          base = f"https://jars.sogeo.services/snapshots/guru/interlis/dmav/dmav-validation/{version}"
+          with urlopen(f"{base}/maven-metadata.xml", timeout=30) as response:
+              metadata = ET.parse(response)
+          coordinates = [metadata.findtext(k) for k in ("groupId", "artifactId", "version")]
+          if coordinates != ["guru.interlis.dmav", "dmav-validation", version]:
+              raise SystemExit(f"Unexpected Maven coordinates {coordinates}")
+          snapshot = metadata.find("versioning/snapshot")
+          build = version.removesuffix("SNAPSHOT") + snapshot.findtext("timestamp") + "-" + snapshot.findtext("buildNumber")
+          entries = {(e.findtext("classifier", ""), e.findtext("extension")): e.findtext("value")
+                     for e in metadata.findall("versioning/snapshotVersions/snapshotVersion")}
+          for classifier, extension, local in [
+              ("Linux-amd64", "zip", f"build/distributions/dmav-validation-{version}-Linux-amd64.zip"),
+              ("testsuite", "zip", "build/distributions/dmav-testsuite.zip"),
+              ("", "pom", "build/publications/mavenJava/pom-default.xml"),
+          ]:
+              suffix = f"-{classifier}" if classifier else ""
+              name = f"dmav-validation-{build}{suffix}.{extension}"
+              if entries.get((classifier, extension)) != build:
+                  raise SystemExit(f"Missing snapshot entry for {name}")
+              with urlopen(f"{base}/{name}", timeout=30) as response:
+                  if response.read() != Path(local).read_bytes():
+                      raise SystemExit(f"Published content differs for {name}")
+              print(f"Verified {name}")

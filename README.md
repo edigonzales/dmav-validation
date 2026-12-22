@@ -115,3 +115,17 @@ und Geometriedienste. Hinweise zu [Topologie](docs/topologie.md),
 [Messungen](benchmarks/README.md) und [Fremdquellen](NOTICE.md) ergänzen
 die Abnahme. Weitere Zusatzmodelle wie Grundstücke und die übrigen
 GWR-Funktionen sind vorerst nur als Modellquellen enthalten.
+
+## CI und Snapshots
+
+[GitHub Actions](.github/workflows/ci.yml) baut den im Workflow festgelegten
+Commit von `interlis-java` und prüft DMAV mit Java 25 auf Linux x86-64.
+Bei Änderungen an der Validator-API den Commit unter `ref` mitführen.
+Pull Requests laufen ohne SOGEO-Zugangsdaten. Reine Markdown-Änderungen
+lösen keinen automatischen Lauf aus.
+
+Nach erfolgreichen Tests auf `main` veröffentlichen Push und manueller Start
+Versionen mit der Endung `-SNAPSHOT` unter
+[`guru.interlis.dmav:dmav-validation`](https://jars.sogeo.services/snapshots/guru/interlis/dmav/dmav-validation/).
+Die CI vergleicht das Plattform-ZIP (`Linux-amd64`), die Testsuite (`testsuite`)
+und das POM anschliessend byteweise mit den lokalen Dateien.
