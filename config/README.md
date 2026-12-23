@@ -2,7 +2,7 @@
 
 Die Verteilung enthält [dmav.ini](dmav.ini) für die 94 Regeln des Profils
 `strict` und [dmav-gwr.ini](dmav-gwr.ini) für `strict-gwr`. Die zweite Datei
-erbt die erste und ergänzt die beiden GWR-Views. Die
+erbt die erste und ergänzt die GWR-Views für Bodenbedeckung, Einzelobjekte und Gebäudeadressen. Die
 [lokalen Kennungen](ilidata.xml) bezeichnen jeweils eine INI-Datei.
 Die Standardkonfiguration enthält weder Testdaten noch eine Gemeinde.
 

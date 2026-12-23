@@ -14,7 +14,7 @@ die Bodenbedeckung und einen lokalen Auszug des Ortschaftenverzeichnisses.
 Beide liefern nur Referenzen. Wer die Bodenbedeckung im selben Lauf als
 Primärdaten prüfen möchte, übergibt dieselbe Datei auch als Primäreingabe.
 Das [Mapping ohne Scope](../testsuite/mappings/Gebaeudeadressen.xtf) dient
-den isolierten Testfällen. Die zwölf Regeln benötigen keine GWR-Datenbank.
+den isolierten Testfällen. Die zwölf Regeln benötigen keine GWR-Datenbank. Mit `strict-gwr` kommt eine [zweite View mit zehn Registerprüfungen](gwr.md) hinzu.
 
 ## Modellwahl
 

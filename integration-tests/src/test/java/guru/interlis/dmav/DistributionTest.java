@@ -31,6 +31,15 @@ class DistributionTest {
     }
 
     @Test
+    void allNineModelsWithMunicipalRegister() throws Exception {
+        var args = new ArrayList<>(List.of("--profile", "strict-gwr", "--scope", "449",
+                "--gwr", "../references/gwr/addresses.sqlite", "--refmapping", "../mappings/Gebaeudeadressen.xtf",
+                "Gebaeudeadressen.xtf", "Rohrleitungen.xtf"));
+        args.addAll(DATASET.subList(1, DATASET.size()));
+        assertCoverage(args, true, true);
+    }
+
+    @Test
     void referenceTransferContainsTheCompleteLandBasket() throws Exception {
         int count = 0;
         try (var stream = Files.newInputStream(DATA.resolve("../references/dmav/Grundstuecke.xtf"))) {
@@ -170,12 +179,12 @@ class DistributionTest {
                     .filter(p -> parcels || !p.getParent().getFileName().toString().equals("Grundstuecke"))
                     .filter(p -> addresses || !p.getParent().getFileName().toString().equals("Gebaeudeadressen"))
                     .filter(p -> pipes || !p.getParent().getFileName().toString().equals("Rohrleitungen"))
-                    .map(p -> p.getFileName().toString()).filter(id -> gwr || !id.startsWith("GWRC"))
+                    .map(p -> p.getFileName().toString()).filter(id -> gwr || !(FullCasesTest.addressGwr(id) || id.equals("GWRC02a") || id.equals("GWRC02c")))
                     // No Bergwerk occurrences in the full municipal basket.
                     .filter(id -> !Set.of("CH087651", "CH087652").contains(id))
                     .collect(Collectors.toSet()), rules);
         }
-        assertEquals(69 + (gwr ? 2 : 0) + (parcels ? 9 : 0) + (pipes ? 2 : 0) + (addresses ? 12 : 0), rules.size());
+        assertEquals(69 + (gwr ? 2 : 0) + (parcels ? 9 : 0) + (pipes ? 2 : 0) + (addresses ? (gwr ? 22 : 12) : 0), rules.size());
         if (parcels) {
             assertEquals(Map.of("CH085554", 1468, "CH085551", 1468, "CH085952", 2, "CH086951", 1458,
                     "CH086852", 1458, "CH086851", 1458, "CH087251", 12, "CH087252", 12), parcelChecks);

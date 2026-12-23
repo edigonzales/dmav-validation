@@ -44,6 +44,7 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testRuntimeOnly 'org.junit.platform:junit-platform-console'
     benchmarkImplementation project(':dmav-topology')
+    benchmarkImplementation project(':ilivalid-gwr')
 }
 
 tasks.register('verifyModels') {
@@ -133,6 +134,7 @@ tasks.register('benchmark', JavaExec) {
     dependsOn install
     classpath = sourceSets.benchmark.runtimeClasspath
     mainClass = 'guru.interlis.dmav.DmavBenchmark'
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
     systemProperty 'dmav.home', install.get().destinationDir
     args providers.gradleProperty('dataset').orElse('--einzelobjekte').get()
     maxHeapSize = '512m'

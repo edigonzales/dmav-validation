@@ -2,8 +2,8 @@
 
 Die Distribution prüft lokale FULL-Transfers mit dem INTERLIS-Validator,
 dem Topologie-Plugin und den mitgelieferten [Modellprofilen](models/README.md).
-Das Profil `strict` kennt 94 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen.
-Modell-, Daten- und Plugin-Downloads sind im Prüflauf deaktiviert.
+Das Profil `strict` kennt 94 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen und zehn [GWR-Regeln für Gebäudeadressen](docs/gwr.md) auf insgesamt 106.
+Die Validierung läuft offline. Der Starter kann vorab mit [`--gwr auto`](docs/gwr.md#zwölf-stunden-cache) den GWR-Auszug laden.
 
 ## Schnellstart mit dem Plattform-ZIP
 
@@ -22,7 +22,7 @@ bin/dmav test GWRC02a
 bin/dmav test
 ```
 
-`dmav test` führt alle 96 FULL-Paare aus. `dmav test --all` schliesst
+`dmav test` führt alle 106 FULL-Paare aus. `dmav test --all` schliesst
 die technischen Integrations- und Speichertests ein.
 
 `dmav validate meine-daten.xtf` aktiviert die Zusatzmodelle anhand der
@@ -41,7 +41,7 @@ Ausführung mit anderen Validatoren.
 | [Bodenbedeckung](docs/perimeter.md) | 4 | GWRC02a |
 | [HoheitsgrenzenAV](docs/perimeter.md) | 3 | |
 | [Grundstücke](docs/grundstuecke.md) | 11 | |
-| [Gebäudeadressen](docs/gebaeudeadressen.md) | 12 | |
+| [Gebäudeadressen](docs/gebaeudeadressen.md) | 12 | GWRB01, GWRB02, GWRC02–05, GWRC07–09, GWRC13 |
 | [Rohrleitungen](docs/rohrleitungen.md) | 2 | |
 
 ### Grundbestand
@@ -148,7 +148,7 @@ Die beiden JPMS-Module `dmav-topology` und `ilivalid-gwr` registrieren
 Der gemeinsame Validator stellt die allgemeinen Funktionen, Parameterbindung, Objektzugriff
 und Geometriedienste. Hinweise zu [Topologie](docs/topologie.md),
 [Messungen](benchmarks/README.md) und [Fremdquellen](NOTICE.md) ergänzen
-die Abnahme. Die übrigen Zusatzmodelle und GWR-Funktionen sind vorerst nur als Modellquellen enthalten.
+die Abnahme. CH112352 bleibt offen. GWRC10 ist in der Geowerkstatt-Quelle auskommentiert.
 
 ## CI und Snapshots
 

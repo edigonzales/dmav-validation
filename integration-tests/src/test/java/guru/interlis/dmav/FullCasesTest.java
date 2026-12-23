@@ -29,6 +29,24 @@ class FullCasesTest {
     private final Map<Topic, Plans> plans = new EnumMap<>(Topic.class);
     private CompiledSchema schema;
     private CompiledSchema gwrSchema;
+    private Plans addressPlan;
+
+    static boolean addressGwr(String rule) {
+        return rule.equals("GWRB01") || rule.equals("GWRB02")
+                || rule.startsWith("GWRC") && !rule.equals("GWRC02a") && !rule.equals("GWRC02c");
+    }
+
+    static Plans addresses(guru.interlis.gwr.GwrSource source) throws Exception {
+        String model = Topic.Gebaeudeadressen.data;
+        var checks = Models.profile("strict-gwr").validationModels(List.of(model));
+        var schema = Models.compile(HOME.resolve("models/strict-gwr"), checks);
+        var transfer = assertInstanceOf(TransferPlanningResult.Ready.class, TransferPlanner.plan(
+                schema, TransferPlanner.Names.ORIGINAL, TransferModels.withReferences(schema, List.of(model)))).plan();
+        var bindings = Models.addressBindings(schema, source).withGeometry(JtsGeometryEngine.standard());
+        var primary = schema.queries().findQualifiedName(QualifiedName.of(model));
+        return new Plans(transfer, assertInstanceOf(ValidationPlanningResult.Ready.class, ValidationPlanner.plan(
+                transfer, ValidationProfile.DATASET, bindings, primary, schema.rootModels())).plan());
+    }
     private final Map<Path, ReferenceDataMapping> mappings = new HashMap<>();
     private final CancellationToken token = CancellationToken.none();
     private final EffectiveValidationConfiguration config;
@@ -50,7 +68,7 @@ class FullCasesTest {
                             || filter.equalsIgnoreCase(p.getParent().getFileName().toString()))
                     .sorted().map(cases::relativize).toList();
             assertFalse(pairs.isEmpty(), () -> "Unknown DMAV case " + filter);
-            if (filter == null) assertEquals(96, pairs.stream().map(Path::getFileName).distinct().count());
+            if (filter == null) assertEquals(106, pairs.stream().map(Path::getFileName).distinct().count());
             return pairs.stream();
         }
     }
@@ -75,7 +93,11 @@ class FullCasesTest {
         var topic = Topic.named(dir.getParent().getFileName().toString());
         var rule = dir.getFileName().toString();
         Plans plan;
-        if (rule.startsWith("GWRC")) {
+        boolean buildings = rule.equals("GWRC02a") || rule.equals("GWRC02c");
+        if (addressGwr(rule)) {
+            if (addressPlan == null) addressPlan = addresses(new SqliteGwrSource(REFERENCES.resolve("gwr/address-cases.sqlite")));
+            plan = addressPlan;
+        } else if (buildings) {
             if (gwrSchema == null) gwrSchema = GwrTest.schema();
             plan = GwrTest.plan(gwrSchema, new SqliteGwrSource(REFERENCES.resolve("gwr/buildings.sqlite")), 449);
         } else {
@@ -85,7 +107,7 @@ class FullCasesTest {
         var mappingFile = dir.resolve("mapping.xtf");
         if (!Files.exists(mappingFile)) mappingFile = SUITE.resolve("mappings/" + topic.name() + ".xtf");
         ReferenceDataMapping mapping = null;
-        if (!rule.startsWith("GWRC") && Files.exists(mappingFile)) {
+        if (!buildings && Files.exists(mappingFile)) {
             if (!mappings.containsKey(mappingFile)) mappings.put(mappingFile, mappingReader.read(List.of(mappingFile), token));
             mapping = mappings.get(mappingFile);
         }
@@ -117,6 +139,8 @@ class FullCasesTest {
                         () -> "Unchecked " + primary + ": " + report.examples());
                 // Some failcases also violate an unconditional or data-model rule.
                 var companion = switch (rule) {
+                    case "GWRC02" -> "GWRC03";
+                    case "GWRC08" -> "GWRC09";
                     case "GWRA09a" -> "CH194651"; // duplicate real pairs also violate unconditional uniqueness
                     case "CH086852" -> "CH041402";
                     case "CH087252" -> "CH041802";
@@ -124,12 +148,14 @@ class FullCasesTest {
                     default -> null;
                 };
                 var expected = valid ? Set.<String>of() : companion == null ? Set.of(rule) : Set.of(rule, companion);
-                assertEquals(expected.size(), report.detectedDiagnostics(), () -> primary + " " + report.examples());
+                int occurrences = !valid && Set.of("GWRB01", "GWRB02").contains(rule) ? 2 : expected.size();
+                assertEquals(occurrences, report.detectedDiagnostics(), () -> primary + " " + report.examples());
                 var actual = new HashSet<String>();
                 for (var issue : report.examples()) {
                     var declaration = plan.validation().declarationName(issue.rule().declaration()).last();
                     actual.add(declaration);
-                    boolean warning = Set.of("CH193851", "CH194451", "GWRB04", "GWRB05", "CH160351", "CH070951", "CH113051", "CH043451", "CH086951").contains(declaration);
+                    boolean warning = Set.of("GWRB02", "GWRC04", "GWRC05", "GWRC07", "GWRC13",
+                            "CH193851", "CH194451", "GWRB04", "GWRB05", "CH160351", "CH070951", "CH113051", "CH043451", "CH086951").contains(declaration);
                     assertEquals(warning ? Severity.WARNING : Severity.ERROR, issue.severity());
                 }
                 assertEquals(expected, actual, primary.toString());

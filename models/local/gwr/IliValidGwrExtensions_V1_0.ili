@@ -1,0 +1,21 @@
+INTERLIS 2.4;
+
+MODEL IliValidGwrExtensions_V1_0
+AT "https://github.com/edigonzales/dmav-validation"
+VERSION "2026-12-23" =
+    IMPORTS UNQUALIFIED IliValidGwr_V1_0;
+
+    FUNCTION strassenbezeichnungExistsInGWR(
+        names: BAG OF TEXT; municipality: MunicipalityId): BOOLEAN;
+
+    FUNCTION expectEgidEdidGWR(
+        egid: GWR_EGID; edid: GWR_EDID; Lokalisation: BAG OF TEXT;
+        Hausnummer: TEXT; plz: 0..9999; ortschaft: TEXT; gstatEqual: BAG OF NUMERIC): BOOLEAN;
+
+    FUNCTION expectAdresseGWR(
+        Lokalisation: BAG OF TEXT; Hausnummer: TEXT; plz: 0..9999; ortschaft: TEXT;
+        egid: GWR_EGID; edid: GWR_EDID; gstatNotEqual: BAG OF NUMERIC): BOOLEAN;
+
+    FUNCTION category(egid: GWR_EGID): 0..9999;
+
+END IliValidGwrExtensions_V1_0.

@@ -5,12 +5,13 @@ Vergleich. Jeweils **eine** der beiden XTF-Dateien als Primärdatei öffnen.
 `valid.xtf` ergibt keine Meldung, `invalid.xtf` eine Meldung zur
 angegebenen Regel. Drei Grundstücksregeln verletzen zusätzlich eine Regel
 des Fachmodells. CH086852 löst auch CH041402 aus, CH087252 auch CH041802
-und CH087652 auch CH042202. GWRA09a verletzt zugleich CH194651. Alle Eingaben sind FULL-Transfers. Es gibt keinen
+und CH087652 auch CH042202. GWRA09a verletzt zugleich CH194651. GWRC02 verletzt auch GWRC03, GWRC08 auch GWRC09. GWRB01 und GWRB02
+betreffen jeweils zwei Eingänge. Alle Eingaben sind FULL-Transfers. Es gibt keinen
 Initialisierungslauf und keine UPDATE-Reihenfolge. Die beiden Alternativen
 verwenden zum Teil dieselben Objektidentitäten.
 
 Die Negativfälle CH043451, CH070951, CH113051, CH160351, CH086951, CH193851,
-CH194451, GWRB04 und GWRB05 erwarten eine
+CH194451, GWRB04, GWRB05, GWRB02, GWRC04, GWRC05, GWRC07 und GWRC13 erwarten eine
 **Warnung**. Bei ihnen kann der Exitcode 0 sein. Alle übrigen Negativfälle
 erwarten einen Fehler. Die Regelkennung in der Diagnose ist ausschlaggebend.
 
@@ -18,7 +19,7 @@ erwarten einen Fehler. Die Regelkennung in der Diagnose ist ausschlaggebend.
 
 Im entpackten Plattformpaket führt `bin/dmav test CH031151` das Paar,
 `bin/dmav test Grundstuecke` alle elf Paare dieses Themas und `bin/dmav test`
-alle 96 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
+alle 106 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
 des Laufs wiederverwendet. `bin/dmav test --all` ergänzt die technischen
 Integrationstests einschliesslich separater CLI-Prozesse für die
 Speichervarianten und kann mehrere Minuten dauern. Unbekannte Kennungen
@@ -44,10 +45,11 @@ die zusätzlichen Eingaben. Die folgenden Pfade gelten relativ zu `testsuite`.
 | Übrige Grundstücksfälle | Keine |
 | Rohrleitungen | Keine |
 | Gebäudeadressen | `datasets/Bodenbedeckung.xtf` und `references/swisstopo/OfficialIndexOfLocalities_449.xtf` |
+| Zehn zusätzliche GWR-Fälle der Gebäudeadressen | Wie Gebäudeadressen, dazu strict-gwr, Gemeinde 449 und `references/gwr/address-cases.sqlite`. Für den grossen Adressbasket stattdessen `references/gwr/addresses.sqlite` verwenden. Beide Register sind synthetisch. |
 | GWRC02a, GWRC02c | Profil strict-gwr, Gemeinde 449, `references/gwr/buildings.sqlite`. Für GWRC02a bei gleichzeitiger Perimeterprüfung zusätzlich `references/synthetic/Liegenschaft.xtf` |
 
 Der SDK-Test verwendet zuerst `mapping.xtf` aus dem Fallordner, sonst
-`mappings/<Thema>.xtf`, sofern vorhanden. Die isolierten GWR-Tests verwenden
+`mappings/<Thema>.xtf`, sofern vorhanden. Die isolierten Tests GWRC02a und GWRC02c verwenden
 ausschliesslich die SQLite-Referenz. Referenzen werden nach der Primärdatei
 und vor dem Sitzungsabschluss gelesen. Der [Testkatalog](ilidata.xml) und
 die [ausführbaren INI-Beispiele](examples/README.md) können separat
@@ -65,13 +67,13 @@ bin/dmav validate --json --refdata testsuite/datasets/Toleranzstufen.xtf \
   testsuite/cases/FixpunkteKategorie3/CH031151/invalid.xtf
 ```
 
-Die 96 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
+Die 106 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
 oder gezielt konstruierte Geometrien. Bei den Fixpunkten variieren Höhe,
 Genauigkeit und zugehörige Toleranzstufe. Bei den Einzelobjekten wechseln
 Objektart und Geometrie. Die Flächenvergleiche prüfen Abweichungen über
-der Toleranz, die Grenzvergleiche verschobene Stützpunkte. Die GWR-Paare
+der Toleranz, die Grenzvergleiche verschobene Stützpunkte. GWRC02a und GWRC02c
 verwenden bewusst eine EGID aus einer anderen Gemeinde.
-Die zwölf [Gebäudeadressenpaare](../docs/gebaeudeadressen.md) verwenden
+Die zwölf regulären [Gebäudeadressenpaare](../docs/gebaeudeadressen.md) verwenden
 vollständige Auszüge mit Lokalisation und Nachführungen. Quelle der sechs
 Ortschaften- und PLZ-Objekte ist das Bundesamt für Landestopografie swisstopo,
 Amtliches Ortschaftenverzeichnis mit Postleitzahl und Perimeter.

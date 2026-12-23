@@ -35,13 +35,26 @@ final class Models {
     }
 
     static RuntimeBindings bindings(CompiledSchema schema) {
+        return registry(schema).bindings();
+    }
+
+    static FunctionRegistry registry(CompiledSchema schema) {
         var registry = new FunctionRegistry(schema);
         new MathFunctions().register(registry);
         new TextFunctions().register(registry);
         new ElementsFunctions().register(registry);
         new ObjectPoolFunctions().register(registry);
         new DmavTopologyFunctions().register(registry);
-        return registry.bindings();
+        return registry;
+    }
+
+    static RuntimeBindings addressBindings(CompiledSchema schema, guru.interlis.gwr.GwrSource source) {
+        var registry = registry(schema);
+        new guru.interlis.gwr.GwrFunctions(source).register(registry);
+        var parameter = schema.queries().findQualifiedName(guru.interlis.model.QualifiedName.of(
+                "DMAV_GwrRuntime_V1_0", "Municipality")).getFirst();
+        return new RuntimeBindings(Map.of(parameter, new guru.interlis.transfer.TransferValue.NumberValue(
+                "449", java.math.BigDecimal.valueOf(449))), registry.bindings().functions());
     }
 
     static CompiledSchema compile(String... roots) throws Exception {

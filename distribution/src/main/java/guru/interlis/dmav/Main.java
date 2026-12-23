@@ -20,7 +20,7 @@ public final class Main {
             switch (args.length == 0 ? "--help" : args[0]) {
                 case "--help", "-h" -> System.out.println("""
                         dmav validate [--config SOURCE] [--model TOPIC] [--refdata FILE] [--storage memory|mvstore|file-pool] [--json] FILE...
-                        dmav validate --profile strict-gwr --scope BFS --gwr DATABASE [options] FILE...
+                        dmav validate --profile strict-gwr --scope BFS --gwr FILE|URL|auto [options] FILE...
                         dmav validate [--config SOURCE] --explain-config [--json]
                         Options: --scope BFS --language CODE --data-repository DIR --refmapping SOURCE
                                  --ref-model NAME --repository DIR
@@ -46,7 +46,7 @@ public final class Main {
         String scope = null;
         String config = null;
         boolean explain = false;
-        Path database = null;
+        String source = null;
         var unique = new HashSet<String>();
         var logs = new ArrayList<Path>();
         var command = new ArrayList<>(List.of(
@@ -73,7 +73,7 @@ public final class Main {
                 switch (option) {
                     case "--config" -> config = value;
                     case "--scope" -> scope = value;
-                    case "--gwr" -> database = Path.of(value);
+                    case "--gwr" -> source = value;
                     case "--profile" -> profile = value;
                     case "--model" -> topics.add(Topic.named(value));
                     case "--refdata", "--refmapping", "--ref-model", "--data-repository", "--language",
@@ -97,10 +97,13 @@ public final class Main {
         var launcher = new ArrayList<>(List.of(JAVA, "--module-path"));
         var libraries = HOME.resolve("validator/lib").toString();
         if (profile.equals("strict-gwr") && !explain) {
-            if (database == null || !Files.isRegularFile(database))
-                throw new IllegalArgumentException("strict-gwr requires --scope 0..9999 and --gwr <existing SQLite file>");
-            if (!topics.contains(Topic.Einzelobjekte) && !topics.contains(Topic.Bodenbedeckung))
-                throw new IllegalArgumentException("The GWR pilot requires Bodenbedeckung or Einzelobjekte");
+            if (source == null || source.isBlank())
+                throw new IllegalArgumentException("strict-gwr requires --scope 0..9999 and --gwr FILE|URL|auto");
+            if (!topics.contains(Topic.Einzelobjekte) && !topics.contains(Topic.Bodenbedeckung)
+                    && !topics.contains(Topic.Gebaeudeadressen))
+                throw new IllegalArgumentException("GWR requires Bodenbedeckung, Einzelobjekte or Gebaeudeadressen");
+            var database = GwrDump.database(source);
+            if (!Files.isRegularFile(database)) throw new IOException("Missing GWR database " + database);
             for (Path log : logs) {
                 if (Files.exists(log) && Files.isSameFile(database, log))
                     throw new IllegalArgumentException("A log cannot overwrite the GWR database");
@@ -111,7 +114,7 @@ public final class Main {
                     "-Dguru.interlis.gwr.database=" + database.toRealPath()));
             command.addAll(List.of("--plugin", plugin.resolve("ilivalid-gwr.jar").toString(),
                     "--scope-parameter", "DMAV_GwrRuntime_V1_0.Municipality"));
-        } else if ((profile.equals("strict") && database == null) || (explain && profile.equals("strict-gwr"))) {
+        } else if ((profile.equals("strict") && source == null) || (explain && profile.equals("strict-gwr"))) {
             launcher.add(libraries);
         } else {
             throw new IllegalArgumentException("Use strict or strict-gwr with --scope and --gwr");

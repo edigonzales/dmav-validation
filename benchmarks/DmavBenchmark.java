@@ -147,24 +147,26 @@ class DmavBenchmark {
 
     private static void addresses() throws Exception {
         var model = "DMAV_Gebaeudeadressen_V1_1";
-        var checks = Models.profile("strict").validationModels(List.of(model));
-        var schema = Models.compile(Models.STRICT, checks);
+        var checks = Models.profile("strict-gwr").validationModels(List.of(model));
+        var schema = Models.compile(Models.HOME.resolve("models/strict-gwr"), checks);
         var roots = TransferModels.withReferences(schema, List.of(model));
         var transfer = ((TransferPlanningResult.Ready) TransferPlanner.plan(schema, TransferPlanner.Names.ORIGINAL, roots)).plan();
         var primary = schema.queries().findQualifiedName(QualifiedName.of(model));
-        var extra = schema.queries().findQualifiedName(QualifiedName.of(checks.getFirst()));
+        var extra = schema.queries().findQualifiedName(QualifiedName.of(
+                Models.profile("strict").validationModels(List.of(model)).getFirst()));
         var geometry = new AddressGeometry();
-        var bindings = Models.bindings(schema).withGeometry(geometry);
+        var bindings = Models.addressBindings(schema, new guru.interlis.gwr.SqliteGwrSource(
+                Models.HOME.resolve("testsuite/references/gwr/addresses.sqlite"))).withGeometry(geometry);
         var plans = new ArrayList<ValidationPlan>();
-        for (boolean enabled : List.of(false, true)) {
+        for (var selected : List.of(List.<guru.interlis.model.SymbolRef>of(), extra, schema.rootModels())) {
             plans.add(((ValidationPlanningResult.Ready) ValidationPlanner.plan(transfer, ValidationProfile.DATASET,
-                    bindings, primary, enabled ? extra : List.of())).plan());
+                    bindings, primary, selected)).plan());
         }
         var files = List.of(Files.readAllBytes(Models.DATA.resolve("Gebaeudeadressen.xtf")),
                 Files.readAllBytes(Models.DATA.resolve("Bodenbedeckung.xtf")),
                 Files.readAllBytes(Models.DATA.resolve("../references/swisstopo/OfficialIndexOfLocalities_449.xtf")));
-        var lastStrict = new String[1];
-        measure(List.of("addresses baseline", "addresses strict"), 3, 7, stage -> {
+        var lastStrict = new String[3];
+        measure(List.of("addresses baseline", "addresses strict", "addresses strict-gwr"), 3, 7, stage -> {
             geometry.indexes = geometry.inserted = geometry.queries = geometry.candidates = geometry.prepared = 0;
             var allocated = ALLOCATION.getCurrentThreadAllocatedBytes();
             long start = System.nanoTime();
@@ -181,20 +183,21 @@ class DmavBenchmark {
                 var sample = new Sample(System.nanoTime() - start, ALLOCATION.getCurrentThreadAllocatedBytes() - allocated,
                         storage.usage().bytes(), storage.scans, storage.loads);
                 long count = report.coverage().constraints().stream().filter(row ->
-                        plans.get(stage).declarationName(row.constraint()).toString().contains("Gebaeudeadressen_Validierung")
+                        plans.get(stage).declarationName(row.constraint()).toString().contains("Gebaeudeadressen")
+                        && plans.get(stage).declarationName(row.constraint()).toString().contains("_Validierung_")
                         && row.status() == ValidationCoverage.ConstraintStatus.CHECKED)
                         .mapToLong(ValidationCoverage.ConstraintCount::occurrences).sum();
-                if (report.detectedDiagnostics() != 0 || report.inspectedObjects() != 1030 || count != stage * 11100
-                        || geometry.indexes != stage || geometry.inserted != stage * 3 || geometry.prepared != stage * 3
-                        || geometry.queries != stage * 925)
+                if (report.detectedDiagnostics() != 0 || report.inspectedObjects() != 1030 || count != (stage == 2 ? 19426 : stage * 11100)
+                        || geometry.indexes != Math.min(stage, 1) || geometry.inserted != Math.min(stage, 1) * 3 || geometry.prepared != Math.min(stage, 1) * 3
+                        || geometry.queries != Math.min(stage, 1) * 925)
                     throw new AssertionError("checked=" + count + " indexes=" + geometry.indexes + " queries=" +
                             geometry.queries + " prepared=" + geometry.prepared + " inserted=" + geometry.inserted);
-                if (stage == 1) lastStrict[0] = "%d index, %d queries, %d candidates, %d prepared ZIP surfaces"
+                lastStrict[stage] = "%d index, %d queries, %d candidates, %d prepared ZIP surfaces"
                         .formatted(geometry.indexes, geometry.queries, geometry.candidates, geometry.prepared);
                 return sample;
             }
         });
-        System.out.println("Last strict session: " + lastStrict[0]);
+        System.out.println("Strict: " + lastStrict[1] + ", strict-gwr: " + lastStrict[2]);
     }
 
     private static void pipelines(boolean mixed) throws Exception {

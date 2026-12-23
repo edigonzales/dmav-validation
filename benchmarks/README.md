@@ -25,19 +25,30 @@ aus dem ersten Messdurchgang. Jeder Durchgang prüft auch das fachliche Ergebnis
 ./gradlew --include-build ../interlis-java benchmark -Pdataset=--addresses
 ```
 
-Lokale Messung vom 22. Dezember 2026, macOS ARM64, drei Aufwärm- und
-sieben Messrunden. Beide Pläne lesen denselben Adressbasket, die
+Lokale Messung vom 23. Dezember 2026, macOS ARM64, drei Aufwärm- und
+sieben Messrunden. Alle drei Pläne lesen denselben Adressbasket, die
 Bodenbedeckung und den Ortschaftenauszug mit sechs Objekten.
 
 | Plan | Zeit (ms) | Allokationen (MB) | Gespeichert (Bytes) | Scans | Nutzlastzugriffe |
 |---|---:|---:|---:|---:|---:|
-| Fachmodell | 144,83 | 389,83 | 13 394 529 | 10 | 6 493 |
-| Mit zwölf Zusatzregeln | 252,66 | 873,88 | 13 671 137 | 13 | 13 555 |
+| Fachmodell | 148,66 | 391,55 | 13 394 529 | 10 | 6 493 |
+| Mit zwölf Zusatzregeln | 246,21 | 875,81 | 13 671 137 | 13 | 13 555 |
+| Mit 22 Zusatzregeln und synthetischer SQLite-Datei | 351,42 | 1 411,00 | 13 671 137 | 15 | 18 247 |
 
 Pro Sitzung mit Zusatzmodell entstanden ein PLZ-Index, 925 Punktabfragen,
 1 597 Kandidaten und drei exakt vorbereitete PLZ-Geometrien. Die View
 ermittelt die Referenz für alle 925 Eingänge. GWRB05 vergleicht die 916
-realen Eingänge. Der Benchmark prüft 11 100 bestimmte Auswertungen.
+realen Eingänge. Der Benchmark prüft 11 100 bestimmte Auswertungen mit
+`strict` und 19 426 mit `strict-gwr`. Neun zusätzliche Regeln laufen pro
+Eingang, GWRC04 einmal für die gesamte Menge. Die zusätzliche View verwendet
+dieselben räumlichen Ergebnisse. Die Spalte «Gespeichert» misst den
+Datensatzspeicher ohne Java-Indizes. Die Allokationen sind kumuliert,
+der Spitzenbedarf lässt sich daraus nicht ablesen.
+
+Der [Sitzungstest](../integration-tests/src/test/java/guru/interlis/dmav/GwrAddressTest.java)
+zählt Zugriffe auf das synthetische Register. Für 925 passende Eingänge genügt
+eine Gemeindeabfrage. Bei Abweichungen können zusätzliche EGID- und PLZ-Abfragen
+anfallen. Die Messung umfasst keine schweizweite GWR-Datenbank.
 
 Eine separate CLI-Gegenprobe mit dem lokal vorhandenen schweizweiten
 [Ortschaftenverzeichnis](../docs/gebaeudeadressen.md#herkunft-und-ergebnisse)
