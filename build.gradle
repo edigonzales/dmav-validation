@@ -29,11 +29,15 @@ sourceSets {
     benchmark.java.srcDirs = ['benchmarks', 'integration-tests/src/shared/java']
 }
 dependencies {
-    compileOnly "guru.interlis:interlis-validation-host:$interlisVersion"
-    validatorDistribution "guru.interlis:interlis-validator-bindist:${interlisVersion}@zip"
-    ['compiler', 'model', 'transfer', 'xtf', 'csv', 'repository', 'validation', 'validation-host',
-     'validation-functions', 'validation-jts'].each { module ->
+    compileOnly "guru.interlis:interlis-validation-host:$validatorVersion"
+    validatorDistribution "guru.interlis:interlis-validator-bindist:${validatorVersion}@zip"
+    ['compiler', 'model', 'transfer', 'xtf', 'csv', 'repository'].each { module ->
         def coordinate = "guru.interlis:interlis-${module}:$interlisVersion"
+        testImplementation coordinate
+        benchmarkImplementation coordinate
+    }
+    ['validation', 'validation-host', 'validation-functions', 'validation-jts'].each { module ->
+        def coordinate = "guru.interlis:interlis-${module}:$validatorVersion"
         testImplementation coordinate
         benchmarkImplementation coordinate
     }

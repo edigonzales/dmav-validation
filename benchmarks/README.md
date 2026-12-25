@@ -1,6 +1,6 @@
 # Validierung messen
 
-Nach dem [Build des Validators](../README.md) im DMAV-Projekt starten.
+Nach dem [Build des Validators](../docs/entwicklung.md) im DMAV-Projekt starten.
 
 ```sh
 ./gradlew benchmark
@@ -23,7 +23,7 @@ aus dem ersten Messdurchgang. Jeder Durchgang prüft auch das fachliche Ergebnis
 ## Gebäudeadressen
 
 ```sh
-./gradlew --include-build ../interlis-java benchmark -Pdataset=--addresses
+./gradlew --include-build ../interlis-java --include-build ../interlis-validator benchmark -Pdataset=--addresses
 ```
 
 Lokale Messung vom 23. Dezember 2026, macOS ARM64, drei Aufwärm- und
@@ -62,8 +62,8 @@ Der Index wird für jede Sitzung neu aufgebaut.
 ## Rohrleitungen
 
 ```sh
-./gradlew --include-build ../interlis-java benchmark -Pdataset=--pipelines
-./gradlew --include-build ../interlis-java benchmark -Pdataset=--pipelines-mixed
+./gradlew --include-build ../interlis-java --include-build ../interlis-validator benchmark -Pdataset=--pipelines
+./gradlew --include-build ../interlis-java --include-build ../interlis-validator benchmark -Pdataset=--pipelines-mixed
 ```
 
 Beide Pläne lesen dieselben Primärdaten. Nur der zweite aktiviert CH092551

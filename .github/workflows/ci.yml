@@ -36,6 +36,7 @@ jobs:
           ORG_GRADLE_PROJECT_sogeoMirrorPassword: ${{ github.event_name != 'pull_request' && secrets.SOGEO_MAVEN_MIRROR_PASSWORD || '' }}
         run: |
           ./gradlew --refresh-dependencies clean check benchmarkClasses distZip testsuiteZip
+          java --module-path build/install/dmav/validator/lib --module guru.interlis.validator.cli/guru.interlis.validator.cli.Main --version --json
           version=$(./gradlew -q properties --property version | sed -n 's/^version: //p')
           echo "version=${version:?Missing Gradle version}" >> "$GITHUB_OUTPUT"
       - name: Publish snapshot to SOGEO

@@ -12,7 +12,7 @@ bin/dmav validate --scope 449 --refmapping testsuite/mappings/Grundstuecke-449.x
 ```
 
 Das [Mapping](../testsuite/mappings/Grundstuecke-449.xtf) lädt den lokalen
-Fixpunktbestand der Kategorie 3. Im [gemeinsamen Lauf](../README.md#grundbestand)
+Fixpunktbestand der Kategorie 3. Im [gemeinsamen Lauf](cli.md#grundbestand)
 sind beide Dateien Primärdaten. Pro Lauf wird jede Datei einmal gelesen.
 
 ## Ergebnis im Grundbestand
