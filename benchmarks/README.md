@@ -150,41 +150,6 @@ des Versuchs. Der Katalog kostete in dieser Messung gegenüber dem reinen
 Mapping 1,19 ms zusätzlich. Die einmalige Kompilation des Katalogmodells
 ist darin nicht enthalten.
 
-## Migration am 21. Dezember 2026
-
-Für den gemeinsamen Grundbestand liefen vor und nach der Trennung alle drei
-Speichervarianten mit demselben Dateninhalt. Der Vergleich der JSON-Berichte
-berücksichtigt die neuen Eingabepfade und die Reihenfolge der Zähler.
-Alle 69 Zusatzregeln, Zählungen, Meldungen und offenen Prüfungen blieben gleich.
-
-| Speicher | Zeit vorher | Zeit mit Starter | Max. RSS vorher | Max. RSS mit Starter |
-|---|---:|---:|---:|---:|
-| memory | 7,27 s | 7,09 s | 1 129 MiB | 1 133 MiB |
-| mvstore | 8,40 s | 8,28 s | 1 094 MiB | 1 042 MiB |
-| file-pool | 10,68 s | 8,17 s | 1 218 MiB | 1 046 MiB |
-
-Je ein Aufruf mit `/usr/bin/time -l` unter macOS auf Apple Silicon inklusive
-JVM-Start. Die Werte dienen der Orientierung. Aus einem Durchgang lässt
-sich keine belastbare Beschleunigung ableiten.
-
-| SDK-Messung | Zeit | Scans | Nutzlastzugriffe |
-|---|---:|---:|---:|
-| Einzelobjekte ohne Zusatzmodell | 52,01 ms | 5 | 1 142 |
-| Einzelobjekte mit Zusatzmodell | 59,46 ms | 7 | 2 244 |
-| Toleranzstufen und Nomenklatur ohne Zusatzmodelle | 291,10 ms | 17 | 13 147 |
-| Nur Toleranzstufen | 504,17 ms | 19 | 14 638 |
-| Nur Nomenklatur | 536,10 ms | 19 | 15 112 |
-| Beide Zusatzmodelle | 551,15 ms | 20 | 15 145 |
-| Vier Themen mit Bodenbedeckung und Hoheitsgrenzen ohne Zusatzmodelle | 4 823,95 ms | 47 | 30 672 |
-| Alle vier Zusatzmodelle | 6 919,17 ms | 60 | 49 343 |
-
-Die letzte Messreihe lief teilweise parallel zu Paketbau und Tests.
-Besonders aussagekräftig für Wiederverwendung sind die direkten Prüfungen
-von Filteraufrufen, Punktindizes und Flächenvereinigungen in den
-[Integrationstests](../integration-tests/src/test/java/guru/interlis/dmav).
-Für GWR zählt der Sitzungstest die Ladevorgänge der SQLite-Quelle über
-beide Modelle. Eine gebundene Gemeinde wird auch bei mehreren EGIDs
-nur einmal pro Sitzung gelesen.
 ## Gemeinden
 
 `--municipalities` misst die Hoheitsgrenzen mit dem Fachmodell allein und

@@ -2,9 +2,7 @@ package guru.interlis.dmav;
 
 import guru.interlis.execution.*;
 import guru.interlis.gwr.*;
-import guru.interlis.transfer.*;
 import guru.interlis.validation.*;
-import guru.interlis.xtf24.Xtf24Reader;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,7 +25,7 @@ class GwrAddressTest {
     @ParameterizedTest
     @ValueSource(strings = {"memory", "mvstore", "file-pool"})
     void allEntrancesAndMunicipalSetAreChecked(String storage) {
-        var report = Validator.dmav(0, List.of("--storage", storage, "--profile", "strict-gwr", "--scope", "449",
+        var report = Validator.technical(0, List.of("--storage", storage, "--scope", "449",
                 "--gwr", REGISTER, "--refmapping", MAPPING, "Gebaeudeadressen.xtf"));
         assertEquals(1030, report.get("objects").getAsInt());
         assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
@@ -46,7 +44,7 @@ class GwrAddressTest {
 
     @Test
     void missingLocalitiesLeaveOnlyPostalChecksOpen() {
-        var report = Validator.dmav(5, List.of("--profile", "strict-gwr", "--scope", "449",
+        var report = Validator.technical(5, List.of("--scope", "449",
                 "--gwr", "../references/gwr/address-cases.sqlite", "--refdata", "Bodenbedeckung.xtf",
                 "../cases/Gebaeudeadressen/GWRC09/valid.xtf"));
         assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
@@ -68,7 +66,7 @@ class GwrAddressTest {
             statement.setInt(1, category);
             assertEquals(1, statement.executeUpdate());
         }
-        var report = Validator.dmav(0, List.of("--profile", "strict-gwr", "--scope", "449",
+        var report = Validator.technical(0, List.of("--scope", "449",
                 "--gwr", db.toString(), "--refmapping", MAPPING, "../cases/Gebaeudeadressen/GWRC13/invalid.xtf"));
         assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
     }
@@ -81,7 +79,7 @@ class GwrAddressTest {
             assertEquals(1, statement.executeUpdate("DELETE FROM entrance WHERE EGID=502251938 AND EDID=0"));
             assertEquals(1, statement.executeUpdate("UPDATE entrance SET DEINR='1b' WHERE EGID=103"));
         }
-        var report = Validator.dmav(1, List.of("--profile", "strict-gwr", "--scope", "449",
+        var report = Validator.technical(1, List.of("--scope", "449",
                 "--gwr", db.toString(), "--refmapping", MAPPING, "../cases/Gebaeudeadressen/GWRC09/valid.xtf"));
         var diagnostics = report.getAsJsonArray("diagnostics");
         assertEquals(1, diagnostics.size(), diagnostics::toString);
@@ -92,7 +90,7 @@ class GwrAddressTest {
     @Test
     void oneMunicipalReadPerSessionIncludingCancellation() throws Exception {
         var source = new CountingSource();
-        var plans = FullCasesTest.addresses(source);
+        var plans = TestPlans.prepare("ga-gwr", source);
         for (int i = 1; i <= 3; i++) {
             source.cancel = i == 2;
             if (source.cancel) assertThrows(OperationCancelledException.class, () -> run(plans));
@@ -103,19 +101,9 @@ class GwrAddressTest {
         }
     }
 
-    private static ValidationReport run(FullCasesTest.Plans plans) throws Exception {
-        try (var store = new InMemoryValidationStorage();
-             var session = DatasetValidator.session(plans.validation(), DatasetOptions.defaults(), store)) {
-            for (String file : List.of("Gebaeudeadressen.xtf", "Bodenbedeckung.xtf",
-                    "../references/swisstopo/OfficialIndexOfLocalities_449.xtf")) {
-                var role = file.equals("Gebaeudeadressen.xtf") ? InputRole.PRIMARY : InputRole.REFERENCE;
-                try (var reader = new Xtf24Reader(plans.transfer(), Files.newInputStream(DATA.resolve(file)))) {
-                    if (role == InputRole.REFERENCE) reader.allowAdditionalHeaderModels();
-                    session.readInput(new InputDescriptor(new InputId(file), role), reader, CancellationToken.none());
-                }
-            }
-            return session.finish(CancellationToken.none());
-        }
+    private static ValidationReport run(TestPlans plans) throws Exception {
+        return plans.validate(List.of(DATA.resolve("Gebaeudeadressen.xtf")), List.of(
+                DATA.resolve("Bodenbedeckung.xtf"), DATA.resolve("../references/swisstopo/OfficialIndexOfLocalities_449.xtf")));
     }
 
     private static final class CountingSource implements GwrSource {

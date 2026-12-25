@@ -17,7 +17,10 @@ class FixpunkteTest {
     private static final Path DATA = Models.DATA;
 
     @Test
-    void checksFullFixpointBasketsWithAndWithoutLocalToleranceAreas() {
+    void checksFullFixpointBasketsWithAndWithoutLocalToleranceAreas(@TempDir Path temp) throws Exception {
+        var original = Files.readString(DATA.resolve("FixpunkteKategorie3.xtf"));
+        Files.writeString(temp.resolve("CH031151.xtf"), original.replace(">1075.184<", ">0.000<"));
+        Files.writeString(temp.resolve("CH033551.xtf"), original.replace(">873.987<", ">0.000<"));
         var expected = Set.of("CH031252", "CH031253", "CH031254", "CH031255", "CH031256",
                 "CH031454", "CH031455", "CH031456", "CH031457", "CH031458",
                 "CH033652", "CH033653", "CH033654", "CH033655", "CH033656",
@@ -25,7 +28,7 @@ class FixpunkteTest {
         for (var storage : List.of("memory", "file-pool", "mvstore")) {
             for (var name : List.of("FixpunkteKategorie3", "CH031151", "CH033551")) {
                 var clean = name.equals("FixpunkteKategorie3");
-                var file = clean ? "FixpunkteKategorie3.xtf" : "../cases/FixpunkteKategorie3/" + name + "/invalid.xtf";
+                var file = clean ? "FixpunkteKategorie3.xtf" : temp.resolve(name + ".xtf").toString();
                 var result = run(DATA, clean ? 5 : 1, "--repository", Models.STRICT.toString(), "--storage", storage,
                         "--validation-model", "DMAV_FixpunkteKategorie3_Validierung_V1_1", file);
                 assertTrue(result.get("completed").getAsBoolean());

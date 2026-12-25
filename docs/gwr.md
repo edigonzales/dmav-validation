@@ -13,9 +13,8 @@ ergänzt die zwölf lokalen Prüfungen um zehn weitere. Damit umfasst das Profil
 ## Gebäudeadressen
 
 ```sh
-bin/dmav validate --profile strict-gwr --scope 449 \
+bin/dmav validate --profiles testsuite/examples/local/profiles.tsv --profile ga-gwr --scope 449 \
   --gwr testsuite/references/gwr/addresses.sqlite \
-  --refmapping testsuite/mappings/Gebaeudeadressen.xtf \
   testsuite/datasets/Gebaeudeadressen.xtf
 bin/dmav test GWRC08
 ```
@@ -48,11 +47,11 @@ Sie prüfen die Ausführung und ersetzen keinen Abgleich mit dem echten GWR.
 ## Eigene Datenbank
 
 ```sh
-bin/dmav validate --profile strict-gwr --scope 449 --gwr data.sqlite meine-daten.xtf
+bin/dmav validate --profile eo-gwr --scope 449 --gwr data.sqlite meine-daten.xtf
 ```
 
 Pro Lauf gilt genau eine Gemeinde. Die BFS-Nummer im Bereich 0 bis 9999
-bindet der Starter als numerischen Parameter
+bindet der Validator als numerischen Parameter
 `DMAV_GwrRuntime_V1_0.Municipality` vom Typ `IliValidGwr_V1_0.MunicipalityId`.
 Der allgemeine Parameter `IliVRuntime_V1_0.Scope` bleibt Text. Der Starter
 erwartet eine GWR-Quelle und die Gemeinde. Das SDK weist bei fehlender
@@ -85,30 +84,30 @@ Das SDK akzeptiert über `GwrSource.open` eigene lesende Datenquellen.
 ## Zwölf-Stunden-Cache
 
 ```sh
-bin/dmav validate --profile strict-gwr --scope 449 --gwr auto meine-daten.xtf
+bin/dmav validate --profile eo-gwr --scope 449 --gwr auto --online-refdata meine-daten.xtf
 ```
 
-Mit `auto` wählt der Starter die Quelle wie
+Mit `auto` wählt das Plugin die Quelle wie
 [Eisenhuts GwrDownload](https://github.com/claeis/ilivalid-gwr/blob/dfea3a3d036013b8aca1a2bfc89dea607c333a3a/src/main/java/org/interlis2/ilivalid_gwr/impl/GwrDownload.java).
 Pro Einstellung hat die Java-Systemproperty Vorrang vor der Umgebungsvariable.
 
 1. `ILIVALID_GWR_DUMP_HARDFILE` bezeichnet eine feste lokale SQLite-Datei ohne Cache.
 2. `ILIVALID_GWR_DUMP` bezeichnet eine Datei oder eine HTTP(S)-URL.
-3. Ohne diese Einstellungen lädt der Starter `https://public.madd.bfs.admin.ch/ch.zip`.
+3. Ohne diese Einstellungen verwendet das Plugin mit `--online-refdata` `https://public.madd.bfs.admin.ch/ch.zip`.
 
 Eine direkte Angabe mit `--gwr DATEI` oder `--gwr URL` übersteuert diese Auswahl.
 Lokale SQLite-Dateien werden direkt verwendet. Lokale ZIPs werden beim ersten
 Zugriff und bei neuerem Änderungsdatum entpackt. Im Archiv muss `data.sqlite`
 auf oberster Ebene liegen. Nur vertrauenswürdige Quellen verwenden.
 
-Vor dem Start des Validators prüft der Starter einmal die lokale Kopie unter
+Beim Binden der GWR-Funktionen prüft das Plugin einmal die lokale Kopie unter
 `~/.dmav/gwr/<Quellhash>/data.sqlite`. Für entfernte Quellen gilt die Zeit
 seit dem letzten erfolgreichen Abruf. Bis einschliesslich 43 200 000 ms
-erfolgt kein Netzaufruf. Danach wird die Quelle erneut geladen. Parallele
+erfolgt kein Netzaufruf. Danach erfordert das erneute Laden `--online-refdata`. Parallele
 Prozesse teilen sich eine Sperre pro Quelle. Die neue Datei ersetzt die alte
 atomar nach Prüfung des SQLite-Dateikopfs und bei ZIP zusätzlich der Prüfsumme.
 Die Schema-Prüfung erfolgt anschliessend im Plugin. Bei einem Download- oder
-Entpackfehler bleibt die alte Kopie erhalten, der Aufruf endet mit Code 2.
+Entpackfehler bleibt die alte Kopie erhalten, der Aufruf endet mit Code 3.
 Der nächste Aufruf versucht die Aktualisierung erneut.
 Das Alter im Cache sagt nichts über den fachlichen Datenstand aus.
 
@@ -127,10 +126,8 @@ Bei Gemeinde 449 bestehen die IDs 102 und 105. Die ID 999 existiert nur
 in Gemeinde 450 und löst bei 449 genau die erwartete Meldung aus.
 
 ```sh
-bin/dmav validate --profile strict-gwr --scope 449 \
+bin/dmav validate --profile eo-gwr --scope 449 \
   --gwr testsuite/references/gwr/buildings.sqlite \
-  --refdata testsuite/references/synthetic/Liegenschaft.xtf \
-  testsuite/cases/Bodenbedeckung/GWRC02a/valid.xtf \
   testsuite/cases/Einzelobjekte/GWRC02c/invalid.xtf
 ```
 

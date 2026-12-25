@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ili:transfer xmlns:geom="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_Bodenbedeckung_V1_1" xmlns:ns3="http://www.interlis.ch/xtf/2.4/DMAVTYM_Grafik_V1_0">
+ <ili:headersection>
+  <ili:models>
+   <ili:model>DMAV_Bodenbedeckung_V1_1</ili:model>
+  </ili:models>
+  <ili:sender>interlis-java</ili:sender>
+ </ili:headersection>
+ <ili:datasection>
+  <ns1:Bodenbedeckung ili:bid="a5145375-7ad2-4272-a462-afdbdd858167">
+   <ns1:BBNachfuehrung ili:tid="4339999e-99a5-4f86-9c34-395dd4fcbe9d">
+    <ns1:NBIdent>BE0200000428</ns1:NBIdent>
+    <ns1:Identifikator>202000005</ns1:Identifikator>
+    <ns1:Beschreibung>Premier relevé/Renouvellement</ns1:Beschreibung>
+    <ns1:GueltigerEintrag>2020-03-30T12:00:00</ns1:GueltigerEintrag>
+   </ns1:BBNachfuehrung>
+   <ns1:Bodenbedeckung ili:tid="8b5e0ab4-a4c4-43a6-b5f0-f2d870ce5c86">
+    <ns1:Geometrie>
+     <geom:surface>
+      <geom:exterior>
+       <geom:polyline>
+        <geom:coord><geom:c1>2589440.454</geom:c1><geom:c2>1226281.153</geom:c2></geom:coord>
+        <geom:coord><geom:c1>2589443.552</geom:c1><geom:c2>1226282.702</geom:c2></geom:coord>
+        <geom:coord><geom:c1>2589441.617</geom:c1><geom:c2>1226286.376</geom:c2></geom:coord>
+        <geom:coord><geom:c1>2589447.839</geom:c1><geom:c2>1226289.653</geom:c2></geom:coord>
+        <geom:coord><geom:c1>2589449.88</geom:c1><geom:c2>1226285.779</geom:c2></geom:coord>
+        <geom:coord><geom:c1>2589452.622</geom:c1><geom:c2>1226280.08</geom:c2></geom:coord>
+        <geom:coord><geom:c1>2589443.302</geom:c1><geom:c2>1226275.455</geom:c2></geom:coord>
+        <geom:coord><geom:c1>2589440.454</geom:c1><geom:c2>1226281.153</geom:c2></geom:coord>
+       </geom:polyline>
+      </geom:exterior>
+     </geom:surface>
+    </ns1:Geometrie>
+    <ns1:Qualitaetsstandard>AV93</ns1:Qualitaetsstandard>
+    <ns1:Bodenbedeckungsart>Gebaeude</ns1:Bodenbedeckungsart>
+    <ns1:Fiktiv>false</ns1:Fiktiv>
+    <ns1:Objektstatus>real</ns1:Objektstatus>
+    <ns1:Objektnummer>
+     <ns1:Objektnummer>
+      <ns1:Nummer>1a</ns1:Nummer>
+      <ns1:Textposition>
+       <ns3:Textposition>
+        <ns3:Position>
+         <geom:coord><geom:c1>2589445.055</geom:c1><geom:c2>1226287.395</geom:c2></geom:coord>
+        </ns3:Position>
+        <ns3:Orientierung>69.1</ns3:Orientierung>
+        <ns3:Textgroesse>Mittel</ns3:Textgroesse>
+        <ns3:HReferenzpunkt>Center</ns3:HReferenzpunkt>
+        <ns3:VReferenzpunkt>Cap</ns3:VReferenzpunkt>
+       </ns3:Textposition>
+      </ns1:Textposition>
+     </ns1:Objektnummer>
+    </ns1:Objektnummer>
+    <ns1:EGID>502251938</ns1:EGID>
+    <ns1:Entstehung ili:ref="4339999e-99a5-4f86-9c34-395dd4fcbe9d" />
+   </ns1:Bodenbedeckung>
+  </ns1:Bodenbedeckung>
+ </ili:datasection>
+</ili:transfer>

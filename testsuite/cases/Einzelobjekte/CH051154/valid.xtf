@@ -7,96 +7,27 @@
   </ili:headersection>
   <ili:datasection>
     <ns1:Einzelobjekte ili:bid="39aa2dfa-85b8-43f7-b7a4-58ec8a748e6e">
-      <ns1:EONachfuehrung ili:tid="ce001d26-12c6-4e30-89ba-3a2f0565cb8c">
+      <ns1:EONachfuehrung ili:tid="9dca4dca-d89e-4d98-bce6-029858b91683">
         <ns1:NBIdent>BE0200000428</ns1:NBIdent>
-        <ns1:Identifikator>202310033</ns1:Identifikator>
-        <ns1:Beschreibung>FICTIF</ns1:Beschreibung>
-        <ns1:Perimeter>
-          <g:surface>
-            <g:exterior>
-              <g:polyline>
-                <g:coord>
-                  <g:c1>2585220.452</g:c1>
-                  <g:c2>1226476.604</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2590784.971</g:c1>
-                  <g:c2>1229393.855</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2592328.629</g:c1>
-                  <g:c2>1228387.146</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2591681.763</g:c1>
-                  <g:c2>1225462.547</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2586477.431</g:c1>
-                  <g:c2>1223449.129</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585227.803</g:c1>
-                  <g:c2>1223610.79</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585220.452</g:c1>
-                  <g:c2>1226476.604</g:c2>
-                </g:coord>
-              </g:polyline>
-            </g:exterior>
-          </g:surface>
-        </ns1:Perimeter>
-        <ns1:GueltigerEintrag>2023-12-07T12:00:00</ns1:GueltigerEintrag>
+        <ns1:Identifikator>202000005</ns1:Identifikator>
+        <ns1:Beschreibung>Premier relevé/Renouvellement</ns1:Beschreibung>
+        <ns1:GueltigerEintrag>2020-03-26T12:00:00</ns1:GueltigerEintrag>
       </ns1:EONachfuehrung>
-      <ns1:Einzelobjekt ili:tid="ea0fdde3-f2eb-4b0e-b8c5-80464cc68cea">
+      <ns1:Einzelobjekt ili:tid="92543db1-a320-430e-8d94-9e04f0f0ecfb">
         <ns1:Qualitaetsstandard>AV93</ns1:Qualitaetsstandard>
         <ns1:Einzelobjektart>Bahngeleise</ns1:Einzelobjektart>
         <ns1:Linienelement>
           <ns1:Linienelement>
             <ns1:Geometrie>
               <g:polyline>
-                <g:coord>
-                  <g:c1>2586556.193</g:c1>
-                  <g:c2>1224187.806</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2586559.135</g:c1>
-                  <g:c2>1224161.489</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2586577.815</g:c1>
-                  <g:c2>1224151.786</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2586577.373</g:c1>
-                  <g:c2>1224141.788</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2586579.873</g:c1>
-                  <g:c2>1224135.465</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2586579.942</g:c1>
-                  <g:c2>1224131.427</g:c2>
-                </g:coord>
+                <g:coord><g:c1>2586556.193</g:c1><g:c2>1224187.806</g:c2></g:coord>
+                <g:coord><g:c1>2586559.135</g:c1><g:c2>1224161.489</g:c2></g:coord>
               </g:polyline>
             </ns1:Geometrie>
-            <ns1:Symbolposition>
-              <ns3:Symbolposition>
-                <ns3:Position>
-                  <g:coord>
-                    <g:c1>2586560.314</g:c1>
-                    <g:c2>1224170.457</g:c2>
-                  </g:coord>
-                </ns3:Position>
-                <ns3:Orientierung>187.8</ns3:Orientierung>
-              </ns3:Symbolposition>
-            </ns1:Symbolposition>
           </ns1:Linienelement>
         </ns1:Linienelement>
         <ns1:Objektstatus>real</ns1:Objektstatus>
-        <ns1:Entstehung ili:ref="ce001d26-12c6-4e30-89ba-3a2f0565cb8c" />
+        <ns1:Entstehung ili:ref="9dca4dca-d89e-4d98-bce6-029858b91683" />
       </ns1:Einzelobjekt>
     </ns1:Einzelobjekte>
   </ili:datasection>

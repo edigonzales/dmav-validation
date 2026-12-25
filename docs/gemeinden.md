@@ -14,17 +14,17 @@ Im entpackten Paket funktionieren diese Aufrufe ohne Netzwerk und ohne GWR.
 
 ```sh
 bin/dmav test CH112352
-bin/dmav validate --json --config testsuite/municipalities.ini \
-  --refmapping testsuite/mappings/HoheitsgrenzenAV.xtf \
+bin/dmav validate --json --profiles testsuite/examples/local/profiles.tsv --profile hg --scope 449 \
   testsuite/datasets/HoheitsgrenzenAV.xtf
 ```
 
 Das [FULL-Paar](../testsuite/cases/HoheitsgrenzenAV/CH112352) verwendet
-Sauge mit BFS-Nummer 449. Der Negativfall trägt den Namen SaugeX.
+[Sauge mit BFS-Nummer 449](../testsuite/references/synthetic/Sauge.csv)
+und ein Quadrat von 5 m Seitenlänge. Der Negativfall trägt den Namen SaugeX.
 Für reproduzierbare Läufe mit `strict-gwr` gibt es
 [municipalities-gwr.ini](../testsuite/municipalities-gwr.ini).
 
-Die [Testdatei](../testsuite/references/bfs/municipalities.csv) hat den
+Die [Datei für die Integrationstests](../testsuite/references/bfs/municipalities.csv) hat den
 Stichtag 1. Januar 2026 und den SHA-256-Wert
 `a8c848bfcf8c1d54f2893dc57a41e7f104ab565a4d386fa9955f9fabdb35c8d0`.
 Sie enthält 26 Kantone, 144 Bezirke und 2 110 Gemeinden. Die 2 280 Datensätze
@@ -33,7 +33,7 @@ deshalb synthetische Zeilenidentitäten. Die Datei dient ausschliesslich als
 Referenz. Der Validator prüft für diese Objekte keine Fachregeln.
 
 Für eine eigene lokale CSV eine INI neben der Datei anlegen und mit
-`--config` auswählen. Eine eigene INI ersetzt den Profileinstieg.
+dem allgemeinen Validator über `--config` übergeben. Im Starter kann das Profil `hg` die Quelle wie im [lokalen Beispiel](../testsuite/examples/local/hg.ini) ändern.
 
 ```ini
 [CONFIGURATION]
@@ -48,14 +48,14 @@ die Auswahl über den lokalen Katalog. Für einen aktuellen Online-Stand gilt
 die URL aus [dmav.ini](../config/dmav.ini).
 
 ```sh
-bin/dmav validate --online-refdata --refdata grundstuecke.xtf hoheitsgrenzen.xtf
+bin/dmav validate --online-refdata --profile hg --scope 449 hoheitsgrenzen.xtf
 ```
 
 Erst ein primärer Hoheitsgrenzen-Basket löst die Auswahl aus.
 Der Host setzt beim Abruf das Tagesdatum in der Zeitzone Europe/Zurich ein.
 Der gemeinsame HTTP-Cache unter `~/.interlis/reference-data` verwendet eine
 TTL von zwölf Stunden, auch über Mitternacht. Ein lokaler Pfad wird direkt
-geöffnet. Die Freigabe für GWR-Dumps bleibt separat. Ohne frischen Cache
+geöffnet. Die Freigabe gilt auch für konfigurierte GWR-Prüfungen. Ohne frischen Cache
 und ohne Online-Freigabe bleibt die Gemeindeprüfung offen. Die bisherigen
 Prüfungen laufen weiter. Ein fehlender expliziter Dateipfad oder ein
 fehlgeschlagener Abruf ist ein Betriebsfehler (Code 3).

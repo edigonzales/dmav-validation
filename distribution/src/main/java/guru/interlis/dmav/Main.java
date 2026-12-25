@@ -1,8 +1,5 @@
 package guru.interlis.dmav;
 
-import javax.xml.stream.XMLInputFactory;
-import javax.xml.stream.XMLStreamConstants;
-import javax.xml.stream.XMLStreamException;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,18 +16,24 @@ public final class Main {
         try {
             switch (args.length == 0 ? "--help" : args[0]) {
                 case "--help", "-h" -> System.out.println("""
-                        dmav validate [--config SOURCE] [--model TOPIC] [--refdata FILE] [--storage memory|mvstore|file-pool] [--json] FILE...
-                        dmav validate --profile strict-gwr --scope BFS --gwr FILE|URL|auto [options] FILE...
-                        dmav validate [--config SOURCE] --explain-config [--json]
-                        Options: --online-refdata --scope BFS --language CODE --data-repository DIR --refmapping SOURCE
-                                 --ref-model NAME --repository DIR
+                        dmav profiles [--profiles FILE]
+                        dmav validate --profile NAME --scope BFS [options] FILE
+                        dmav validate --profile NAME --explain-config [--json]
+                        Options: --profiles FILE --online-refdata --gwr FILE|URL|auto --data-repository DIR|HTTPS
+                                 --storage memory|mvstore|file-pool --language CODE --log FILE --xtflog FILE --json
                         dmav test [TOPIC|RULE|--all]
                         """);
+                case "profiles" -> {
+                    if (args.length != 1 && !(args.length == 3 && args[1].equals("--profiles")))
+                        throw new IllegalArgumentException("Expected profiles [--profiles FILE]");
+                    profiles(args.length == 3 ? Path.of(args[2]) : PROFILES)
+                            .forEach((name, profile) -> System.out.println(name + "\t" + profile.title()));
+                }
                 case "test" -> test(args);
                 case "validate" -> validate(args);
                 default -> throw new IllegalArgumentException("Expected validate or test");
             }
-        } catch (IllegalArgumentException | IOException | XMLStreamException e) {
+        } catch (IllegalArgumentException | IOException e) {
             System.err.println(e.getMessage());
             System.exit(2);
         } catch (InterruptedException cancelled) {
@@ -39,124 +42,96 @@ public final class Main {
         }
     }
 
-    private static void validate(String[] args) throws IOException, XMLStreamException, InterruptedException {
-        var topics = EnumSet.noneOf(Topic.class);
+    private static final Path CONFIG = HOME.resolve("config");
+    private static final Path PROFILES = CONFIG.resolve("profiles.tsv");
+    private record Profile(String title, String source) { }
+
+    private static Map<String, Profile> profiles(Path list) throws IOException {
+        var profiles = new LinkedHashMap<String, Profile>();
+        int line = 0;
+        for (var row : Files.readAllLines(list)) {
+            line++;
+            if (row.isBlank() || row.startsWith("#")) continue;
+            var fields = row.split("\t", -1);
+            if (fields.length != 3 || !fields[0].matches("[a-z0-9][a-z0-9-]*")
+                    || fields[1].isBlank() || fields[2].isBlank() || profiles.containsKey(fields[0]))
+                throw new IllegalArgumentException(list + ":" + line + " Expected unique name, title and INI source");
+            profiles.put(fields[0], new Profile(fields[1], location(list, fields[2])));
+        }
+        return profiles;
+    }
+
+    private static String location(Path list, String value) {
+        return value.startsWith("ilidata:") || value.startsWith("https:") || value.equals("auto")
+                ? value : list.toAbsolutePath().resolveSibling(value).normalize().toString();
+    }
+
+    private static void validate(String[] args) throws IOException, InterruptedException {
         var data = new ArrayList<String>();
-        String profile = "strict";
-        String scope = null;
-        String config = null;
-        boolean explain = false;
-        String source = null;
-        var unique = new HashSet<String>();
-        var logs = new ArrayList<Path>();
-        var command = new ArrayList<>(List.of(
-                "-m", "guru.interlis.validator.cli/guru.interlis.validator.cli.Main", "--offline", "--plugin",
-                HOME.resolve("plugins/dmav-topology.jar").toString()));
-        boolean positional = false;
+        var unique = new HashMap<String, String>();
+        var command = new ArrayList<>(List.of("-m", "guru.interlis.validator.cli/guru.interlis.validator.cli.Main",
+                "--offline-models", "--separate-models",
+                "--repository", HOME.resolve("models/strict-gwr").toString(),
+                "--data-repository", CONFIG.toString(),
+                "--plugin", HOME.resolve("plugins/dmav-topology.jar").toString()));
+        boolean positional = false, explain = false, online = false;
         for (int i = 1; i < args.length; i++) {
             var option = args[i];
             if (positional || !option.startsWith("-")) {
                 data.add(option);
             } else if (option.equals("--")) {
                 positional = true;
-            } else if (option.equals("--online-refdata")) {
-                command.remove("--offline");
-                command.add("--offline-models");
-                command.add(option);
-            } else if (option.equals("--explain-config")) {
-                explain = true;
-                command.add(option);
-            } else if (Set.of("--json", "--partial", "--verbose", "--strict-charset").contains(option)) {
+            } else if (Set.of("--json", "--verbose", "--strict-charset", "--explain-config", "--online-refdata").contains(option)) {
+                if (option.equals("--explain-config")) explain = true;
+                if (option.equals("--online-refdata")) online = true;
                 command.add(option);
             } else {
                 if (++i == args.length) throw new IllegalArgumentException("Missing value for " + option);
                 var value = args[i];
-                if (Set.of("--config", "--scope", "--profile", "--gwr").contains(option) && !unique.add(option))
+                if (!option.equals("--data-repository") && unique.put(option, value) != null)
                     throw new IllegalArgumentException("Duplicate " + option);
-                if (option.equals("--log") || option.equals("--xtflog")) logs.add(Path.of(value));
                 switch (option) {
-                    case "--config" -> config = value;
-                    case "--scope" -> scope = value;
-                    case "--gwr" -> source = value;
-                    case "--profile" -> profile = value;
-                    case "--model" -> topics.add(Topic.named(value));
-                    case "--refdata", "--refmapping", "--ref-model", "--data-repository", "--language",
-                            "--repository", "--storage", "--temp-dir", "--max-diagnostics", "--log", "--xtflog" ->
-                            command.addAll(List.of(option, value));
+                    case "--profiles", "--profile", "--gwr" -> { }
+                    case "--scope", "--data-repository", "--language", "--storage", "--temp-dir",
+                            "--max-diagnostics", "--log", "--xtflog" -> command.addAll(List.of(option, value));
                     default -> throw new IllegalArgumentException("Unknown option " + option);
                 }
             }
         }
-        if (scope != null) {
-            if (!scope.matches("[0-9]{1,4}")) throw new IllegalArgumentException("Expected --scope BFS 0..9999");
-            command.addAll(List.of("--scope", scope));
+        if (!unique.containsKey("--profile")) throw new IllegalArgumentException("Missing --profile (see dmav profiles)");
+        var list = Path.of(unique.getOrDefault("--profiles", PROFILES.toString()));
+        var profile = profiles(list).get(unique.get("--profile"));
+        if (profile == null) throw new IllegalArgumentException("Unknown --profile " + unique.get("--profile") + " (see dmav profiles)");
+        if ((!explain || unique.containsKey("--scope")) && !unique.getOrDefault("--scope", "").matches("[0-9]{1,4}"))
+            throw new IllegalArgumentException("Expected --scope BFS with 1 to 4 digits");
+        if (data.size() > 1 || !explain && data.isEmpty()) throw new IllegalArgumentException("Expected exactly one transfer file");
+        command.addAll(List.of("--config", profile.source()));
+        var settings = new Properties();
+        var installation = CONFIG.resolve("installation.properties");
+        try (var reader = Files.newBufferedReader(installation)) { settings.load(reader); }
+        for (var option : List.of("--log", "--xtflog")) {
+            if (!unique.containsKey(option)) continue;
+            var log = Path.of(unique.get(option));
+            if (Files.exists(log) && (Files.isSameFile(list, log) || Files.isSameFile(installation, log)))
+                throw new IllegalArgumentException("A log cannot overwrite the profile list or installation settings");
         }
-        boolean explicit = !topics.isEmpty();
-        var present = new HashSet<String>();
-        for (var file : data) readModels(Path.of(file), present);
-        if (topics.isEmpty()) {
-            for (var t : Topic.values()) if (present.contains(t.data)) topics.add(t);
+        for (var key : List.of("data-repository", "refmapping")) {
+            if (settings.containsKey(key)) command.addAll(List.of("--" + key, location(installation, settings.getProperty(key))));
         }
-        if (topics.isEmpty() && (!explain || !data.isEmpty())) throw new IllegalArgumentException("No supported primary DMAV 1.1 model");
-        var launcher = new ArrayList<>(List.of(JAVA, "--module-path"));
-        var libraries = HOME.resolve("validator/lib").toString();
-        if (profile.equals("strict-gwr") && !explain) {
-            if (source == null || source.isBlank())
-                throw new IllegalArgumentException("strict-gwr requires --scope 0..9999 and --gwr FILE|URL|auto");
-            if (!topics.contains(Topic.Einzelobjekte) && !topics.contains(Topic.Bodenbedeckung)
-                    && !topics.contains(Topic.Gebaeudeadressen))
-                throw new IllegalArgumentException("GWR requires Bodenbedeckung, Einzelobjekte or Gebaeudeadressen");
-            var database = GwrDump.database(source);
-            if (!Files.isRegularFile(database)) throw new IOException("Missing GWR database " + database);
-            for (Path log : logs) {
-                if (Files.exists(log) && Files.isSameFile(database, log))
-                    throw new IllegalArgumentException("A log cannot overwrite the GWR database");
-            }
-            var plugin = HOME.resolve("plugins/gwr");
-            launcher.addAll(List.of(libraries + File.pathSeparator + plugin.resolve("lib"),
-                    "--add-modules", "org.xerial.sqlitejdbc", "--enable-native-access=org.xerial.sqlitejdbc",
-                    "-Dguru.interlis.gwr.database=" + database.toRealPath()));
-            command.addAll(List.of("--plugin", plugin.resolve("ilivalid-gwr.jar").toString(),
-                    "--scope-parameter", "DMAV_GwrRuntime_V1_0.Municipality"));
-        } else if ((profile.equals("strict") && source == null) || (explain && profile.equals("strict-gwr"))) {
-            launcher.add(libraries);
-        } else {
-            throw new IllegalArgumentException("Use strict or strict-gwr with --scope and --gwr");
-        }
-        command.addAll(List.of("--repository", HOME.resolve("models").resolve(profile).toString(),
-                "--data-repository", HOME.resolve("config").toString(),
-                "--config", config != null ? config : profile.equals("strict-gwr")
-                        ? "ilidata:dmav.validation.strict-gwr.v1_1" : "ilidata:dmav.validation.strict.v1_1"));
-        for (var topic : topics) {
-            if (!data.isEmpty() && !present.contains(topic.data)) throw new IllegalArgumentException("Missing input for " + topic.data);
-            if (explicit) command.addAll(List.of("--validation-for", topic.data));
-        }
+        var plugin = HOME.resolve("plugins/gwr");
+        var launcher = new ArrayList<>(List.of(JAVA, "--module-path",
+                HOME.resolve("validator/lib") + File.pathSeparator + plugin.resolve("lib"),
+                "--add-modules", "org.xerial.sqlitejdbc", "--enable-native-access=org.xerial.sqlitejdbc"));
+        command.addAll(List.of("--plugin", plugin.resolve("ilivalid-gwr.jar").toString()));
+        String source = unique.getOrDefault("--gwr", location(installation, settings.getProperty("gwr", "auto")));
+        launcher.add("-Dguru.interlis.gwr.source=" + source);
+        if (online) launcher.add("-Dguru.interlis.gwr.online=true");
+        for (var option : List.of("--log", "--xtflog"))
+            if (unique.containsKey(option)) launcher.add("-Dguru.interlis.gwr." + option.substring(2) + "=" + unique.get(option));
         command.add("--");
         command.addAll(data);
         launcher.addAll(command);
         launch(launcher);
-    }
-
-    // Only inspect the header. Decoding the transfer remains the validator's job.
-    private static void readModels(Path file, Set<String> names) throws IOException, XMLStreamException {
-        var factory = XMLInputFactory.newDefaultFactory();
-        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
-        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
-        var ns = "http://www.interlis.ch/xtf/2.4/INTERLIS";
-        try (var stream = Files.newInputStream(file)) {
-            var xml = factory.createXMLStreamReader(stream);
-            try {
-                while (xml.hasNext()) {
-                    int event = xml.next();
-                    if (event == XMLStreamConstants.DTD) throw new XMLStreamException("DTD in " + file);
-                    if (event != XMLStreamConstants.START_ELEMENT || !ns.equals(xml.getNamespaceURI())) continue;
-                    if (xml.getLocalName().equals("datasection")) return;
-                    if (xml.getLocalName().equals("model")) names.add(xml.getElementText().strip());
-                }
-            } finally {
-                xml.close();
-            }
-        }
     }
 
     private static void test(String[] args) throws IOException, InterruptedException {
@@ -169,7 +144,7 @@ public final class Main {
         if (args.length == 2 && !integration) command.add("-Ddmav.case=" + args[1]);
         command.addAll(List.of("-cp", cp, "org.junit.platform.console.ConsoleLauncher", "execute",
                 "--fail-if-no-tests", "--disable-ansi-colors",
-                integration ? "--select-package=guru.interlis.dmav"
+                integration ? "--select-package=guru.interlis"
                         : "--select-class=guru.interlis.dmav.FullCasesTest"));
         launch(command);
     }

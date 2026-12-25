@@ -1,20 +1,22 @@
 # Gebäudeadressen
 
 Im entpackten Paket prüft der erste Aufruf den kommunalen Grundbestand,
-der zweite alle zwölf Paare mit gültigen und fehlerhaften FULL-Transfers.
+der zweite zwölf Regelpaare ohne und zehn mit GWR.
 
 ```sh
-bin/dmav validate --scope 449 --refmapping testsuite/mappings/Gebaeudeadressen-449.xtf \
+bin/dmav validate --profiles testsuite/examples/local/profiles.tsv --profile ga --scope 449 \
   testsuite/datasets/Gebaeudeadressen.xtf
 bin/dmav test Gebaeudeadressen
 ```
 
 Der [Mapping-Eintrag](../testsuite/mappings/Gebaeudeadressen-449.xtf) wählt
 die Bodenbedeckung und einen lokalen Auszug des Ortschaftenverzeichnisses.
-Beide liefern nur Referenzen. Wer die Bodenbedeckung im selben Lauf als
-Primärdaten prüfen möchte, übergibt dieselbe Datei auch als Primäreingabe.
+Beide liefern nur Referenzen. Das [Profil ga-bb](cli.md) prüft zusätzlich die gelieferte Bodenbedeckung in einer eigenen Sitzung.
 Das [Mapping ohne Scope](../testsuite/mappings/Gebaeudeadressen.xtf) dient
-den isolierten Testfällen. Die zwölf Regeln benötigen keine GWR-Datenbank. Mit `strict-gwr` kommt eine [zweite View mit zehn Registerprüfungen](gwr.md) hinzu.
+den technischen CLI-Tests. Die [Regelpaare](../testsuite/cases.tsv) verwenden
+ein einzelnes [Gebäude](../testsuite/references/synthetic/Gebaeude.xtf) und
+ein [synthetisches PLZ-Quadrat](../testsuite/references/synthetic/PLZ.xtf).
+Mit `ga-gwr` kommt eine [zweite View mit zehn Registerprüfungen](gwr.md) hinzu.
 
 ## Modellwahl
 

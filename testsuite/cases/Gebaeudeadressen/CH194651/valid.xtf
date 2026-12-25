@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<ili:transfer xmlns:ga="http://www.interlis.ch/xtf/2.4/DMAV_Gebaeudeadressen_V1_1" xmlns:geom="http://www.interlis.ch/geometry/1.0" xmlns:gr="http://www.interlis.ch/xtf/2.4/DMAVTYM_Grafik_V1_0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS">
+<ili:transfer xmlns:ga="http://www.interlis.ch/xtf/2.4/DMAV_Gebaeudeadressen_V1_1" xmlns:geom="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS">
   <ili:headersection>
     <ili:models>
       <ili:model>DMAV_Gebaeudeadressen_V1_1</ili:model>
@@ -26,10 +26,7 @@
         <ga:AttributeProvisorisch>true</ga:AttributeProvisorisch>
         <ga:IstOffizielleGebaeudeadresse>true</ga:IstOffizielleGebaeudeadresse>
         <ga:Geometrie>
-          <geom:coord>
-            <geom:c1>2589444.843</geom:c1>
-            <geom:c2>1226287.713</geom:c2>
-          </geom:coord>
+          <geom:coord><geom:c1>2589444.843</geom:c1><geom:c2>1226287.713</geom:c2></geom:coord>
         </ga:Geometrie>
         <ga:Hausnummer>1a</ga:Hausnummer>
         <ga:ImModul>Bodenbedeckung</ga:ImModul>
@@ -50,166 +47,14 @@
           <ga:Lokalisationsname>
             <ga:Name>Route de Plagne</ga:Name>
             <ga:Sprache>fr</ga:Sprache>
-            <ga:Textposition>
-              <gr:Textposition>
-                <gr:Position>
-                  <geom:coord>
-                    <geom:c1>2589745.148</geom:c1>
-                    <geom:c2>1226606.719</geom:c2>
-                  </geom:coord>
-                </gr:Position>
-                <gr:Orientierung>72.8</gr:Orientierung>
-                <gr:Textgroesse>Mittel</gr:Textgroesse>
-                <gr:HReferenzpunkt>Center</gr:HReferenzpunkt>
-                <gr:VReferenzpunkt>Half</gr:VReferenzpunkt>
-              </gr:Textposition>
-            </ga:Textposition>
           </ga:Lokalisationsname>
         </ga:LokalisationName>
         <ga:Strassenstueck>
           <ga:Strassenstueck>
             <ga:Geometrie>
               <geom:polyline>
-                <geom:coord>
-                  <geom:c1>2589501.451</geom:c1>
-                  <geom:c2>1226310.51</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589494.4</geom:c1>
-                  <geom:c2>1226311.367</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589466.989</geom:c1>
-                  <geom:c2>1226308.933</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589451.643</geom:c1>
-                  <geom:c2>1226304.911</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589421.904</geom:c1>
-                  <geom:c2>1226288.507</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589404.865</geom:c1>
-                  <geom:c2>1226281.734</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589382.64</geom:c1>
-                  <geom:c2>1226275.383</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589367.4</geom:c1>
-                  <geom:c2>1226270.409</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589358.51</geom:c1>
-                  <geom:c2>1226271.362</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589352.508</geom:c1>
-                  <geom:c2>1226278.485</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589354.488</geom:c1>
-                  <geom:c2>1226286.814</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589365.071</geom:c1>
-                  <geom:c2>1226296.233</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589391.635</geom:c1>
-                  <geom:c2>1226318.669</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589419.046</geom:c1>
-                  <geom:c2>1226344.387</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589443.6</geom:c1>
-                  <geom:c2>1226367.776</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589465.613</geom:c1>
-                  <geom:c2>1226391.906</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589483.076</geom:c1>
-                  <geom:c2>1226411.697</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589510.03</geom:c1>
-                  <geom:c2>1226441.17</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589515.567</geom:c1>
-                  <geom:c2>1226449.056</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589526.573</geom:c1>
-                  <geom:c2>1226458.37</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589587.069</geom:c1>
-                  <geom:c2>1226504.661</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589608.806</geom:c1>
-                  <geom:c2>1226520.917</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589632.195</geom:c1>
-                  <geom:c2>1226532.347</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589669.448</geom:c1>
-                  <geom:c2>1226548.117</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589689.451</geom:c1>
-                  <geom:c2>1226558.382</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589734.324</geom:c1>
-                  <geom:c2>1226582.512</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589749.882</geom:c1>
-                  <geom:c2>1226588.439</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589769.038</geom:c1>
-                  <geom:c2>1226594.048</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589772.001</geom:c1>
-                  <geom:c2>1226600.716</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589770.308</geom:c1>
-                  <geom:c2>1226608.971</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589762.053</geom:c1>
-                  <geom:c2>1226614.051</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589751.893</geom:c1>
-                  <geom:c2>1226610.982</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589741.204</geom:c1>
-                  <geom:c2>1226604.843</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589731.467</geom:c1>
-                  <geom:c2>1226600.292</geom:c2>
-                </geom:coord>
-                <geom:coord>
-                  <geom:c1>2589715.909</geom:c1>
-                  <geom:c2>1226597.117</geom:c2>
-                </geom:coord>
+                <geom:coord><geom:c1>2589501.451</geom:c1><geom:c2>1226310.51</geom:c2></geom:coord>
+                <geom:coord><geom:c1>2589494.4</geom:c1><geom:c2>1226311.367</geom:c2></geom:coord>
               </geom:polyline>
             </ga:Geometrie>
             <ga:IstAchse>true</ga:IstAchse>
@@ -223,10 +68,7 @@
         <ga:AttributeProvisorisch>true</ga:AttributeProvisorisch>
         <ga:IstOffizielleGebaeudeadresse>true</ga:IstOffizielleGebaeudeadresse>
         <ga:Geometrie>
-          <geom:coord>
-            <geom:c1>2589444.843</geom:c1>
-            <geom:c2>1226287.713</geom:c2>
-          </geom:coord>
+          <geom:coord><geom:c1>2589444.843</geom:c1><geom:c2>1226287.713</geom:c2></geom:coord>
         </ga:Geometrie>
         <ga:Hausnummer>1b</ga:Hausnummer>
         <ga:ImModul>Bodenbedeckung</ga:ImModul>

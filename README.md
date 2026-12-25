@@ -1,27 +1,35 @@
 # DMAV-Validierung 1.1
 
-Die Distribution prüft lokale FULL-Transfers mit dem [INTERLIS-Validator](https://github.com/edigonzales/interlis-validator),
-dem Topologie-Plugin und den mitgelieferten [Modellprofilen](models/README.md).
-Das Profil `strict` kennt 95 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen und zehn [GWR-Regeln für Gebäudeadressen](docs/gwr.md) auf insgesamt 107.
-Die Validierung läuft standardmässig offline. Für [CH112352](docs/gemeinden.md) lässt sich der BFS-Abruf mit `--online-refdata` erlauben. Der Starter kann vorab mit [`--gwr auto`](docs/gwr.md#zwölf-stunden-cache) den GWR-Auszug laden.
+Für eine FULL-Prüfung wählst du ein Prüfprofil, eine Gemeinde und eine XTF-Datei.
+Ein Profil kann mehrere Fachmodelle umfassen. Die [Modellübersicht](models/README.md)
+zeigt, welche Prüfungen und Referenzen dazugehören.
 
-## Schnellstart mit dem Plattform-ZIP
+## Lokal ausprobieren
 
-Das ZIP entpacken und im Ordner `dmav` ausführen. Unter Windows heisst der
-Starter `bin\dmav.bat`. Eine Java-Laufzeit ist im Plattform-ZIP enthalten.
+Das Plattform-ZIP entpacken und im Verzeichnis `dmav` ausführen. Die Java-Laufzeit
+ist enthalten. Unter Windows heisst der Starter `bin\dmav.bat`.
 
 ```sh
-bin/dmav validate --refdata testsuite/datasets/Toleranzstufen.xtf \
-  testsuite/datasets/FixpunkteKategorie3.xtf
-bin/dmav test CH031151
+bin/dmav profiles
+bin/dmav validate --profile lfp3 --scope 449 \
+  --profiles testsuite/examples/local/profiles.tsv testsuite/datasets/FixpunkteKategorie3.xtf
 ```
 
-Die Validierung prüft 119 Primärobjekte ohne Verletzung und endet mit Code 0.
-Der Test prüft einen gültigen und einen fehlerhaften FULL-Fall.
-Mit `bin/dmav test` laufen alle 107 Paare.
+Das Beispiel verwendet lokale Toleranzstufen und prüft 119 Objekte ohne Fehler.
+Mit `bin/dmav test CH031151` prüfst du einen gültigen und einen fehlerhaften Fall.
+`bin/dmav test` führt alle [107 FULL-Paare](testsuite/README.md) aus. Die [Falltabelle](testsuite/cases.tsv) nennt Referenzen und erwartete Ergebnisse.
 
-Für einen Checkout mit JDK 25 erstellt `./gradlew installDist` die Installation
-unter `build/install/dmav`.
+## Eigene Lieferung
+
+Nach der [einmaligen Einrichtung](config/README.md) durch die Fachstelle genügt
+
+```sh
+bin/dmav validate --profile lfp3 --scope 449 daten.xtf
+```
+
+`449` dient der Auswahl der Referenzen und der Parametrisierung. Die Prüfung
+bestätigt keine Gemeindezugehörigkeit. Der Starter arbeitet standardmässig offline.
+Für einen HTTPS-Abruf ist `--online-refdata` erforderlich.
 
 ## Dokumentation
 

@@ -15,7 +15,7 @@ Der eingebettete Runner der Testsuite verwendet einen älteren Topologiestand.
 Die folgenden sechs Dateien stimmen bis auf Zeilenenden mit den am
 20. Dezember 2026 abgerufenen Veröffentlichungen überein.
 
-| Repository | Modell | VERSION | Verwendung im Pilot |
+| Repository | Modell | VERSION | Verwendung |
 |---|---|---|---|
 | [KGK](https://models.kgk-cgc.ch/ilimodels.xml) | `DMAV_FixpunkteKategorie3_Validierung_V1_1` | 2025-03-30 | 22 Regeln |
 | KGK | `KGKCGC_DMAVTYM_Topologie_V1_1` | 2026-02-26 | `isInside` |
@@ -34,12 +34,14 @@ müssen als Daten im geprüften Bestand oder über `--refdata` vorliegen.
 Quelle ist die [DMAV-Testsuite, be68483](https://github.com/geostandards-ch/DMAV-Testsuite/tree/be68483050bc61fa1ef79dfcbb2213ea2d05c16e/Testsuite_DMAV/DMAV_FixpunkteAVKategorie3_V1_1).
 `FixpunkteKategorie3.xtf` enthält aus `DMAVTYM_Alles_V1_1.xtf` den vollständigen
 Fixpunkt-Basket `1331ee4d-9b33-466e-98a1-82eb52ed9c82`. Der Header nennt
-das zugehörige Fachmodell. Die beiden Fehlerdateien sind jeweils aus diesem
-Grundbestand entstanden. Im selben Basket wurde genau das Objekt mit der
-passenden TID durch das vollständige Objekt aus dem jeweiligen `Failcase.xtf`
-ersetzt. Damit entfällt auch die im jeweiligen Fehlerobjekt fehlende
-`Textposition`. Die UPDATE-Operation entfällt im FULL-Transfer. Die vier
-Nachführungsobjekte bleiben erhalten.
+das zugehörige Fachmodell. Die [Regelpaare](../testsuite/cases/FixpunkteKategorie3)
+enthalten jeweils nur einen Punkt und seine Nachführung. Die beiden
+Höhenfälle ändern im Negativbeispiel genau die Höhe auf `0.000`.
+Die [zugeordneten Referenzen](../testsuite/cases.tsv) sind kleine Quadrate
+der jeweiligen Toleranzstufe um den LFP3 oder HFP3.
+
+Für die Speichertests erzeugt JUnit die beiden Fehler im vollständigen
+Grundbestand temporär. Die TIDs und alle anderen Attribute bleiben gleich.
 
 `Toleranzstufen.xtf` enthält aus derselben Datei den vollständigen Basket
 `b0dd459e-8e72-4df4-a341-9f407158e87a` mit zwei Nachführungen und elf Flächen.
@@ -47,7 +49,7 @@ Für die vier Kreisbögen sind die Originalwerte in der vom strengen XTF-2.4-Rea
 erwarteten [Elementreihenfolge](https://github.com/edigonzales/interlis-compiler/blob/main/docs/contracts/norm-decisions.md#xtf-decision-39)
 `c1, c2, a1, a2` angeordnet. Die XTF-Kopien sind eigenständige lokale FULL-Transfers.
 
-| Fall | Ersetzte TID | Erwartete Verletzung | Code mit Flächen | Code ohne Flächen |
+| Fall | TID des geänderten Punkts | Erwartete Verletzung | Code mit Flächen | Code ohne Flächen |
 |---|---|---|---:|---:|
 | Grundbestand | – | keine | 0 | 5 |
 | CH031151 | `ce59ae4d-719f-4a84-875e-8327b8173b3e` | CH031151 | 1 | 1 |
@@ -57,13 +59,13 @@ erwarteten [Elementreihenfolge](https://github.com/edigonzales/interlis-compiler
 
 ```sh
 ./gradlew installDist
-build/install/dmav/bin/dmav validate --json --refdata testsuite/datasets/Toleranzstufen.xtf testsuite/datasets/FixpunkteKategorie3.xtf
+build/install/dmav/bin/dmav validate --json --profiles testsuite/examples/local/profiles.tsv --profile lfp3 --scope 449 testsuite/datasets/FixpunkteKategorie3.xtf
 ```
 
 Unter `viewConstraints` erscheinen 113 geprüfte LFP3-Höhen, eine undefinierte
 LFP3-Höhe und eine geprüfte HFP3-Höhe. Die zehn räumlichen Regeln pro Klasse
-ergeben 1 150 Auswertungen. Ohne `--refdata` nennt `unchecked` die 20 offenen
-Regeln einzeln. `--partial` lässt die räumlichen Regeln ebenfalls offen.
+ergeben 1 150 Auswertungen. Ohne Toleranzstufen nennt `unchecked` die 20 offenen
+Regeln einzeln. `--partial` im allgemeinen Validator lässt die räumlichen Regeln ebenfalls offen.
 
 [FixpunkteTest](../integration-tests/src/test/java/guru/interlis/dmav/FixpunkteTest.java)
 prüft die drei FULL-Fälle mit und ohne lokale Referenzdaten in allen drei

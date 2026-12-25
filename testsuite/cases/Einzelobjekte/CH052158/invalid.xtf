@@ -19,12 +19,8 @@
         <ns1:Punktelement>
           <ns1:Punktelement>
             <ns1:Geometrie>
-              <g:coord>
-                <g:c1>2589151.51</g:c1>
-                <g:c2>1226802.65</g:c2>
-              </g:coord>
+              <g:coord><g:c1>2589151.51</g:c1><g:c2>1226802.65</g:c2></g:coord>
             </ns1:Geometrie>
-            <ns1:SymbolOri>100.0</ns1:SymbolOri>
           </ns1:Punktelement>
         </ns1:Punktelement>
         <ns1:Objektstatus>real</ns1:Objektstatus>

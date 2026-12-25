@@ -17,7 +17,7 @@ class MunicipalityTest {
     @CsvSource({"false,0,1", "false,1,0", "false,2,1", "true,0,5", "true,1,0", "true,2,1"})
     void missingAreaAndDuplicateMunicipalities(boolean fictitious, int matches, int exit) throws Exception {
         var file = temp.resolve("area.xtf");
-        var xml = Files.readString(DATA.resolve("../cases/HoheitsgrenzenAV/CH112352/valid.xtf"));
+        var xml = Files.readString(DATA.resolve("HoheitsgrenzenAV.xtf"));
         String name = "L’Île-d'Oex";
         Files.writeString(file, xml.replace("Sauge", name).replaceFirst(">false<", ">" + fictitious + "<"));
         // Same code in a district, different code with same name, and wrong case are never matches.
@@ -27,7 +27,7 @@ class MunicipalityTest {
         var config = Files.writeString(temp.resolve("local.ini"),
                 "[CONFIGURATION]\nbaseConfig=ilidata:dmav.validation.strict.v1_1\n" +
                 "[interlis.validator.datasource.municipalities]\nsource=file:register.csv\n");
-        var report = Validator.dmav(exit, List.of("--config", config.toString(), "--refmapping",
+        var report = Validator.technical(exit, List.of("--config", config.toString(), "--refmapping",
                 "../mappings/HoheitsgrenzenAV.xtf", file.toString()));
         assertEquals(exit == 1 ? 1 : 0, report.get("violations").getAsInt());
         var open = report.getAsJsonArray("unchecked");
@@ -86,7 +86,7 @@ class MunicipalityTest {
     }
 
     @Test void unknownNamedSourceIsAConfigurationError() {
-        var result = Validator.dmav(2, List.of("--refdata", "datasource:unknown", "HoheitsgrenzenAV.xtf"));
+        var result = Validator.technical(2, List.of("--refdata", "datasource:unknown", "HoheitsgrenzenAV.xtf"));
         assertTrue(result.get("diagnostics").toString().contains("datasource:unknown"));
     }
 
@@ -95,7 +95,7 @@ class MunicipalityTest {
                 "[CONFIGURATION]\nbaseConfig=ilidata:dmav.validation.strict.v1_1\n" +
                 "[interlis.validator.datasource.municipalities]\nsource=https://example.invalid/" +
                 java.util.UUID.randomUUID() + ".csv\n");
-        var report = Validator.dmav(5, List.of("--config", config.toString(), "--refmapping",
+        var report = Validator.technical(5, List.of("--config", config.toString(), "--refmapping",
                 "../mappings/HoheitsgrenzenAV.xtf", "HoheitsgrenzenAV.xtf"));
         assertEquals("municipalities", report.getAsJsonArray("unavailableSources").get(0).getAsString());
         assertEquals(1, report.getAsJsonArray("unchecked").size());
@@ -110,7 +110,7 @@ class MunicipalityTest {
         var config = Files.writeString(temp.resolve("local.ini"),
                 "[CONFIGURATION]\nbaseConfig=" + DATA.resolve("../municipalities.ini") +
                 "\n[interlis.validator.datasource.municipalities]\ntopic=NULL\n");
-        var report = Validator.dmav(0, List.of("--config", config.toString(), "--refmapping", mapping.toString(),
+        var report = Validator.technical(0, List.of("--config", config.toString(), "--refmapping", mapping.toString(),
                 "--refdata", "../references/dmav/Grundstuecke.xtf", "HoheitsgrenzenAV.xtf"));
         assertTrue(report.getAsJsonArray("unchecked").isEmpty());
         assertEquals(3, report.getAsJsonArray("inputs").size());

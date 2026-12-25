@@ -1,50 +1,79 @@
-# DMAV auf der Kommandozeile
-
-## Schnellstart mit dem Plattform-ZIP
-
-Das ZIP entpacken und im Ordner `dmav` ausführen. Unter Windows heisst der
-Starter `bin\dmav.bat`. Eine Java-Laufzeit ist im Plattform-ZIP enthalten.
+# Eine Lieferung prüfen
 
 ```sh
-bin/dmav validate --refdata testsuite/datasets/Toleranzstufen.xtf \
-  testsuite/datasets/FixpunkteKategorie3.xtf
-bin/dmav test CH031151
-bin/dmav test CH112352
-bin/dmav test Einzelobjekte
-bin/dmav test Grundstuecke
-bin/dmav test Rohrleitungen
-bin/dmav test Gebaeudeadressen
-bin/dmav test GWRC02a
-bin/dmav test
+bin/dmav profiles
+bin/dmav validate --profile lfp3 --scope 449 daten.xtf
+bin/dmav validate --profile lfp3 --explain-config
 ```
 
-`dmav test` führt alle 107 FULL-Paare aus. `dmav test --all` schliesst
-die technischen Integrations- und Speichertests ein.
+`profiles` zeigt den Kurznamen und den Titel für die Anzeige in einer Anwendung.
+Die [lokale Liste](../config/profiles.tsv) verweist auf die eigentlichen INI-Dateien.
+`--profiles DATEI` wählt eine andere Liste. Die [Einrichtung](../config/README.md)
+erfolgt einmal pro Installation. Ein vollständiges [Beispiel](../README.md) liegt im Paket.
 
-`dmav validate meine-daten.xtf` aktiviert die Zusatzmodelle anhand der
-Fachmodelle im XTF-2.4-Header. Mehrere Primärdateien bilden zusammen einen
-Datensatz. `--model Einzelobjekte` beschränkt die Auswahl der Zusatzmodelle.
-Mit `--refdata DATEI` lassen sich mehrere lokale Referenzen einzeln angeben.
-Sie liefern Vergleichsobjekte. `--partial` kennzeichnet einen Teilbestand.
-Die [FULL-Testsuite](../testsuite/README.md) beschreibt alle Referenzen und die
-Ausführung mit anderen Validatoren.
+Pro Lauf sind genau ein Profil, eine BFS-Nummer mit einer bis vier Ziffern und
+eine Transferdatei erforderlich. `--explain-config` zeigt die Auflösung ohne
+Fachprüfung und benötigt weder Gemeinde noch Daten. `0449` und `449` sind
+unterschiedliche Mapping-Schlüssel. Bei einer numerischen GWR-Prüfung ergeben
+beide den Wert 449. Die Zuordnung der Objekte zur Gemeinde wird nicht überprüft.
 
-| Thema | Regeln in strict | Zusätzlich in strict-gwr |
-|---|---:|---|
-| [FixpunkteKategorie3](fixpunkte.md) | 22 | |
-| [Einzelobjekte](einzelobjekte.md) | 38 | GWRC02c |
-| [Toleranzstufen und Nomenklatur](perimeter.md) | 2 | |
-| [Bodenbedeckung](perimeter.md) | 4 | GWRC02a |
-| [HoheitsgrenzenAV](perimeter.md) mit [Gemeindeverzeichnis](gemeinden.md) | 4 | |
-| [Grundstücke](grundstuecke.md) | 11 | |
-| [Gebäudeadressen](gebaeudeadressen.md) | 12 | GWRB01, GWRB02, GWRC02–05, GWRC07–09, GWRC13 |
-| [Rohrleitungen](rohrleitungen.md) | 2 | |
+## Mehrere Modelle in einer Datei
 
-### Grundbestand
+```sh
+bin/dmav validate --profiles testsuite/examples/local/profiles.tsv \
+  --profile ga-bb --scope 449 testsuite/examples/local/ga-bb.xtf --json
+```
+
+Jedes ausgewählte Modell muss mindestens einen passenden Primärbasket haben.
+Er darf leer sein. Weitere Headernamen allein sind unschädlich. Ein zusätzlicher
+Fachbasket ist bei den mitgelieferten Profilen verboten. Beim Profil `ga-bb`
+prüft der Validator die Gebäudeadressen gegen die publizierte Bodenbedeckung.
+Die gelieferte Bodenbedeckung wird unabhängig davon geprüft. Ein fehlender
+Mapping-Treffer führt zu einem unvollständigen Lauf. Das Beispiel erwartet
+sechs geprüfte Objekte, zwei Einträge in `modelResults` und Code 0.
+
+## Ergebnis lesen
+
+| Code | Bedeutung |
+|---|---|
+| 0 | Alle anwendbaren Prüfungen abgeschlossen, keine Fehler. Warnungen sind möglich. |
+| 1 | Fehler in der Lieferung. Auch `unchecked` und `completed` prüfen. |
+| 2 | Aufruf oder Konfiguration ungültig. |
+| 3 | Betriebsfehler, etwa eine fehlende lokale Datei. |
+| 4 | Validator abgebrochen. |
+| 5 | Prüfung unvollständig, etwa bei fehlendem Kontext oder einer fehlenden Offline-Kopie. |
+
+`--json` enthält `validationScope`, Befunde, Quellen und die Ergebnisse pro Modell.
+`completed` zeigt, ob der Lauf zu Ende geführt wurde. `unchecked` nennt offene
+Regeln. `UNDEFINED_BY_DATA` bezeichnet einen fachlich undefinierten Wert.
+`--log DATEI` und `--xtflog DATEI` schreiben vollständige Protokolle.
+`--max-diagnostics N` beschränkt die Beispiele in Konsole und JSON.
+
+## Optionen und Umstieg
+
+- `--profile lfp3` ersetzt die automatische Modellauswahl und `--model`.
+  `strict` und `strict-gwr` sind technische Modellverzeichnisse. Die
+  [Übersicht](../models/README.md) nennt die wählbaren Profile und GWR-Varianten.
+- `--online-refdata` erlaubt Abrufe für Kataloge, Konfiguration und Referenzen
+  einschliesslich GWR. Die Modelle kommen aus dem Paket. `--data-repository`
+  ergänzt ein Verzeichnis oder ein HTTPS-Repository.
+- `--gwr DATEI|URL|auto` überschreibt die eingerichtete [Quelle](gwr.md).
+  Nur die GWR-Prüfmodelle benötigen sie.
+- `--storage memory|mvstore|file-pool`, `--temp-dir`, `--language`, `--verbose`,
+  `--strict-charset` und `--` werden an den Validator weitergereicht.
+- Für technische Aufrufe mit eigener `--config`, `--refdata`, `--partial`,
+  `--parameter` oder mehreren Dateien steht der [eingebettete Validator](https://github.com/edigonzales/interlis-validator/blob/main/docs/usage/validator.md) zur Verfügung.
+
+## Grundbestand
+
+Die technischen Integrationstests prüfen weiterhin auch einen gemeinsamen
+Datenbestand aus mehreren Dateien ohne getrennte Modellprüfungen. Der folgende
+Aufruf dient ausschliesslich diesem Vergleich.
 
 ```sh
 data=testsuite/datasets
-bin/dmav validate --config testsuite/municipalities.ini --storage memory --json \
+validator/bin/interlis-validator --offline --repository models/strict \
+  --plugin plugins/dmav-topology.jar --data-repository config --config testsuite/municipalities.ini --storage memory --json \
   --scope 449 --refmapping testsuite/mappings/Gebaeudeadressen-449.xtf \
   "$data/Gebaeudeadressen.xtf" testsuite/references/dmav/Grundstuecke.xtf \
   "$data/FixpunkteKategorie3.xtf" "$data/Toleranzstufen.xtf" \
@@ -68,53 +97,8 @@ sind fachlich undefiniert. `viewConstraints` unterscheidet diese Fälle,
 Alternativen zu `memory`. Eine nachgewiesene Verletzung hat Vorrang (Code 1).
 Ein vollständiger Lauf ohne Fehler ergibt Code 0, falsche Aufrufparameter Code 2.
 
-### GWR lokal zuschalten
+## Tests
 
-```sh
-bin/dmav validate --profile strict-gwr --scope 449 \
-  --gwr testsuite/references/gwr/buildings.sqlite \
-  testsuite/cases/Einzelobjekte/GWRC02c/valid.xtf
-```
-
-Die [GWR-Gegenprobe](gwr.md) verwendet eine kleine synthetische
-SQLite-Datei. Für eigene Prüfungen eine zur Gemeinde passende Datenbank
-mitbringen. Der Standardlauf benötigt keine Datenbank.
-
-## Konfiguration und Referenzdaten
-
-```sh
-bin/dmav validate --explain-config --model FixpunkteKategorie3
-bin/dmav validate --refmapping testsuite/mappings/FixpunkteKategorie3.xtf \
-  testsuite/datasets/FixpunkteKategorie3.xtf
-bin/dmav validate --config testsuite/examples/sogis/fixpunkte.ini \
-  --data-repository testsuite --scope 449 testsuite/datasets/FixpunkteKategorie3.xtf
-```
-
-Die [INI-Dateien](../config/README.md) wählen die Zusatzmodelle.
-Eine eigene `--config` ersetzt den Einstieg des Profils. Die Standardregeln
-können über `baseConfig=ilidata:dmav.validation.strict.v1_1` eingebunden werden.
-Die [lokalen Beispiele](../testsuite/examples/README.md) zeigen themen- und
-gemeindebezogene Zuordnungen. Ohne aktiven Treffer im gesamten Lauf meldet
-der Validator Code 5 und `completed: false`.
-
-## Optionen von `dmav validate`
-
-| Option | Bedeutung |
-|---|---|
-| `--profile strict` oder `--profile strict-gwr` | Standardprofil mit 95 Regeln oder zusätzlich zwölf GWR-Prüfungen. |
-| `--scope BFS` | Gemeindenummer mit einer bis vier Ziffern für die Auswahl der Referenzdaten und die GWR-Prüfung. |
-| `--gwr DATEI`, `--gwr URL` oder `--gwr auto` | Lokale SQLite-Datenbank oder expliziter Abruf mit [Cache](gwr.md). |
-| `--model THEMA` | Wählt ein Thema der Zusatzprüfung aus. Ohne Angabe gilt die Auswahl anhand der Eingaben. |
-| `--config QUELLE` und `--explain-config` | Startkonfiguration ersetzen oder die aufgelöste Konfiguration anzeigen. |
-| `--refmapping QUELLE` und `--data-repository ORDNER` | Mapping der Referenzquellen und lokales Verzeichnis für Datenkennungen. |
-| `--refdata DATEI` und `--ref-model MODELL` | Referenzdatei einlesen oder ein zusätzlich erforderliches Modell bereitstellen. |
-| `--repository ORDNER` | Zusätzliche lokale Modellquelle. |
-| `--online-refdata` | Abruf konfigurierter Referenzquellen erlauben. Modellauflösung bleibt offline. |
-| `--partial` und `--strict-charset` | Teilbestand kennzeichnen bzw. den Zeichenvorrat streng prüfen. |
-| `--storage memory`, `mvstore` oder `file-pool` und `--temp-dir ORDNER` | Speicherstrategie und Arbeitsverzeichnis für temporäre Dateien. |
-| `--language CODE` | Meldungssprache mit zwei oder drei Kleinbuchstaben. |
-| `--json`, `--verbose` und `--max-diagnostics N` | Maschinenlesbarer Bericht, Laufhinweise auf stderr und Obergrenze für Diagnosebeispiele. |
-| `--log DATEI` und `--xtflog DATEI` | Vollständiges Textprotokoll oder Fehlertransfer in XTF 2.3. |
-| `--` | Alle nachfolgenden Argumente als Eingabepfade interpretieren. |
-
-Die [Validator-Referenz](https://github.com/edigonzales/interlis-validator/blob/main/docs/usage/validator.md) erläutert Meldungen, Speicher und Exitcodes. Der DMAV-Starter unterstützt die oben aufgeführten Optionen.
+`bin/dmav test` führt alle 107 Paare aus der [FULL-Testsuite](../testsuite/README.md) aus.
+Ein Regelname wie `CH031151` oder ein Thema wie `Einzelobjekte` grenzt die Auswahl ein.
+`bin/dmav test --all` schliesst technische Integrations- und Speichertests ein.

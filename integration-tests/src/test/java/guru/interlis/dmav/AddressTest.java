@@ -29,7 +29,7 @@ class AddressTest {
     }
 
     @Test void onlyTheAddressBasketIsValidated() {
-        var report = Validator.dmav(0, List.of("--scope", "449", "--refmapping",
+        var report = Validator.technical(0, List.of("--scope", "449", "--refmapping",
                 "../mappings/Gebaeudeadressen-449.xtf", DATASET));
         assertEquals(1030, report.get("objects").getAsInt());
         assertEquals(2, report.getAsJsonArray("mappedReferences").size());
@@ -45,7 +45,7 @@ class AddressTest {
     }
 
     @Test void missingPopulationsDoNotCreateFalseViolations() {
-        var report = Validator.dmav(5, List.of(DATASET));
+        var report = Validator.technical(5, List.of(DATASET));
         assertEquals(0, report.get("violations").getAsInt());
         var gaps = report.getAsJsonArray("viewConstraints").asList().stream().map(e -> e.getAsJsonObject())
                 .filter(row -> row.get("status").getAsString().equals("MISSING_RUNTIME_CONTEXT"))
@@ -67,7 +67,7 @@ class AddressTest {
         // With identical ZIP4 values the Locality role must still distinguish these two addresses.
         var zips = Files.readString(DATA.resolve(ZIP)).replaceAll(":ZIP4>253[567]<", ":ZIP4>2535<");
         var reference = Files.writeString(temp.resolve("zips.xtf"), zips);
-        var report = Validator.dmav(0, List.of("--refdata", "Bodenbedeckung.xtf", "--refdata",
+        var report = Validator.technical(0, List.of("--refdata", "Bodenbedeckung.xtf", "--refdata",
                 reference.toString(), file.toString()));
         assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
     }
@@ -85,7 +85,7 @@ class AddressTest {
         }
         for (boolean ambiguous : List.of(false, true)) {
             var file = Files.writeString(temp.resolve("test.xtf"), ambiguous ? doubled : empty);
-            var report = Validator.dmav(5, List.of("--refdata", "Bodenbedeckung.xtf", "--refdata", file.toString(),
+            var report = Validator.technical(5, List.of("--refdata", "Bodenbedeckung.xtf", "--refdata", file.toString(),
                     "../cases/Gebaeudeadressen/GWRB05/invalid.xtf"));
             assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
             var issue = report.getAsJsonArray("unchecked").get(0).getAsString();

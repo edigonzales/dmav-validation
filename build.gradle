@@ -29,7 +29,6 @@ sourceSets {
     benchmark.java.srcDirs = ['benchmarks', 'integration-tests/src/shared/java']
 }
 dependencies {
-    compileOnly "guru.interlis:interlis-validation-host:$validatorVersion"
     validatorDistribution "guru.interlis:interlis-validator-bindist:${validatorVersion}@zip"
     ['compiler', 'model', 'transfer', 'xtf', 'csv', 'repository'].each { module ->
         def coordinate = "guru.interlis:interlis-${module}:$interlisVersion"
@@ -130,7 +129,7 @@ test {
     jvmArgs '--enable-native-access=ALL-UNNAMED'
     dependsOn install
     inputs.files(fileTree(install.get().destinationDir) {
-        include '**/*.jar', '**/*.csv', '**/*.xtf', '**/*.ili', '**/*.ini', '**/ilidata.xml', '**/*.sqlite'
+        include '**/*.jar', '**/*.tsv', '**/*.properties', '**/*.csv', '**/*.xtf', '**/*.ili', '**/*.ini', '**/ilidata.xml', '**/*.sqlite'
     })
     systemProperty 'dmav.home', install.get().destinationDir
     maxHeapSize = '768m'

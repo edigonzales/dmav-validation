@@ -29,14 +29,16 @@ hat genau eine Auswertung mit `UNDEFINED_BY_DATA`. Der Einzellauf endet
 mit Code 0. Es sind keine Referenzdaten erforderlich.
 
 Im entpackten Paket lassen sich die [Testpaare](../testsuite/cases/Rohrleitungen)
-auch getrennt ausführen.
+auch getrennt ausführen. Jedes Paar enthält nur die Nachführung,
+einen Messpunkt und ein Leitungsobjekt. Bei CH092551 hat dieses zwei
+Punktelemente, bei CH101503 eines.
 
 ```sh
-bin/dmav validate testsuite/datasets/Rohrleitungen.xtf
+bin/dmav validate --profile rl --scope 449 testsuite/datasets/Rohrleitungen.xtf
 bin/dmav test Rohrleitungen
 bin/dmav test CH092551
 bin/dmav test CH101503
-bin/dmav validate testsuite/cases/Rohrleitungen/CH092551/invalid.xtf
+bin/dmav validate --profile rl --scope 449 testsuite/cases/Rohrleitungen/CH092551/invalid.xtf
 ```
 
 Der letzte Aufruf liefert Code 1 für das zweite Punktelement. Beim

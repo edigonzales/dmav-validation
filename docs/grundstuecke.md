@@ -7,12 +7,12 @@ Validierungsquelle bleiben unverändert. Im entpackten Paket oder nach
 
 ```sh
 bin/dmav test Grundstuecke
-bin/dmav validate --scope 449 --refmapping testsuite/mappings/Grundstuecke-449.xtf \
+bin/dmav validate --profiles testsuite/examples/local/profiles.tsv --profile gs --scope 449 \
   testsuite/references/dmav/Grundstuecke.xtf
 ```
 
 Das [Mapping](../testsuite/mappings/Grundstuecke-449.xtf) lädt den lokalen
-Fixpunktbestand der Kategorie 3. Im [gemeinsamen Lauf](cli.md#grundbestand)
+Fixpunktbestand der Kategorie 3. Im [technischen Vergleichslauf](cli.md#grundbestand)
 sind beide Dateien Primärdaten. Pro Lauf wird jede Datei einmal gelesen.
 
 ## Ergebnis im Grundbestand

@@ -19,12 +19,26 @@ public final class GwrFunctions implements ValidationFunctionProvider {
 
     /** ServiceLoader entry point. The distribution supplies the explicit local database path. */
     public GwrFunctions() {
-        this(new SqliteGwrSource(Path.of(Objects.requireNonNull(System.getProperty("guru.interlis.gwr.database"),
-                "Missing guru.interlis.gwr.database"))));
+        source = null;
     }
 
     /** Registers the supplied non-null, read-only source for SDK use. */
     public GwrFunctions(GwrSource source) { this.source = Objects.requireNonNull(source); }
+
+    private static GwrSource configuredSource() {
+        try {
+            var path = GwrDump.database(System.getProperty("guru.interlis.gwr.source",
+                    System.getProperty("guru.interlis.gwr.database", "auto")));
+            for (String key : List.of("log", "xtflog")) {
+                var log = System.getProperty("guru.interlis.gwr." + key);
+                if (log != null && java.nio.file.Files.exists(Path.of(log)) && java.nio.file.Files.isSameFile(path, Path.of(log)))
+                    throw new IllegalArgumentException("A log cannot overwrite the GWR database");
+            }
+            return new SqliteGwrSource(path);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException("GWR: " + e.getMessage(), e);
+        }
+    }
 
     @Override public void register(FunctionRegistry registry) {
         if (!registry.hasModel(ORIGINAL, "20250811")) return;
@@ -32,7 +46,8 @@ public final class GwrFunctions implements ValidationFunctionProvider {
         var scope = schema.queries().findQualifiedName(QualifiedName.of("DMAV_GwrRuntime_V1_0", "Municipality"))
                 .stream().findFirst();
         boolean addresses = registry.hasModel(LOCAL, "2026-12-23");
-        var access = new Access(source, scope, addresses);
+        if (source == null && scope.isEmpty() && System.getProperty("guru.interlis.gwr.database") == null) return;
+        var access = new Access(source == null ? configuredSource() : source, scope, addresses);
         register(registry, ORIGINAL, "egidExistsInGWR", List.of(NUMERIC, NUMERIC), BOOLEAN, access, Op.EXISTS);
         register(registry, ORIGINAL, "edidExistsInGWR", List.of(NUMERIC, NUMERIC, NUMERIC), BOOLEAN, access, Op.PAIR);
         register(registry, ORIGINAL, "gebaeudeStatusGWR", List.of(NUMERIC), NUMERIC, access, Op.STATUS);

@@ -1,0 +1,14 @@
+# Kurzname	Titel	INI-Quelle
+lfp3	Fixpunkte Kategorie 3	profiles/lfp3.ini
+bb	Bodenbedeckung	profiles/bb.ini
+eo	Einzelobjekte	profiles/eo.ini
+ga	Gebäudeadressen	profiles/ga.ini
+gs	Grundstücke	profiles/gs.ini
+hg	Hoheitsgrenzen AV	profiles/hg.ini
+no	Nomenklatur	profiles/no.ini
+rl	Rohrleitungen	profiles/rl.ini
+ts	Toleranzstufen	profiles/ts.ini
+bb-gwr	Bodenbedeckung mit GWR	profiles/bb-gwr.ini
+eo-gwr	Einzelobjekte mit GWR	profiles/eo-gwr.ini
+ga-gwr	Gebäudeadressen mit GWR	profiles/ga-gwr.ini
+ga-bb	Gebäudeadressen und Bodenbedeckung	profiles/ga-bb.ini

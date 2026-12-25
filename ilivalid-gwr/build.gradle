@@ -2,5 +2,6 @@ plugins { id 'java-library' }
 
 dependencies {
     compileOnlyApi "guru.interlis:interlis-validation:$validatorVersion"
+    compileOnly "guru.interlis:interlis-validation-host:$validatorVersion"
     implementation 'org.xerial:sqlite-jdbc:3.53.2.0'
 }

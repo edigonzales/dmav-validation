@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ili:transfer xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:geom="http://www.interlis.ch/geometry/1.0" xmlns:loc="http://www.interlis.ch/xtf/2.4/OfficialIndexOfLocalities_V1_0">
+  <ili:headersection><ili:models><ili:model>OfficialIndexOfLocalities_V1_0</ili:model></ili:models><ili:sender>dmav-validation</ili:sender></ili:headersection>
+  <ili:datasection>
+    <loc:OfficialIndexOfLocalities ili:bid="OfficialIndexOfLocalities_V1_0.OfficialIndexOfLocalities">
+      <loc:Locality ili:tid="3C946AC7-AD60-44DF-928F-F84B0B854B02">
+        <loc:LocalityID>3C946AC7-AD60-44DF-928F-F84B0B854B02</loc:LocalityID>
+        <loc:LocalityName>Vauffelin</loc:LocalityName>
+        <loc:LocalityShortName>Vauffelin</loc:LocalityShortName>
+        <loc:LocalityIndexName>Vauffelin</loc:LocalityIndexName>
+        <loc:Language>fr</loc:Language>
+        <loc:Status>real</loc:Status>
+        <loc:InModification>false</loc:InModification>
+        <loc:Validity>2008-07-01</loc:Validity>
+        <loc:Modified>2024-07-17</loc:Modified>
+        <loc:Geometry><geom:multisurface><geom:surface><geom:exterior><geom:polyline>
+          <geom:coord><geom:c1>2589400</geom:c1><geom:c2>1226200</geom:c2></geom:coord>
+          <geom:coord><geom:c1>2589700</geom:c1><geom:c2>1226200</geom:c2></geom:coord>
+          <geom:coord><geom:c1>2589700</geom:c1><geom:c2>1226500</geom:c2></geom:coord>
+          <geom:coord><geom:c1>2589400</geom:c1><geom:c2>1226500</geom:c2></geom:coord>
+          <geom:coord><geom:c1>2589400</geom:c1><geom:c2>1226200</geom:c2></geom:coord>
+        </geom:polyline></geom:exterior></geom:surface></geom:multisurface></loc:Geometry>
+      </loc:Locality>
+      <loc:ZIP ili:tid="FA49AF43-7015-4829-841C-D0B385D21AF5">
+        <loc:ZIP_ID>1448</loc:ZIP_ID>
+        <loc:ZIP4>2537</loc:ZIP4>
+        <loc:AdditionalNumber>00</loc:AdditionalNumber>
+        <loc:Status>real</loc:Status>
+        <loc:InModification>false</loc:InModification>
+        <loc:Modified>2024-07-17</loc:Modified>
+        <loc:Geometry><geom:multisurface><geom:surface><geom:exterior><geom:polyline>
+          <geom:coord><geom:c1>2589400</geom:c1><geom:c2>1226200</geom:c2></geom:coord>
+          <geom:coord><geom:c1>2589700</geom:c1><geom:c2>1226200</geom:c2></geom:coord>
+          <geom:coord><geom:c1>2589700</geom:c1><geom:c2>1226500</geom:c2></geom:coord>
+          <geom:coord><geom:c1>2589400</geom:c1><geom:c2>1226500</geom:c2></geom:coord>
+          <geom:coord><geom:c1>2589400</geom:c1><geom:c2>1226200</geom:c2></geom:coord>
+        </geom:polyline></geom:exterior></geom:surface></geom:multisurface></loc:Geometry>
+        <loc:Locality ili:ref="3C946AC7-AD60-44DF-928F-F84B0B854B02" />
+      </loc:ZIP>
+    </loc:OfficialIndexOfLocalities>
+  </ili:datasection>
+</ili:transfer>

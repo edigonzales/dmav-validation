@@ -48,7 +48,7 @@ class PipelineTest {
     }
 
     @Test void undefinedHeightsAreAllowedInBothViews() {
-        var report = Validator.dmav(0, List.of(DATA_FILE));
+        var report = Validator.technical(0, List.of(DATA_FILE));
         assertEquals(5, report.get("objects").getAsInt());
         assertTrue(report.getAsJsonArray("diagnostics").isEmpty());
         assertTrue(report.getAsJsonArray("unchecked").isEmpty());
@@ -69,11 +69,11 @@ class PipelineTest {
     @ValueSource(strings = {"memory", "mvstore", "file-pool"})
     void repeatedZerosKeepTheirIndividualPositions(String storage, @TempDir Path temp) throws Exception {
         String xml = Files.readString(HOME.resolve("testsuite/cases/Rohrleitungen/CH092551/invalid.xtf"));
-        int start = xml.lastIndexOf("        <rl:Punktelement>\n          <rl:Punktelement>");
-        String point = xml.substring(start, xml.indexOf("<rl:Textposition>", start));
+        int start = xml.indexOf("<rl:Punktelement>", xml.indexOf("</rl:Punktelement>"));
+        String point = xml.substring(start, xml.indexOf("<rl:Entstehung ", start));
         var file = Files.writeString(temp.resolve("mixed.xtf"), xml.substring(0, start)
                 + point.replace("<rl:Hoehengeometrie>0.000</rl:Hoehengeometrie>", "") + point + xml.substring(start));
-        var report = Validator.dmav(1, List.of("--storage", storage, file.toString()));
+        var report = Validator.technical(1, List.of("--storage", storage, file.toString()));
         assertEquals(2, report.get("violations").getAsInt());
         assertCoverage(report, "CH092551", "CHECKED", 3);
         assertCoverage(report, "CH092551", "UNDEFINED_BY_DATA", 1);
@@ -96,7 +96,7 @@ class PipelineTest {
         String rest = xml.substring(xml.indexOf("<rl:Textposition>", start));
         Path file = temp.resolve("empty.xtf");
         Files.writeString(file, xml.substring(0, xml.indexOf("<rl:Punktelement>", start)) + rest);
-        var valid = Validator.dmav(0, List.of(file.toString()));
+        var valid = Validator.technical(0, List.of(file.toString()));
         assertEquals(1, valid.getAsJsonArray("viewConstraints").size());
         assertCoverage(valid, "CH101503", "UNDEFINED_BY_DATA", 1);
         Files.writeString(file, xml.substring(0, start) + rest);
@@ -112,7 +112,7 @@ class PipelineTest {
     }
 
     private static void assertOnlyError(Path file, String rule) {
-        var report = Validator.dmav(1, List.of(file.toString()));
+        var report = Validator.technical(1, List.of(file.toString()));
         var issues = report.getAsJsonArray("diagnostics");
         assertEquals(1, issues.size(), report::toString);
         assertEquals(rule, issues.get(0).getAsJsonObject().getAsJsonObject("ruleLocation").get("declaration").getAsString());

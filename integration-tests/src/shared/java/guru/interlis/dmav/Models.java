@@ -48,13 +48,10 @@ final class Models {
         return registry;
     }
 
-    static RuntimeBindings addressBindings(CompiledSchema schema, guru.interlis.gwr.GwrSource source) {
+    static RuntimeBindings gwrBindings(CompiledSchema schema, guru.interlis.gwr.GwrSource source, Optional<String> target) {
         var registry = registry(schema);
         new guru.interlis.gwr.GwrFunctions(source).register(registry);
-        var parameter = schema.queries().findQualifiedName(guru.interlis.model.QualifiedName.of(
-                "DMAV_GwrRuntime_V1_0", "Municipality")).getFirst();
-        return new RuntimeBindings(Map.of(parameter, new guru.interlis.transfer.TransferValue.NumberValue(
-                "449", java.math.BigDecimal.valueOf(449))), registry.bindings().functions());
+        return ModelParameters.bind(schema, registry.bindings(), List.of(), Optional.of("449"), target);
     }
 
     static CompiledSchema compile(String... roots) throws Exception {

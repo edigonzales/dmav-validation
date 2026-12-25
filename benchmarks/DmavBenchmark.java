@@ -232,8 +232,8 @@ class DmavBenchmark {
         var extra = schema.queries().findQualifiedName(QualifiedName.of(
                 Models.profile("strict").validationModels(List.of(model)).getFirst()));
         var geometry = new AddressGeometry();
-        var bindings = Models.addressBindings(schema, new guru.interlis.gwr.SqliteGwrSource(
-                Models.HOME.resolve("testsuite/references/gwr/addresses.sqlite"))).withGeometry(geometry);
+        var bindings = Models.gwrBindings(schema, new guru.interlis.gwr.SqliteGwrSource(
+                Models.HOME.resolve("testsuite/references/gwr/addresses.sqlite")), java.util.Optional.of("DMAV_GwrRuntime_V1_0.Municipality")).withGeometry(geometry);
         var plans = new ArrayList<ValidationPlan>();
         for (var selected : List.of(List.<guru.interlis.model.SymbolRef>of(), extra, schema.rootModels())) {
             plans.add(((ValidationPlanningResult.Ready) ValidationPlanner.plan(transfer, ValidationProfile.DATASET,

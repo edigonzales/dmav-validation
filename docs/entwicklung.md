@@ -16,6 +16,9 @@ build/install/dmav/bin/dmav test GWRC02c
 Mit `--refresh-dependencies` holt Gradle bei Bedarf den neuesten Snapshot
 derselben Version. Ein Snapshot kann sich unter derselben Versionsnummer ändern.
 
+Für die neuen Prüfprofile, Basket-Regeln und HTTPS-Kataloge müssen die passenden
+Snapshots beider Nachbarprojekte vorliegen. Bis zur Publikation gemeinsam bauen.
+
 ## Lokale Entwicklung
 
 Mit einem zusätzlichen Gradle-Build lässt sich der Validator direkt aus dem

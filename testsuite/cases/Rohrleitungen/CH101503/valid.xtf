@@ -1,4 +1,4 @@
-<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:gr="http://www.interlis.ch/xtf/2.4/DMAVTYM_Grafik_V1_0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:rl="http://www.interlis.ch/xtf/2.4/DMAV_Rohrleitungen_V1_1">
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:rl="http://www.interlis.ch/xtf/2.4/DMAV_Rohrleitungen_V1_1">
   <ili:headersection>
     <ili:models>
       <ili:model>DMAV_Rohrleitungen_V1_1</ili:model>
@@ -11,51 +11,12 @@
         <rl:NBIdent>BE0200000428</rl:NBIdent>
         <rl:Identifikator>202310033</rl:Identifikator>
         <rl:Beschreibung>FICTIF</rl:Beschreibung>
-        <rl:Perimeter>
-          <g:surface>
-            <g:exterior>
-              <g:polyline>
-                <g:coord>
-                  <g:c1>2585220.452</g:c1>
-                  <g:c2>1226476.604</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2590784.971</g:c1>
-                  <g:c2>1229393.855</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2592328.629</g:c1>
-                  <g:c2>1228387.146</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2591681.763</g:c1>
-                  <g:c2>1225462.547</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2586477.431</g:c1>
-                  <g:c2>1223449.129</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585227.803</g:c1>
-                  <g:c2>1223610.79</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585220.452</g:c1>
-                  <g:c2>1226476.604</g:c2>
-                </g:coord>
-              </g:polyline>
-            </g:exterior>
-          </g:surface>
-        </rl:Perimeter>
         <rl:GueltigerEintrag>2023-12-07T12:00:00</rl:GueltigerEintrag>
       </rl:RLNachfuehrung>
       <rl:Messpunkt ili:tid="182204c9-9fdc-481d-9976-81fd463e6b53">
         <rl:Nummer>8792600006</rl:Nummer>
         <rl:Geometrie>
-          <g:coord>
-            <g:c1>2587922.594</g:c1>
-            <g:c2>1226031.994</g:c2>
-          </g:coord>
+          <g:coord><g:c1>2587922.594</g:c1><g:c2>1226031.994</g:c2></g:coord>
         </rl:Geometrie>
         <rl:Hoehengeometrie>451</rl:Hoehengeometrie>
         <rl:Lagegenauigkeit>0.1</rl:Lagegenauigkeit>
@@ -65,34 +26,6 @@
         <rl:IstExaktDefiniert>true</rl:IstExaktDefiniert>
         <rl:Entstehung ili:ref="dfb7ac6b-1016-44f9-95ce-9faf410658ea" />
       </rl:Messpunkt>
-      <rl:Signal ili:tid="33ec039a-ea0d-4b13-bcc5-80076ea094d1">
-        <rl:Nummer>236</rl:Nummer>
-        <rl:Betreiber>SWISSGAZ</rl:Betreiber>
-        <rl:Geometrie>
-          <g:coord>
-            <g:c1>2587910.018</g:c1>
-            <g:c2>1226014.741</g:c2>
-          </g:coord>
-        </rl:Geometrie>
-        <rl:Qualitaetsstandard>AV93</rl:Qualitaetsstandard>
-        <rl:Medium>Gas</rl:Medium>
-        <rl:Objektstatus>real</rl:Objektstatus>
-        <rl:Signalart>weitere</rl:Signalart>
-        <rl:Textposition>
-          <gr:Textposition>
-            <gr:Position>
-              <g:coord>
-                <g:c1>2587910.018</g:c1>
-                <g:c2>1226014.741</g:c2>
-              </g:coord>
-            </gr:Position>
-            <gr:Orientierung>100.0</gr:Orientierung>
-            <gr:HReferenzpunkt>Left</gr:HReferenzpunkt>
-            <gr:VReferenzpunkt>Bottom</gr:VReferenzpunkt>
-          </gr:Textposition>
-        </rl:Textposition>
-        <rl:Entstehung ili:ref="dfb7ac6b-1016-44f9-95ce-9faf410658ea" />
-      </rl:Signal>
       <rl:Leitungsobjekt ili:tid="75caf4f3-1d15-46f0-bed6-775dae27ff02">
         <rl:Betreiber>SWISSGAZ</rl:Betreiber>
         <rl:Qualitaetsstandard>AV93</rl:Qualitaetsstandard>
@@ -102,22 +35,10 @@
           <rl:Linienelement>
             <rl:Geometrie>
               <g:polyline>
-                <g:coord>
-                  <g:c1>2587866.757</g:c1>
-                  <g:c2>1225980.235</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2587922.594</g:c1>
-                  <g:c2>1226031.994</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2587981.53</g:c1>
-                  <g:c2>1226063.718</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2588007.538</g:c1>
-                  <g:c2>1226085.902</g:c2>
-                </g:coord>
+                <g:coord><g:c1>2587866.757</g:c1><g:c2>1225980.235</g:c2></g:coord>
+                <g:coord><g:c1>2587922.594</g:c1><g:c2>1226031.994</g:c2></g:coord>
+                <g:coord><g:c1>2587981.53</g:c1><g:c2>1226063.718</g:c2></g:coord>
+                <g:coord><g:c1>2588007.538</g:c1><g:c2>1226085.902</g:c2></g:coord>
               </g:polyline>
             </rl:Geometrie>
             <rl:IstSichtbar>false</rl:IstSichtbar>
@@ -126,116 +47,12 @@
         <rl:Punktelement>
           <rl:Punktelement>
             <rl:Geometrie>
-              <g:coord>
-                <g:c1>2587883.595</g:c1>
-                <g:c2>1225995.844</g:c2>
-              </g:coord>
+              <g:coord><g:c1>2587883.595</g:c1><g:c2>1225995.844</g:c2></g:coord>
             </rl:Geometrie>
             <rl:Hoehengeometrie>500</rl:Hoehengeometrie>
             <rl:SymbolOri>100.0</rl:SymbolOri>
           </rl:Punktelement>
         </rl:Punktelement>
-        <rl:Textposition>
-          <gr:Textposition>
-            <gr:Position>
-              <g:coord>
-                <g:c1>2587904.955</g:c1>
-                <g:c2>1226018.596</g:c2>
-              </g:coord>
-            </gr:Position>
-            <gr:Orientierung>53.1</gr:Orientierung>
-            <gr:HReferenzpunkt>Center</gr:HReferenzpunkt>
-            <gr:VReferenzpunkt>Half</gr:VReferenzpunkt>
-          </gr:Textposition>
-        </rl:Textposition>
-        <rl:Entstehung ili:ref="dfb7ac6b-1016-44f9-95ce-9faf410658ea" />
-      </rl:Leitungsobjekt>
-      <rl:Leitungsobjekt ili:tid="50946bf2-0e62-45d0-8931-602fa9d1a0f9">
-        <rl:Betreiber>GVM</rl:Betreiber>
-        <rl:Qualitaetsstandard>AV93</rl:Qualitaetsstandard>
-        <rl:Medium>Oel</rl:Medium>
-        <rl:Objektstatus>real</rl:Objektstatus>
-        <rl:Flaechenelement>
-          <rl:Flaechenelement>
-            <rl:Geometrie>
-              <g:surface>
-                <g:exterior>
-                  <g:polyline>
-                    <g:coord>
-                      <g:c1>2587827.463</g:c1>
-                      <g:c2>1225979.417</g:c2>
-                    </g:coord>
-                    <g:coord>
-                      <g:c1>2587862.491</g:c1>
-                      <g:c2>1225995.46</g:c2>
-                    </g:coord>
-                    <g:coord>
-                      <g:c1>2587866.757</g:c1>
-                      <g:c2>1225980.235</g:c2>
-                    </g:coord>
-                    <g:coord>
-                      <g:c1>2587875.762</g:c1>
-                      <g:c2>1225956.124</g:c2>
-                    </g:coord>
-                    <g:coord>
-                      <g:c1>2587833.944</g:c1>
-                      <g:c2>1225955.199</g:c2>
-                    </g:coord>
-                    <g:coord>
-                      <g:c1>2587827.463</g:c1>
-                      <g:c2>1225979.417</g:c2>
-                    </g:coord>
-                  </g:polyline>
-                </g:exterior>
-              </g:surface>
-            </rl:Geometrie>
-            <rl:Sichtbar>
-              <g:multipolyline>
-                <g:polyline>
-                  <g:coord>
-                    <g:c1>2587827.463</g:c1>
-                    <g:c2>1225979.417</g:c2>
-                  </g:coord>
-                  <g:coord>
-                    <g:c1>2587862.491</g:c1>
-                    <g:c2>1225995.46</g:c2>
-                  </g:coord>
-                </g:polyline>
-                <g:polyline>
-                  <g:coord>
-                    <g:c1>2587866.757</g:c1>
-                    <g:c2>1225980.235</g:c2>
-                  </g:coord>
-                  <g:coord>
-                    <g:c1>2587875.762</g:c1>
-                    <g:c2>1225956.124</g:c2>
-                  </g:coord>
-                  <g:coord>
-                    <g:c1>2587833.944</g:c1>
-                    <g:c2>1225955.199</g:c2>
-                  </g:coord>
-                  <g:coord>
-                    <g:c1>2587827.463</g:c1>
-                    <g:c2>1225979.417</g:c2>
-                  </g:coord>
-                </g:polyline>
-              </g:multipolyline>
-            </rl:Sichtbar>
-          </rl:Flaechenelement>
-        </rl:Flaechenelement>
-        <rl:Textposition>
-          <gr:Textposition>
-            <gr:Position>
-              <g:coord>
-                <g:c1>2587848.449</g:c1>
-                <g:c2>1225970.316</g:c2>
-              </g:coord>
-            </gr:Position>
-            <gr:Orientierung>100.0</gr:Orientierung>
-            <gr:HReferenzpunkt>Center</gr:HReferenzpunkt>
-            <gr:VReferenzpunkt>Half</gr:VReferenzpunkt>
-          </gr:Textposition>
-        </rl:Textposition>
         <rl:Entstehung ili:ref="dfb7ac6b-1016-44f9-95ce-9faf410658ea" />
       </rl:Leitungsobjekt>
     </rl:Rohrleitungen>

@@ -12,7 +12,7 @@ die Variante. CH-Kennungen, Meldungen und Bedingungen bleiben erhalten.
 
 ```sh
 ./gradlew installDist
-build/install/dmav/bin/dmav validate --json testsuite/datasets/Einzelobjekte.xtf
+build/install/dmav/bin/dmav validate --profile eo --scope 449 --json testsuite/datasets/Einzelobjekte.xtf
 ```
 
 Das Profil enthält die gemeinsamen [Abhängigkeiten](fixpunkte.md).
@@ -32,7 +32,7 @@ LFP3, LFP1 und FPDS2. Die Funktionsbindung ist vorhanden.
 Bei fehlenden Beständen meldet die CLI `MISSING_RUNTIME_CONTEXT`.
 Bei gemeinsamer Prüfung mit der [Bodenbedeckung](perimeter.md#bodenbedeckung-und-hoheitsgrenzen)
 nutzen die Messpunktregeln dieselben Referenzindizes.
-Der Pilot beschafft keine Daten. Das [Originalmodell](https://github.com/geostandards-ch/DMAV-Validierungsmodell/blob/dc99b2ae1995aed8b53794df31d386ee72a85351/models/DMAV_Einzelobjekte_Validierung_V1_1.ili)
+Das [Originalmodell](https://github.com/geostandards-ch/DMAV-Validierungsmodell/blob/dc99b2ae1995aed8b53794df31d386ee72a85351/models/DMAV_Einzelobjekte_Validierung_V1_1.ili)
 bleibt als strenger Compiler-Test mit 81 Typfehlern erhalten.
 
 ## Datenherkunft und Gegenproben

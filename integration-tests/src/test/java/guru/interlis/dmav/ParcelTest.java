@@ -101,7 +101,7 @@ class ParcelTest {
                 </g:polyline></g:interior>
                 """);
         var file = Files.writeString(temp.resolve("hole.xtf"), data);
-        var report = Validator.dmav(0, List.of("--refmapping", dir.resolve("mapping.xtf").toString(), file.toString()));
+        var report = Validator.technical(0, List.of("--refmapping", "../mappings/CH086951.xtf", file.toString()));
         assertEquals(1, report.getAsJsonArray("diagnostics").size());
         var issue = report.getAsJsonArray("diagnostics").get(0).getAsJsonObject();
         assertEquals("CH086951", issue.getAsJsonObject("ruleLocation").get("declaration").getAsString());
@@ -112,7 +112,7 @@ class ParcelTest {
             throws Exception {
         var data = Files.readString(HOME.resolve("testsuite/cases/Grundstuecke/CH085554/valid.xtf"));
         var file = Files.writeString(temp.resolve("zero.xtf"), data.replace("CH999900000075", "CH000000000196"));
-        var result = Validator.dmav(0, List.of(file.toString()));
+        var result = Validator.technical(0, List.of(file.toString()));
         assertTrue(result.getAsJsonArray("diagnostics").isEmpty());
         assertEquals(2, result.getAsJsonArray("viewConstraints").asList().stream().filter(row ->
                 row.getAsJsonObject().get("constraint").getAsString().matches(".*CH08555[14]")

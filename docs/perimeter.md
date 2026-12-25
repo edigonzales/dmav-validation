@@ -19,7 +19,7 @@ Der Vergleich prüft die Überdeckung in beiden Richtungen mit 0,002 m Toleranz.
 
 ```sh
 ./gradlew installDist
-build/install/dmav/bin/dmav validate --json --refdata testsuite/references/dmav/Grundstuecke.xtf testsuite/datasets/Toleranzstufen.xtf testsuite/datasets/Nomenklatur.xtf
+build/install/dmav/validator/bin/interlis-validator --offline --repository build/install/dmav/models/strict --plugin build/install/dmav/plugins/dmav-topology.jar --data-repository config --config testsuite/municipalities.ini --json --refdata testsuite/references/dmav/Grundstuecke.xtf testsuite/datasets/Toleranzstufen.xtf testsuite/datasets/Nomenklatur.xtf
 ```
 
 Das Profil `strict` verwendet die [lokale Topologievariante](../models/local/KGKCGC_DMAVTYM_Topologie_V1_1.ili)
@@ -35,11 +35,11 @@ Aufrufe an der Stelle von `ALL` mit `ILI-SEM-0005` zurück.
 
 ## Bodenbedeckung und Hoheitsgrenzen
 
-Der Pilot verwendet lokale Dateien aus dem Projektordner.
+Der Vergleich verwendet lokale Dateien aus dem Projektordner.
 
 ```sh
 ./gradlew installDist
-build/install/dmav/bin/dmav validate --config testsuite/municipalities.ini --json --refdata testsuite/references/dmav/Grundstuecke.xtf --refdata testsuite/datasets/FixpunkteKategorie3.xtf testsuite/datasets/Bodenbedeckung.xtf testsuite/datasets/HoheitsgrenzenAV.xtf
+build/install/dmav/validator/bin/interlis-validator --offline --repository build/install/dmav/models/strict --plugin build/install/dmav/plugins/dmav-topology.jar --data-repository config --config testsuite/municipalities.ini --json --refdata testsuite/references/dmav/Grundstuecke.xtf --refdata testsuite/datasets/FixpunkteKategorie3.xtf testsuite/datasets/Bodenbedeckung.xtf testsuite/datasets/HoheitsgrenzenAV.xtf
 ```
 
 Der lokale Bestand ergibt 5 417 Primärobjekte und keine Verletzung.
@@ -107,72 +107,7 @@ prüfen auch die gemeinsame Vorbereitung, Sitzungsisolation und die drei
 Speichervarianten. Die [Messanleitung](../benchmarks/README.md)
 beschreibt den Vergleich der vier Validierungspläne.
 
-## Lokale Messung für Toleranzstufen und Nomenklatur
-
-Mit Java 25 und 512 MiB Heap ergaben sieben Messungen nach je drei
-Aufwärmläufen am 21. Dezember 2026 die folgenden Mediane. Gemessen wurden
-die drei Eingaben ab Sitzungsaufbau bis einschliesslich `finish`. Die
-Modellkompilation und die Erstellung der Pläne liegen ausserhalb der Messung.
-
-| Aktive Zusatzprüfung | Zeit | Allokiert im Thread | Scans | Nutzlastzugriffe |
-|---|---:|---:|---:|---:|
-| Keine | 274 ms | 769 MiB | 17 | 13 147 |
-| Toleranzstufen | 476 ms | 1 277 MiB | 19 | 14 638 |
-| Nomenklatur | 517 ms | 1 402 MiB | 19 | 15 112 |
-| Beide | 526 ms | 1 425 MiB | 20 | 15 145 |
-
-Die Allokationen summieren auch kurzlebige Objekte. Der logische
-Datensatzspeicher betrug in allen vier Fällen 19 928 628 Byte.
-
-Für einen separaten Vergleich der Speichervarianten wurde der vollständige
-CLI-Aufruf oben mit `--storage` und `JAVA_OPTS="-Xms64m -Xmx512m"` unter
-`/usr/bin/time -l` jeweils dreimal in wechselnder Reihenfolge ausgeführt.
-Diese Mediane enthalten den JVM-Start und die Kompilation. Die wenigen
-Messungen dienen als Orientierung für diesen Datensatz.
-
-| Speicher | Zeit | Maximale RSS pro Prozess, Median |
-|---|---:|---:|
-| memory | 2,26 s | 322 MiB |
-| mvstore | 2,06 s | 309 MiB |
-| file-pool | 2,38 s | 324 MiB |
-
-## Messung mit Bodenbedeckung und Hoheitsgrenzen
-
-Die [Sonde](../benchmarks/DmavBenchmark.java) mit
-`--land-cover` misst die Validierung von vier Primärdateien und zwei
-Referenzdateien im selben Prozess mit 512 MiB Heap. Java 25, je zwei
-Aufwärmläufe und drei Messungen pro Plan am 21. Dezember 2026.
-Die Mediane schliessen das Lesen der XTF-Werte und die Fachmodellprüfungen
-ein. Die Allokationen summieren auch bereits freigegebenen Speicher.
-
-| Zusatzmodelle | Zeit | Allokiert im Thread | Scans | Nutzlastzugriffe |
-|---|---:|---:|---:|---:|
-| Keine | 2 867 ms | 9 587 MiB | 47 | 30 672 |
-| Bodenbedeckung | 4 437 ms | 13 449 MiB | 52 | 48 795 |
-| Hoheitsgrenzen | 3 124 ms | 10 075 MiB | 54 | 32 138 |
-| Beide | 4 523 ms | 13 483 MiB | 58 | 48 803 |
-| Beide mit Toleranzstufen und Nomenklatur | 4 507 ms | 13 647 MiB | 60 | 49 343 |
-
-Die beiden letzten Zeiten liegen nahe beieinander. Die vier Prüfungen
-teilen sich die Vorbereitung der Liegenschaften. Der logische Speicher
-betrug mit Bodenbedeckungsregeln 30 894 909 Byte, sonst 30 831 461 Byte.
-Vor der Optimierung der Intervallrechnung und der Prüfung gemeinsamer
-Bogenendpunkte benötigte der Plan mit beiden neuen Zusatzmodellen
-4 976 ms und 15 356 MiB kumulierte Allokationen. Die Anzahl der
-Nutzlastzugriffe blieb gleich. Die kleinen Messreihen dienen der
-Orientierung.
-
-Vor der Auslagerung wurden für den [CLI-Aufruf mit den beiden neuen Modellen](#bodenbedeckung-und-hoheitsgrenzen)
-drei Durchgänge je Speichervariante in wechselnder Reihenfolge mit
-`JAVA_OPTS="-Xms64m -Xmx512m"` und `/usr/bin/time -l` gemessen. Diese
-Mediane enthalten den JVM-Start und die Modellkompilation. Die maximale
-RSS umfasst den gesamten Prozess. Die neun JSON-Ergebnisse waren identisch.
-
-| Speicher | Laufzeit | Maximale RSS |
-|---|---:|---:|
-| memory | 8,17 s | 554 MiB |
-| mvstore | 7,75 s | 559 MiB |
-| file-pool | 8,44 s | 576 MiB |
+Messanleitung und Vergleichswerte stehen bei den [Benchmarks](../benchmarks/README.md).
 
 ## Gemeinsamer Offline-Lauf
 
@@ -183,7 +118,7 @@ Toleranzstufen sind dabei Primärdaten. Die Grundstücke bleiben Referenz.
 
 ```sh
 ./gradlew installDist
-build/install/dmav/bin/dmav validate --json --refdata testsuite/references/dmav/Grundstuecke.xtf testsuite/datasets/FixpunkteKategorie3.xtf testsuite/datasets/Toleranzstufen.xtf testsuite/datasets/Nomenklatur.xtf testsuite/datasets/Einzelobjekte.xtf testsuite/datasets/Bodenbedeckung.xtf testsuite/datasets/HoheitsgrenzenAV.xtf
+build/install/dmav/validator/bin/interlis-validator --offline --repository build/install/dmav/models/strict --plugin build/install/dmav/plugins/dmav-topology.jar --data-repository config --config testsuite/municipalities.ini --json --refdata testsuite/references/dmav/Grundstuecke.xtf testsuite/datasets/FixpunkteKategorie3.xtf testsuite/datasets/Toleranzstufen.xtf testsuite/datasets/Nomenklatur.xtf testsuite/datasets/Einzelobjekte.xtf testsuite/datasets/Bodenbedeckung.xtf testsuite/datasets/HoheitsgrenzenAV.xtf
 ```
 
 Ergebnis mit 6 848 Primärobjekten und 69 Zusatzregeln. Keine Verletzung,

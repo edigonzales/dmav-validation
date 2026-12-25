@@ -32,7 +32,7 @@ class DistributionTest {
 
     @Test
     void allNineModelsWithMunicipalRegister() throws Exception {
-        var args = new ArrayList<>(List.of("--profile", "strict-gwr", "--scope", "449",
+        var args = new ArrayList<>(List.of("--scope", "449",
                 "--gwr", "../references/gwr/addresses.sqlite", "--refmapping", "../mappings/Gebaeudeadressen.xtf",
                 "Gebaeudeadressen.xtf", "Rohrleitungen.xtf"));
         args.addAll(DATASET.subList(1, DATASET.size()));
@@ -81,7 +81,7 @@ class DistributionTest {
 
     @Test
     void scopeSelectsOnlyLfp3ForTheRealParcelBasket() {
-        var report = Validator.dmav(5, List.of("--scope", "449", "--refmapping",
+        var report = Validator.technical(5, List.of("--scope", "449", "--refmapping",
                 "../mappings/Grundstuecke-449.xtf", "../references/dmav/Grundstuecke.xtf"));
         assertEquals(12582, report.get("objects").getAsInt());
         assertEquals(1, report.getAsJsonArray("mappedReferences").size());
@@ -93,11 +93,11 @@ class DistributionTest {
 
     @Test
     void missingVertexIsAWarningButAnIncorrectSumIsAnError() {
-        var warning = Validator.dmav(0, List.of("--refmapping", "../cases/Grundstuecke/CH086951/mapping.xtf",
+        var warning = Validator.technical(0, List.of("--refmapping", "../mappings/CH086951.xtf",
                 "../cases/Grundstuecke/CH086951/invalid.xtf"));
         assertEquals(0, warning.get("violations").getAsInt());
         assertEquals("WARNING", warning.getAsJsonArray("diagnostics").get(0).getAsJsonObject().get("severity").getAsString());
-        var error = Validator.dmav(1, List.of("../cases/Grundstuecke/CH085952/invalid.xtf"));
+        var error = Validator.technical(1, List.of("../cases/Grundstuecke/CH085952/invalid.xtf"));
         assertEquals(1, error.get("violations").getAsInt());
         assertEquals("CH085952", error.getAsJsonArray("diagnostics").get(0).getAsJsonObject()
                 .getAsJsonObject("ruleLocation").get("declaration").getAsString());
@@ -125,7 +125,7 @@ class DistributionTest {
                 db.commit();
             }
         }
-        var args = new ArrayList<>(List.of("--profile", "strict-gwr", "--scope", "449", "--gwr", database.toString()));
+        var args = new ArrayList<>(List.of("--scope", "449", "--gwr", database.toString()));
         args.addAll(DATASET);
         assertCoverage(args, true);
     }
@@ -136,7 +136,7 @@ class DistributionTest {
 
     private void assertCoverage(List<String> args, boolean gwr, boolean parcels) throws Exception {
         if (!args.contains("--config")) args.addAll(List.of("--config", gwr ? "../municipalities-gwr.ini" : "../municipalities.ini"));
-        var report = Validator.dmav(5, args);
+        var report = Validator.technical(5, args);
         boolean pipes = args.contains("Rohrleitungen.xtf");
         boolean addresses = args.contains("Gebaeudeadressen.xtf");
         assertEquals((parcels ? 19430 : 6848) + (pipes ? 5 : 0) + (addresses ? 1030 : 0), report.get("objects").getAsInt());
@@ -174,18 +174,18 @@ class DistributionTest {
                 default -> fail(row.toString());
             }
         }
-        var cases = HOME.resolve("testsuite/cases");
-        try (var paths = Files.walk(cases, 2)) {
-            assertEquals(paths.filter(Files::isDirectory).filter(p -> p.getNameCount() == cases.getNameCount() + 2)
-                    .filter(p -> parcels || !p.getParent().getFileName().toString().equals("Grundstuecke"))
-                    .filter(p -> addresses || !p.getParent().getFileName().toString().equals("Gebaeudeadressen"))
-                    .filter(p -> pipes || !p.getParent().getFileName().toString().equals("Rohrleitungen"))
-                    .map(p -> p.getFileName().toString()).filter(id -> gwr || !(FullCasesTest.addressGwr(id) || id.equals("GWRC02a") || id.equals("GWRC02c")))
-                    // No Bergwerk occurrences in the full municipal basket.
-                    .filter(id -> !Set.of("CH087651", "CH087652").contains(id))
-                    .collect(Collectors.toSet()), rules);
+        var expectedRules = FullCase.all().stream()
+                .filter(c -> parcels || !c.topic().equals("Grundstuecke"))
+                .filter(c -> addresses || !c.topic().equals("Gebaeudeadressen"))
+                .filter(c -> pipes || !c.topic().equals("Rohrleitungen"))
+                .filter(c -> gwr || !c.profile().endsWith("-gwr"))
+                .map(FullCase::rule).collect(Collectors.toCollection(HashSet::new));
+        if (parcels) {
+            // Both Bergwerk cases must exist even though the municipal basket has no Bergwerk.
+            assertTrue(expectedRules.remove("CH087651"));
+            assertTrue(expectedRules.remove("CH087652"));
         }
-        assertEquals(70 + (gwr ? 2 : 0) + (parcels ? 9 : 0) + (pipes ? 2 : 0) + (addresses ? (gwr ? 22 : 12) : 0), rules.size());
+        assertEquals(expectedRules, rules);
         if (parcels) {
             assertEquals(Map.of("CH085554", 1468, "CH085551", 1468, "CH085952", 2, "CH086951", 1458,
                     "CH086852", 1458, "CH086851", 1458, "CH087251", 12, "CH087252", 12), parcelChecks);
@@ -201,7 +201,7 @@ class DistributionTest {
 
     @Test
     void localGwrProfileLoadsBothPluginsAndPreservesTheFailingObject() {
-        var report = Validator.dmav(1, List.of("--profile", "strict-gwr", "--scope", "449",
+        var report = Validator.technical(1, List.of("--scope", "449",
                 "--gwr", "../references/gwr/buildings.sqlite", "--refdata", "../references/synthetic/Liegenschaft.xtf",
                 "../cases/Bodenbedeckung/GWRC02a/valid.xtf", "../cases/Einzelobjekte/GWRC02c/invalid.xtf"));
         assertTrue(report.getAsJsonArray("unchecked").isEmpty());
@@ -226,14 +226,14 @@ class DistributionTest {
         var user = dir.resolve("custom.ini");
         Files.writeString(user, "[interlis.validator]\nscope=449");
         var args = List.of("--explain-config", "--config", user.toString(), "FixpunkteKategorie3.xtf");
-        var own = Validator.dmav(0, args);
+        var own = Validator.technical(0, args);
         assertEquals(0, own.getAsJsonArray("validationModels").size());
         Files.writeString(user, "[CONFIGURATION]\nbaseConfig=ilidata:dmav.validation.strict.v1_1");
-        var inherited = Validator.dmav(0, args);
+        var inherited = Validator.technical(0, args);
         assertEquals(1, inherited.getAsJsonArray("validationModels").size());
         assertEquals("DMAV_FixpunkteKategorie3_Validierung_V1_1",
                 inherited.getAsJsonArray("validationModels").get(0).getAsString());
-        var gwr = Validator.dmav(0, List.of("--profile", "strict-gwr", "--explain-config", "--model", "Einzelobjekte"));
+        var gwr = Validator.technical(0, List.of("--explain-config", "--config", HOME.resolve("config/dmav-gwr.ini").toString(), "--model", "DMAV_Einzelobjekte_V1_1"));
         assertEquals(2, gwr.getAsJsonArray("validationModels").size());
     }
 
@@ -241,13 +241,13 @@ class DistributionTest {
     void solothurnExampleUsesOnlyTheConfiguredMunicipalityAndLocalCatalogue() {
         var args = List.of("--config", "../examples/sogis/fixpunkte.ini", "--data-repository", "..",
                 "--scope", "449", "FixpunkteKategorie3.xtf");
-        var report = Validator.dmav(0, args);
+        var report = Validator.technical(0, args);
         assertEquals(119, report.get("objects").getAsInt());
         assertEquals(1, report.getAsJsonArray("mappedReferences").size());
         assertEquals("449", report.get("validationScope").getAsString());
         var other = new ArrayList<>(args);
         other.set(other.indexOf("449"), "450");
-        var incomplete = Validator.dmav(5, other);
+        var incomplete = Validator.technical(5, other);
         assertFalse(incomplete.get("completed").getAsBoolean());
         assertFalse(incomplete.has("violations"));
     }
@@ -266,7 +266,7 @@ class DistributionTest {
 
     @Test
     void frenchMessageComesFromTheOriginalModel() {
-        var report = Validator.dmav(1, List.of("--language", "fr", "--refmapping",
+        var report = Validator.technical(1, List.of("--language", "fr", "--refmapping",
                 "../mappings/FixpunkteKategorie3.xtf", "../cases/FixpunkteKategorie3/CH031151/invalid.xtf"));
         assertEquals("(CH031151) GeometrieAltitude ne peut pas être égale à 0.0",
                 report.getAsJsonArray("diagnostics").get(0).getAsJsonObject().get("message").getAsString());

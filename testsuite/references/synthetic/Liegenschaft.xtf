@@ -11,134 +11,6 @@
         <ns1:NBIdent>BE0200000428</ns1:NBIdent>
         <ns1:Identifikator>202300005</ns1:Identifikator>
         <ns1:Beschreibung>Mutation standard</ns1:Beschreibung>
-        <ns1:Perimeter>
-          <g:surface>
-            <g:exterior>
-              <g:polyline>
-                <g:coord>
-                  <g:c1>2585917.984</g:c1>
-                  <g:c2>1224347.212</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585926.412</g:c1>
-                  <g:c2>1224347.025</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585989.003</g:c1>
-                  <g:c2>1224344.835</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585995.538</g:c1>
-                  <g:c2>1224334.819</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2586000.314</g:c1>
-                  <g:c2>1224325.68</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2586004.726</g:c1>
-                  <g:c2>1224321.881</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585994.238</g:c1>
-                  <g:c2>1224283.897</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585982.233</g:c1>
-                  <g:c2>1224233.536</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585980.41</g:c1>
-                  <g:c2>1224232.469</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585976.54</g:c1>
-                  <g:c2>1224238.916</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585971.577</g:c1>
-                  <g:c2>1224236.424</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585961.393</g:c1>
-                  <g:c2>1224231.267</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585969.272</g:c1>
-                  <g:c2>1224225.985</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585970.031</g:c1>
-                  <g:c2>1224224.7</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585959.645</g:c1>
-                  <g:c2>1224218.656</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585958.296</g:c1>
-                  <g:c2>1224221.275</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585932.152</g:c1>
-                  <g:c2>1224205.985</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585923.191</g:c1>
-                  <g:c2>1224229.095</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585925.64</g:c1>
-                  <g:c2>1224244.118</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585929.244</g:c1>
-                  <g:c2>1224242.793</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585932.353</g:c1>
-                  <g:c2>1224243.655</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585929.498</g:c1>
-                  <g:c2>1224256.831</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585929.917</g:c1>
-                  <g:c2>1224262.836</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585931.889</g:c1>
-                  <g:c2>1224268.258</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585930.205</g:c1>
-                  <g:c2>1224286.494</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585928.112</g:c1>
-                  <g:c2>1224298.396</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585925.071</g:c1>
-                  <g:c2>1224313.734</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585921.387</g:c1>
-                  <g:c2>1224332.957</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585920.821</g:c1>
-                  <g:c2>1224338.742</g:c2>
-                </g:coord>
-                <g:coord>
-                  <g:c1>2585917.984</g:c1>
-                  <g:c2>1224347.212</g:c2>
-                </g:coord>
-              </g:polyline>
-            </g:exterior>
-          </g:surface>
-        </ns1:Perimeter>
         <ns1:Mutationsart>Normal</ns1:Mutationsart>
         <ns1:GueltigerEintrag>2023-10-23T12:00:00</ns1:GueltigerEintrag>
       </ns1:GSNachfuehrung>
@@ -149,19 +21,6 @@
         <ns1:IstStreitig>false</ns1:IstStreitig>
         <ns1:IstVollstaendig>true</ns1:IstVollstaendig>
         <ns1:Grundstuecksart>Liegenschaft</ns1:Grundstuecksart>
-        <ns1:Textposition>
-          <ns3:Textposition>
-            <ns3:Position>
-              <g:coord>
-                <g:c1>2585944.528</g:c1>
-                <g:c2>1224232.794</g:c2>
-              </g:coord>
-            </ns3:Position>
-            <ns3:Orientierung>100.0</ns3:Orientierung>
-            <ns3:HReferenzpunkt>Center</ns3:HReferenzpunkt>
-            <ns3:VReferenzpunkt>Half</ns3:VReferenzpunkt>
-          </ns3:Textposition>
-        </ns1:Textposition>
         <ns1:Fiktiv>false</ns1:Fiktiv>
         <ns1:Entstehung ili:ref="71e7ff5e-3d2a-4719-a3cd-4743d3248098" />
       </ns1:Grundstueck>
@@ -176,7 +35,7 @@
           </g:polyline></g:exterior></g:surface>
         </ns1:Geometrie>
         <ns1:Fiktiv>false</ns1:Fiktiv>
-        <ns1:Flaechenmass>1444</ns1:Flaechenmass>
+        <ns1:Flaechenmass>25</ns1:Flaechenmass>
         <ns1:Qualitaetsstandard>AV93</ns1:Qualitaetsstandard>
         <ns1:Grundstueck ili:ref="5668dd79-1dfa-421f-9e6e-667714d6141c" />
       </ns1:Liegenschaft>

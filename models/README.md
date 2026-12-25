@@ -1,4 +1,33 @@
-# Modellstände und Profile
+# Fachmodelle und Prüfprofile
+
+Die [Profilliste](../config/profiles.tsv) nennt die Titel. Jedes Profil übernimmt
+die bedingten Prüfmodelle aus [dmav.ini](../config/dmav.ini). Die Tabelle nennt
+die Vergleichsbestände für die jeweiligen Regeln. Ein Einzelfall benötigt
+nur die für seine Objekte und Regeln relevanten Daten.
+
+| Profil | Fachmodell mit Version | Prüfmodell | Referenzen |
+|---|---|---|---|
+| `lfp3` | `DMAV_FixpunkteAVKategorie3_V1_1` | `DMAV_FixpunkteKategorie3_Validierung_V1_1` | Toleranzstufen |
+| `bb` | `DMAV_Bodenbedeckung_V1_1` | `DMAV_Bodenbedeckung_Validierung_V1_1` | Grundstücke und Fixpunkte |
+| `eo` | `DMAV_Einzelobjekte_V1_1` | `DMAV_Einzelobjekte_Validierung_ElementCount_V1_1` | Fixpunkte und Grenzpunkte |
+| `ga` | `DMAV_Gebaeudeadressen_V1_1` | `DMAV_Gebaeudeadressen_Validierung_Strict_V1_1` | Bodenbedeckung und amtliches Ortschaftenverzeichnis |
+| `gs` | `DMAV_Grundstuecke_V1_1` | `DMAV_Grundstuecke_Validierung_V1_1` | Fixpunkte |
+| `hg` | `DMAV_HoheitsgrenzenAV_V1_0` | `DMAV_HoheitsgrenzenAV_Validierung_V1_0`, `DMAV_HoheitsgrenzenAV_Gemeinde_Validierung_V1_0` | Grundstücke und [BFS-Gemeinden](../docs/gemeinden.md) |
+| `no` | `DMAV_Nomenklatur_V1_1` | `DMAV_Nomenklatur_Validierung_V1_1` | Grundstücke |
+| `rl` | `DMAV_Rohrleitungen_V1_1` | `DMAV_Rohrleitungen_Validierung_Inspection_V1_1` | keine |
+| `ts` | `DMAV_Toleranzstufen_V1_1` | `DMAV_Toleranzstufen_Validierung_V1_1` | Grundstücke |
+
+`ga-bb` kombiniert `ga` und `bb`. Die Adressprüfung verwendet die publizierte
+Bodenbedeckung. Die drei [GWR-Profile](../config/dmav-gwr.ini) verlangen zusätzlich
+das Register der Gemeinde.
+
+| Profil | Basis | Zusätzliches Prüfmodell |
+|---|---|---|
+| `bb-gwr` | `bb` | `DMAV_BodenbedeckungGwr_Validierung_V1_1` |
+| `eo-gwr` | `eo` | `DMAV_EinzelobjekteGwr_Validierung_V1_1` |
+| `ga-gwr` | `ga` | `DMAV_GebaeudeadressenGwr_Validierung_V1_1` |
+
+## Technische Verzeichnisse und Herkunft
 
 `./gradlew modelProfiles` prüft alle 51 Originaldateien im [SHA-256-Verzeichnis](SHA256SUMS)
 und erstellt vier getrennte flache Modellverzeichnisse unter `build/profiles`.
@@ -14,26 +43,11 @@ Ein rekursiver Modellsuchpfad über alle Profile wäre mehrdeutig.
 | geowerkstatt | Neun Validierungsmodelle, eigene Topologie und Gemeinden95 von Geowerkstatt. Dient dem Quellenvergleich. |
 | strict-gwr | strict plus typisierter Gemeindeparameter und drei zusätzliche Views, 107 Regeln. |
 
-Das CLI-Kommando `dmav validate` akzeptiert die beiden ausführbaren Profile.
-Die 94 bzw. 107 deklarierten Zusatzregeln in den beiden Quellprofilen sind
-keine Aussage über deren Kompilierbarkeit oder verfügbare Referenzdaten.
+Der Starter verwendet den Suchpfad `models/strict-gwr`. Das Prüfprofil
+bestimmt, welche Modelle daraus geladen werden. Die getrennten Verzeichnisse
+bleiben für SDK-Tests, Benchmarks und Compilervergleiche erhalten.
 
-Die [INI-Konfiguration](../config/README.md) bestimmt, welche Modelle
-aus dem Profil für eine konkrete Lieferung aktiviert werden.
-
-## Aktivierbare Zusatzmodelle
-
-- `DMAV_FixpunkteKategorie3_Validierung_V1_1`
-- `DMAV_Einzelobjekte_Validierung_ElementCount_V1_1`
-- `DMAV_Toleranzstufen_Validierung_V1_1`
-- `DMAV_Nomenklatur_Validierung_V1_1`
-- `DMAV_Bodenbedeckung_Validierung_V1_1`
-- `DMAV_HoheitsgrenzenAV_Validierung_V1_0`
-- `DMAV_HoheitsgrenzenAV_Gemeinde_Validierung_V1_0` mit [BFS_Municipalities_V1](../docs/gemeinden.md)
-- `DMAV_Grundstuecke_Validierung_V1_1`
-- `DMAV_Gebaeudeadressen_Validierung_Strict_V1_1`
-- `DMAV_Rohrleitungen_Validierung_Inspection_V1_1`
-- `DMAV_BodenbedeckungGwr_Validierung_V1_1` und `DMAV_EinzelobjekteGwr_Validierung_V1_1` nur für strict-gwr
+## Lokale Abweichungen
 
 [Einzelobjekte](../docs/einzelobjekte.md) verwendet seit der lokalen Version
 `2026-12-20-elementCount` für Struktur-BAGs an 81 Stellen `elementCount`.

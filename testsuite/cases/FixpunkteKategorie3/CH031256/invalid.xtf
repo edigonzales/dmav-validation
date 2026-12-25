@@ -1,4 +1,4 @@
-<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_FixpunkteAVKategorie3_V1_1" xmlns:ns3="http://www.interlis.ch/xtf/2.4/DMAVTYM_Grafik_V1_0">
+<ili:transfer xmlns:g="http://www.interlis.ch/geometry/1.0" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns:ns1="http://www.interlis.ch/xtf/2.4/DMAV_FixpunkteAVKategorie3_V1_1">
   <ili:headersection>
     <ili:models>
       <ili:model>DMAV_FixpunkteAVKategorie3_V1_1</ili:model>
@@ -18,10 +18,7 @@
         <ns1:Nummer>47000068</ns1:Nummer>
         <ns1:LFPArt>LFP3</ns1:LFPArt>
         <ns1:Geometrie>
-          <g:coord>
-            <g:c1>2590256.451</g:c1>
-            <g:c2>1227960.472</g:c2>
-          </g:coord>
+          <g:coord><g:c1>2590256.451</g:c1><g:c2>1227960.472</g:c2></g:coord>
         </ns1:Geometrie>
         <ns1:Hoehengeometrie>1075.184</ns1:Hoehengeometrie>
         <ns1:Lagegenauigkeit>0.300</ns1:Lagegenauigkeit>
@@ -32,19 +29,6 @@
         <ns1:Grenzpunktfunktion>keine</ns1:Grenzpunktfunktion>
         <ns1:AktiverUnterhalt>true</ns1:AktiverUnterhalt>
         <ns1:SymbolOri>0.0</ns1:SymbolOri>
-        <ns1:Textposition>
-          <ns3:Textposition>
-            <ns3:Position>
-              <g:coord>
-                <g:c1>2590257.451</g:c1>
-                <g:c2>1227961.472</g:c2>
-              </g:coord>
-            </ns3:Position>
-            <ns3:Orientierung>100.0</ns3:Orientierung>
-            <ns3:HReferenzpunkt>Left</ns3:HReferenzpunkt>
-            <ns3:VReferenzpunkt>Bottom</ns3:VReferenzpunkt>
-          </ns3:Textposition>
-        </ns1:Textposition>
         <ns1:Entstehung ili:ref="df419b12-454a-4e3b-a5d8-836cceedaff5" />
       </ns1:LFP3>
     </ns1:FixpunkteAVKategorie3>

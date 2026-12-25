@@ -13,7 +13,7 @@
         <ns1:Beschreibung>Premier relevé/Renouvellement</ns1:Beschreibung>
         <ns1:GueltigerEintrag>2020-03-26T12:00:00</ns1:GueltigerEintrag>
       </ns1:EONachfuehrung>
-      <ns1:Einzelobjekt ili:tid="b554a433-2518-4708-98ad-b1b8638816d1">
+      <ns1:Einzelobjekt ili:tid="92543db1-a320-430e-8d94-9e04f0f0ecfb">
         <ns1:Qualitaetsstandard>AV93</ns1:Qualitaetsstandard>
         <ns1:Einzelobjektart>Bahnsteig</ns1:Einzelobjektart>
         <ns1:Flaechenelement>
@@ -22,26 +22,11 @@
               <g:surface>
                 <g:exterior>
                   <g:polyline>
-                    <g:coord>
-                      <g:c1>2589280.35</g:c1>
-                      <g:c2>1226282.783</g:c2>
-                    </g:coord>
-                    <g:coord>
-                      <g:c1>2589286.864</g:c1>
-                      <g:c2>1226285.387</g:c2>
-                    </g:coord>
-                    <g:coord>
-                      <g:c1>2589288.456</g:c1>
-                      <g:c2>1226281.403</g:c2>
-                    </g:coord>
-                    <g:coord>
-                      <g:c1>2589281.942</g:c1>
-                      <g:c2>1226278.8</g:c2>
-                    </g:coord>
-                    <g:coord>
-                      <g:c1>2589280.35</g:c1>
-                      <g:c2>1226282.783</g:c2>
-                    </g:coord>
+                    <g:coord><g:c1>2589280.35</g:c1><g:c2>1226282.783</g:c2></g:coord>
+                    <g:coord><g:c1>2589286.864</g:c1><g:c2>1226285.387</g:c2></g:coord>
+                    <g:coord><g:c1>2589288.456</g:c1><g:c2>1226281.403</g:c2></g:coord>
+                    <g:coord><g:c1>2589281.942</g:c1><g:c2>1226278.8</g:c2></g:coord>
+                    <g:coord><g:c1>2589280.35</g:c1><g:c2>1226282.783</g:c2></g:coord>
                   </g:polyline>
                 </g:exterior>
               </g:surface>
