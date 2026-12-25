@@ -41,6 +41,18 @@
           </DatasetIdx16.DataFile>
         </files>
       </DatasetIdx16.DataIndex.DatasetMetadata>
+      <DatasetIdx16.DataIndex.DatasetMetadata TID="d4">
+        <id>dmav.test.municipalities</id>
+        <version>2026-01-01</version>
+        <publishingDate>2026-12-24</publishingDate>
+        <owner>https://github.com/edigonzales/dmav-validation</owner>
+        <files>
+          <DatasetIdx16.DataFile>
+            <fileFormat>text/csv;charset=UTF-8</fileFormat>
+            <file><DatasetIdx16.File><path>references/bfs/municipalities.csv</path></DatasetIdx16.File></file>
+          </DatasetIdx16.DataFile>
+        </files>
+      </DatasetIdx16.DataIndex.DatasetMetadata>
     </DatasetIdx16.DataIndex>
   </DATASECTION>
 </TRANSFER>

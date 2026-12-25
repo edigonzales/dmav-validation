@@ -8,8 +8,7 @@ die Einzelobjekte. Die Bedingung und die mehrsprachigen Meldungen stammen
 aus dem [Geowerkstatt-Stand 53fdc0e](https://github.com/geowerkstatt/DMAV_ilivalidator/tree/53fdc0e93c253520888475b85abc4d4dae8d72fa/repositories/dmav_V1_1/validation_models).
 Die [Adressvariante](../models/local/gwr/DMAV_GebaeudeadressenGwr_Validierung_V1_1.ili)
 ergänzt die zwölf lokalen Prüfungen um zehn weitere. Damit umfasst das Profil
-106 Regeln. GWRC10 bleibt inaktiv, die Gemeindeverzeichnisprüfung CH112352
-gehört nicht zum Profil.
+107 Regeln. GWRC10 bleibt inaktiv. [CH112352](gemeinden.md) ist in beiden Profilen enthalten.
 
 ## Gebäudeadressen
 

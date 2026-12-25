@@ -135,17 +135,18 @@ class DistributionTest {
     }
 
     private void assertCoverage(List<String> args, boolean gwr, boolean parcels) throws Exception {
+        if (!args.contains("--config")) args.addAll(List.of("--config", gwr ? "../municipalities-gwr.ini" : "../municipalities.ini"));
         var report = Validator.dmav(5, args);
         boolean pipes = args.contains("Rohrleitungen.xtf");
         boolean addresses = args.contains("Gebaeudeadressen.xtf");
         assertEquals((parcels ? 19430 : 6848) + (pipes ? 5 : 0) + (addresses ? 1030 : 0), report.get("objects").getAsInt());
         if (parcels) {
             var inputs = report.getAsJsonArray("inputs");
-            assertEquals(addresses ? 10 : pipes ? 8 : 7, inputs.size());
+            assertEquals(addresses ? 11 : pipes ? 9 : 8, inputs.size());
             for (var entry : inputs) {
                 var input = entry.getAsJsonObject();
                 boolean zip = addresses && input.get("path").getAsString().endsWith("OfficialIndexOfLocalities_449.xtf");
-                assertEquals(zip ? "reference" : "primary", input.get("role").getAsString());
+                assertEquals(zip || input.get("format").getAsString().equals("csv") ? "reference" : "primary", input.get("role").getAsString());
             }
         }
         assertEquals(0, report.get("violations").getAsInt());
@@ -184,7 +185,7 @@ class DistributionTest {
                     .filter(id -> !Set.of("CH087651", "CH087652").contains(id))
                     .collect(Collectors.toSet()), rules);
         }
-        assertEquals(69 + (gwr ? 2 : 0) + (parcels ? 9 : 0) + (pipes ? 2 : 0) + (addresses ? (gwr ? 22 : 12) : 0), rules.size());
+        assertEquals(70 + (gwr ? 2 : 0) + (parcels ? 9 : 0) + (pipes ? 2 : 0) + (addresses ? (gwr ? 22 : 12) : 0), rules.size());
         if (parcels) {
             assertEquals(Map.of("CH085554", 1468, "CH085551", 1468, "CH085952", 2, "CH086951", 1458,
                     "CH086852", 1458, "CH086851", 1458, "CH087251", 12, "CH087252", 12), parcelChecks);

@@ -25,16 +25,21 @@ final class Validator {
     }
 
     static JsonObject invoke(Path cwd, int expected, List<String> args) {
+        return invoke(cwd, expected, args, null);
+    }
+
+    static JsonObject invoke(Path cwd, int expected, List<String> args, Path userHome) {
         var command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Xmx512m", "--module-path", HOME.resolve("validator/lib").toString(),
                 "-m", "guru.interlis.validator.cli/guru.interlis.validator.cli.Main"));
+        if (userHome != null) command.add(1, "-Duser.home=" + userHome);
         command.addAll(args);
         return report(cwd, expected, command);
     }
 
     static JsonObject dmav(int expected, List<String> args) {
         var command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "-Ddmav.home=" + HOME, "-cp", HOME.resolve("lib/*").toString(),
+                "-Ddmav.home=" + HOME, "-cp", HOME.resolve("lib/*") + java.io.File.pathSeparator + HOME.resolve("validator/lib/*"),
                 "guru.interlis.dmav.Main", "validate", "--json"));
         command.addAll(args);
         return report(Models.DATA, expected, command);

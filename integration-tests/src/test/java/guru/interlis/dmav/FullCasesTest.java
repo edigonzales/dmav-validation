@@ -68,7 +68,7 @@ class FullCasesTest {
                             || filter.equalsIgnoreCase(p.getParent().getFileName().toString()))
                     .sorted().map(cases::relativize).toList();
             assertFalse(pairs.isEmpty(), () -> "Unknown DMAV case " + filter);
-            if (filter == null) assertEquals(106, pairs.stream().map(Path::getFileName).distinct().count());
+            if (filter == null) assertEquals(107, pairs.stream().map(Path::getFileName).distinct().count());
             return pairs.stream();
         }
     }
@@ -130,6 +130,13 @@ class FullCasesTest {
                             reader.allowAdditionalHeaderModels();
                             session.readInput(new InputDescriptor(new InputId(file.toString()), InputRole.REFERENCE), reader, token);
                         }
+                    }
+                }
+                if (topic == Topic.HoheitsgrenzenAV) {
+                    var csv = REFERENCES.resolve("bfs/municipalities.csv");
+                    try (var reader = new guru.interlis.csv.CsvReader(plan.transfer(), Files.newInputStream(csv),
+                            config.csvSource("municipalities").options())) {
+                        session.readInput(new InputDescriptor(new InputId(csv.toString()), InputRole.REFERENCE), reader, token);
                     }
                 }
                 var report = session.finish(CancellationToken.none());

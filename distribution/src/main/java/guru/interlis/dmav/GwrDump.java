@@ -1,18 +1,14 @@
 package guru.interlis.dmav;
 
 import java.io.*;
-import java.net.HttpURLConnection;
+import guru.interlis.execution.CancellationToken;
+import guru.interlis.validation.host.ResourceResolver;
 import java.net.URI;
-import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.nio.file.attribute.FileTime;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Arrays;
-import java.util.HexFormat;
 import java.util.zip.CRC32;
 import java.util.zip.CheckedInputStream;
 import java.util.zip.ZipFile;
@@ -56,37 +52,15 @@ final class GwrDump {
             if (!Files.isRegularFile(local)) throw new IOException("Expected a GWR file: " + local);
             if (sqlite(local)) return local;
         }
-        var dir = Files.createDirectories(cache.resolve(key(remote ? source : local.toUri().toString())));
-        var target = dir.resolve("data.sqlite");
-        try (var channel = FileChannel.open(dir.resolve("refresh.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
-             var lock = channel.lock()) {
-            if (Files.isRegularFile(target)) {
-                long stamp = Files.getLastModifiedTime(target).toMillis();
-                if (remote ? stamp + TTL >= clock.millis() : stamp >= Files.getLastModifiedTime(local).toMillis())
-                    return target;
-            }
-            var temp = Files.createTempFile(dir, "dump-", ".tmp");
-            try {
-                if (remote) download(URI.create(source), temp);
-                else extract(local, temp);
-                if (!sqlite(temp)) throw new IOException("Expected SQLite in GWR dump");
-                Files.setLastModifiedTime(temp, remote ? FileTime.fromMillis(clock.millis())
-                        : Files.getLastModifiedTime(local));
-                Files.move(temp, target, ATOMIC_MOVE, REPLACE_EXISTING);
-                return target;
-            } finally {
-                Files.deleteIfExists(temp);
-            }
-        }
-    }
-
-    private static String key(String source) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(source.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new AssertionError(impossible);
-        }
+        var archive = local;
+        var token = CancellationToken.none();
+        return new ResourceResolver(cache, clock).refresh(remote ? source : archive.toUri().toString(),
+                "data.sqlite", Duration.ofMillis(TTL), true, remote ? null : Files.getLastModifiedTime(archive),
+                token, temp -> {
+                    if (remote) download(URI.create(source), temp);
+                    else extract(archive, temp);
+                    if (!sqlite(temp)) throw new IOException("Expected SQLite in GWR dump");
+                }).orElseThrow();
     }
 
     private static boolean sqlite(Path file) throws IOException {
@@ -96,21 +70,7 @@ final class GwrDump {
     }
 
     private static void download(URI source, Path temp) throws IOException {
-        var connection = (HttpURLConnection) source.toURL().openConnection();
-        connection.setConnectTimeout(30_000);
-        connection.setReadTimeout(120_000);
-        connection.setUseCaches(false);
-        try {
-            if (connection.getResponseCode() != 200)
-                throw new IOException("GWR download failed: HTTP " + connection.getResponseCode());
-            try (var input = connection.getInputStream()) {
-                long count = Files.copy(input, temp, REPLACE_EXISTING);
-                long expected = connection.getContentLengthLong();
-                if (expected >= 0 && count != expected) throw new IOException("Incomplete GWR download");
-            }
-        } finally {
-            connection.disconnect();
-        }
+        ResourceResolver.download(source, temp, 32L << 30, CancellationToken.none());
         if (!sqlite(temp)) {
             var zip = Files.move(temp, temp.resolveSibling(temp.getFileName() + ".zip"));
             try {
@@ -125,6 +85,7 @@ final class GwrDump {
         try (var zip = new ZipFile(archive.toFile())) {
             var entry = zip.getEntry("data.sqlite");
             if (entry == null || entry.isDirectory()) throw new IOException("Missing data.sqlite in GWR archive");
+            if (entry.getSize() < 0 || entry.getSize() > (32L << 30)) throw new IOException("Invalid SQLite size");
             try (var in = new CheckedInputStream(zip.getInputStream(entry), new CRC32())) {
                 long count = Files.copy(in, output, REPLACE_EXISTING);
                 if (count != entry.getSize() || in.getChecksum().getValue() != entry.getCrc())

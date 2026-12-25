@@ -43,5 +43,6 @@ bin/dmav validate --config testsuite/examples/geowerkstatt/meta.ini \
   "$data/Bodenbedeckung.xtf" "$data/HoheitsgrenzenAV.xtf"
 ```
 
-Der Lauf umfasst 6 848 Primärobjekte und 12 582 Referenzobjekte.
+Der Lauf umfasst 6 848 Primärobjekte, 12 582 Grundstücksobjekte und
+2 280 Einträge aus dem [BFS-Verzeichnis](../../docs/gemeinden.md).
 Fehlende Fixpunktbestände führen zu Code 5 bei abgeschlossener Prüfung.

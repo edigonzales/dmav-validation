@@ -39,14 +39,14 @@ Der Pilot verwendet lokale Dateien aus dem Projektordner.
 
 ```sh
 ./gradlew installDist
-build/install/dmav/bin/dmav validate --json --refdata testsuite/references/dmav/Grundstuecke.xtf --refdata testsuite/datasets/FixpunkteKategorie3.xtf testsuite/datasets/Bodenbedeckung.xtf testsuite/datasets/HoheitsgrenzenAV.xtf
+build/install/dmav/bin/dmav validate --config testsuite/municipalities.ini --json --refdata testsuite/references/dmav/Grundstuecke.xtf --refdata testsuite/datasets/FixpunkteKategorie3.xtf testsuite/datasets/Bodenbedeckung.xtf testsuite/datasets/HoheitsgrenzenAV.xtf
 ```
 
 Der lokale Bestand ergibt 5 417 Primärobjekte und keine Verletzung.
 Nur CH043452 bleibt für 3 861 Messpunkte mit `MISSING_RUNTIME_CONTEXT`
 offen. Daher liefert dieser Lauf Exitcode 5. Für die Hoheitsgrenzen
-allein genügen ihr Validierungsmodell, ihr Basket und die Grundstücke.
-Dieser Lauf liefert Exitcode 0.
+benötigt [CH112352](gemeinden.md) zusätzlich das Gemeindeverzeichnis.
+Der separate Lauf nur mit Hoheitsgrenzen, Grundstücken und BFS-Auszug liefert Exitcode 0.
 
 - CH043453 verlangt bei realen Gebäuden eine EGID. GWRA09 prüft die
   Eindeutigkeit über alle Gebäude einschliesslich der sieben projektierten.

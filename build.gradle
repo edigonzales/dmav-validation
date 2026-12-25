@@ -29,8 +29,9 @@ sourceSets {
     benchmark.java.srcDirs = ['benchmarks', 'integration-tests/src/shared/java']
 }
 dependencies {
+    compileOnly "guru.interlis:interlis-validation-host:$interlisVersion"
     validatorDistribution "guru.interlis:interlis-validator-bindist:${interlisVersion}@zip"
-    ['compiler', 'model', 'transfer', 'xtf', 'repository', 'validation', 'validation-host',
+    ['compiler', 'model', 'transfer', 'xtf', 'csv', 'repository', 'validation', 'validation-host',
      'validation-functions', 'validation-jts'].each { module ->
         def coordinate = "guru.interlis:interlis-${module}:$interlisVersion"
         testImplementation coordinate
@@ -125,7 +126,7 @@ test {
     jvmArgs '--enable-native-access=ALL-UNNAMED'
     dependsOn install
     inputs.files(fileTree(install.get().destinationDir) {
-        include '**/*.jar', '**/*.xtf', '**/*.ili', '**/*.ini', '**/ilidata.xml', '**/*.sqlite'
+        include '**/*.jar', '**/*.csv', '**/*.xtf', '**/*.ili', '**/*.ini', '**/ilidata.xml', '**/*.sqlite'
     })
     systemProperty 'dmav.home', install.get().destinationDir
     maxHeapSize = '768m'
@@ -137,7 +138,7 @@ tasks.register('benchmark', JavaExec) {
     jvmArgs '--enable-native-access=ALL-UNNAMED'
     systemProperty 'dmav.home', install.get().destinationDir
     args providers.gradleProperty('dataset').orElse('--einzelobjekte').get()
-    maxHeapSize = '512m'
+    maxHeapSize = providers.gradleProperty('dataset').orNull == '--municipalities' ? '1536m' : '512m'
     minHeapSize = '512m'
 }
 tasks.register('testsuiteZip', Zip) {

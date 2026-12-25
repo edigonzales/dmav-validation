@@ -1,6 +1,6 @@
 # DMAV-Konfiguration
 
-Die Verteilung enthält [dmav.ini](dmav.ini) für die 94 Regeln des Profils
+Die Verteilung enthält [dmav.ini](dmav.ini) für die 95 Regeln des Profils
 `strict` und [dmav-gwr.ini](dmav-gwr.ini) für `strict-gwr`. Die zweite Datei
 erbt die erste und ergänzt die GWR-Views für Bodenbedeckung, Einzelobjekte und Gebäudeadressen. Die
 [lokalen Kennungen](ilidata.xml) bezeichnen jeweils eine INI-Datei.
@@ -74,3 +74,7 @@ Modellmetadaten. Die Diagnose behält ihre Regelkennung und den Schweregrad.
 Die [Beispiele der Testsuite](../testsuite/examples/README.md) sind lokal
 ausführbar. Der [CLI-Vertrag](https://github.com/edigonzales/interlis-java/blob/main/docs/usage/validator.md#ini-konfiguration)
 beschreibt alle unterstützten Optionen.
+
+Für Hoheitsgrenzen lädt die Quelle `municipalities` das
+[Gemeindeverzeichnis](../docs/gemeinden.md) aus einer lokalen Datei oder
+dem Cache. HTTP benötigt die ausdrückliche Option `--online-refdata`.

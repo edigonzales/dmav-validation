@@ -22,3 +22,6 @@ Das separate Testsuite-ZIP enthält keine Java-Bibliotheken.
 
 Die [Konfigurationsbeispiele](testsuite/examples/README.md) dokumentieren die
 Originaldateien von SOGIS und Geowerkstatt sowie die lokalen Anpassungen.
+
+Das [Gemeindeverzeichnis](docs/gemeinden.md) ist der unveränderte
+[CSV-Auszug des Bundesamts für Statistik zum 1. Januar 2026](https://www.agvchapp.bfs.admin.ch/api/communes/snapshot?date=01-01-2026).

@@ -4,15 +4,15 @@
 und erstellt vier getrennte flache Modellverzeichnisse unter `build/profiles`.
 Im ZIP liegen diese unter `models`. Für die manuelle Prüfung im Projekt-
 oder Paketverzeichnis genügt `shasum -a 256 -c models/SHA256SUMS`.
-Die elf lokalen Quellen liegen separat unter [local](local).
+Die 13 lokalen Quellen liegen separat unter [local](local).
 Ein rekursiver Modellsuchpfad über alle Profile wäre mehrdeutig.
 
 | Profil | Auswahl und Zweck |
 |---|---|
 | original | Neun veröffentlichte Validierungsmodelle, unveränderte Topologie. Dient dem Vergleich und den negativen Compilertests. |
-| strict | Neun ausführbare Zusatzmodelle mit fünf lokalen Varianten und einer typisierten Zusatzfunktion, 94 Regeln. |
+| strict | Zehn Zusatzmodelle einschliesslich der Gemeindeprüfung, 95 Regeln. |
 | geowerkstatt | Neun Validierungsmodelle, eigene Topologie und Gemeinden95 von Geowerkstatt. Dient dem Quellenvergleich. |
-| strict-gwr | strict plus typisierter Gemeindeparameter und drei zusätzliche Views, 106 Regeln. |
+| strict-gwr | strict plus typisierter Gemeindeparameter und drei zusätzliche Views, 107 Regeln. |
 
 Das CLI-Kommando `dmav validate` akzeptiert die beiden ausführbaren Profile.
 Die 94 bzw. 107 deklarierten Zusatzregeln in den beiden Quellprofilen sind
@@ -29,6 +29,7 @@ aus dem Profil für eine konkrete Lieferung aktiviert werden.
 - `DMAV_Nomenklatur_Validierung_V1_1`
 - `DMAV_Bodenbedeckung_Validierung_V1_1`
 - `DMAV_HoheitsgrenzenAV_Validierung_V1_0`
+- `DMAV_HoheitsgrenzenAV_Gemeinde_Validierung_V1_0` mit [BFS_Municipalities_V1](../docs/gemeinden.md)
 - `DMAV_Grundstuecke_Validierung_V1_1`
 - `DMAV_Gebaeudeadressen_Validierung_Strict_V1_1`
 - `DMAV_Rohrleitungen_Validierung_Inspection_V1_1`

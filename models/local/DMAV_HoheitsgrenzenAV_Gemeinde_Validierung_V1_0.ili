@@ -1,0 +1,32 @@
+INTERLIS 2.4;
+
+MODEL DMAV_HoheitsgrenzenAV_Gemeinde_Validierung_V1_0 (de)
+AT "https://github.com/edigonzales/dmav-validation"
+VERSION "2026-12-24" =
+    IMPORTS DMAV_HoheitsgrenzenAV_V1_0, BFS_Municipalities_V1, ObjectPool_V1_0;
+
+    VIEW TOPIC HoheitsgrenzenAV_Validierung =
+        DEPENDS ON DMAV_HoheitsgrenzenAV_V1_0.HoheitsgrenzenAV,
+            BFS_Municipalities_V1.Register, BFS_Municipalities_V1.Supplement;
+
+        VIEW v_Gemeinde
+            PROJECTION OF DMAV_HoheitsgrenzenAV_V1_0.HoheitsgrenzenAV.Gemeinde;
+        =
+            ALL OF Gemeinde;
+            Treffer := INTERLIS.elementCount(ObjectPool_V1_0.filter(
+                ObjectPool_V1_0.allObjects(>BFS_Municipalities_V1.Register.AdministrativeUnit),
+                "Level == 3 AND BfsCode == {BFSNummer} AND Name == {Name}"));
+
+            !!@ name = CH112352
+            !!@ message="(CH112352) Unbekannte oder falsche Gemeinde";
+            !!@ message_de="(CH112352) Unbekannte oder falsche Gemeinde";
+            !!@ message_fr="(CH112352) Commune inconnue ou fausse";
+            !!@ message_it="(CH112352) Il comune è sconosciuto o errato";
+            MANDATORY CONSTRAINT CH112352:
+                Treffer == 1 OR (Fiktiv AND Treffer == 0 AND
+                    INTERLIS.elementCount(ObjectPool_V1_0.filter(
+                        ObjectPool_V1_0.allObjects(>BFS_Municipalities_V1.Supplement.AdditionalArea),
+                        "BfsCode == {BFSNummer} AND Name == {Name}")) == 1);
+        END v_Gemeinde;
+    END HoheitsgrenzenAV_Validierung;
+END DMAV_HoheitsgrenzenAV_Gemeinde_Validierung_V1_0.

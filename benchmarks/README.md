@@ -7,9 +7,10 @@ Nach dem [Build des Validators](../README.md) im DMAV-Projekt starten.
 ./gradlew benchmark -Pdataset=--perimeter
 ./gradlew benchmark -Pdataset=--land-cover
 ./gradlew benchmark -Pdataset=--parcels
+./gradlew benchmark -Pdataset=--municipalities
 ```
 
-Der [SDK-Vergleich](DmavBenchmark.java) verwendet Java 25 mit 512 MiB Heap und
+Der [SDK-Vergleich](DmavBenchmark.java) verwendet Java 25 mit 512 MiB Heap (Gemeinden bis 1 536 MiB) und
 den In-Memory-Speicher. Modellkompilation, Planung und das Laden der XTF-Bytes
 liegen ausserhalb der Zeitmessung. Die Messung beginnt mit dem Anlegen der
 Sitzung und umfasst Dekodierung und Validierung. Die Reihenfolge der Pläne
@@ -184,3 +185,32 @@ von Filteraufrufen, Punktindizes und Flächenvereinigungen in den
 Für GWR zählt der Sitzungstest die Ladevorgänge der SQLite-Quelle über
 beide Modelle. Eine gebundene Gemeinde wird auch bei mehreren EGIDs
 nur einmal pro Sitzung gelesen.
+## Gemeinden
+
+`--municipalities` misst die Hoheitsgrenzen mit dem Fachmodell allein und
+mit CH112352. Die [BFS-Datei](../docs/gemeinden.md) wird vor der Messung für
+den Vergleich einmal per XTF-Writer in ein inhaltsgleiches XTF umgewandelt.
+Beide Varianten lesen und indexieren die Referenzen pro Sitzung neu.
+Die synthetische [Abfrage](Lookup.ili) wiederholt numerische Codes mit
+jeweils anderem Namen. Jede Abfrage muss genau eine Zeile treffen.
+
+Lokaler Java-25-Lauf im Arbeitsspeicher. Median aus neun Durchläufen nach
+vier Aufwärmrunden, für die synthetischen Daten aus drei nach einer.
+Die Allokation summiert zugewiesene Bytes des ausführenden Threads.
+Sie misst keine maximale Heap-Belegung.
+
+| Eingabe | ms | Allokation in MB | Speicherinhalt in Byte | Scans | Objektzugriffe |
+|---|---:|---:|---:|---:|---:|
+| Fachmodell | 5,04 | 2,84 | 42 640 | 22 | 23 |
+| CH112352 mit CSV | 15,66 | 30,96 | 402 317 | 24 | 4 584 |
+| CH112352 mit XTF | 24,09 | 34,79 | 402 318 | 24 | 4 584 |
+| 100 000 Referenzen, 1 Anfrage | 295,14 | 729,49 | 13 954 577 | 2 | 100 001 |
+| 100 000 Referenzen, 100 000 Anfragen | 591,73 | 1 594,74 | 26 308 770 | 2 | 200 000 |
+
+Eine separate Gegenprobe verglich nur die Feldzerlegung mit
+`iox-ili` (`8e966a08`, Methode `CsvReader.readValues`). Über die UTF-8-Bytes
+des BFS-Auszuges im Speicher, einschliesslich aller Spalten, ergab sich
+für 2 281 Zeilen derselbe Hash der Feldlisten. Median aus 51 Läufen nach
+35 Aufwärmrunden, abwechselnd gemessen. Die Ursprungsversion benötigte
+0,91 ms und 1 367 144 zugewiesene Byte, die angepasste 0,78 ms und
+914 816 Byte. Die Zahlen hängen von JVM und Systemlast ab.

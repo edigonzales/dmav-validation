@@ -1,0 +1,24 @@
+INTERLIS 2.4;
+MODEL Requests AT "https://example.org" VERSION "1" =
+    TOPIC Queries =
+        CLASS Request =
+            Code : 1 .. 9999;
+            Name : TEXT*100;
+        END Request;
+    END Queries;
+END Requests.
+
+MODEL Lookup AT "https://example.org" VERSION "1" =
+    IMPORTS Requests, BFS_Municipalities_V1, ObjectPool_V1_0;
+    VIEW TOPIC Checks =
+        DEPENDS ON Requests.Queries, BFS_Municipalities_V1.Register;
+        VIEW v_Request PROJECTION OF Requests.Queries.Request;
+        =
+            ALL OF Request;
+            MANDATORY CONSTRAINT OneMatch:
+                INTERLIS.elementCount(ObjectPool_V1_0.filter(
+                    ObjectPool_V1_0.allObjects(>BFS_Municipalities_V1.Register.AdministrativeUnit),
+                    "Level == 3 AND BfsCode == {Code} AND Name == {Name}")) == 1;
+        END v_Request;
+    END Checks;
+END Lookup.

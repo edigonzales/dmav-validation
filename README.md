@@ -2,8 +2,8 @@
 
 Die Distribution prüft lokale FULL-Transfers mit dem INTERLIS-Validator,
 dem Topologie-Plugin und den mitgelieferten [Modellprofilen](models/README.md).
-Das Profil `strict` kennt 94 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen und zehn [GWR-Regeln für Gebäudeadressen](docs/gwr.md) auf insgesamt 106.
-Die Validierung läuft offline. Der Starter kann vorab mit [`--gwr auto`](docs/gwr.md#zwölf-stunden-cache) den GWR-Auszug laden.
+Das Profil `strict` kennt 95 Zusatzregeln. `strict-gwr` ergänzt zwei EGID-Prüfungen und zehn [GWR-Regeln für Gebäudeadressen](docs/gwr.md) auf insgesamt 107.
+Die Validierung läuft standardmässig offline. Für [CH112352](docs/gemeinden.md) lässt sich der BFS-Abruf mit `--online-refdata` erlauben. Der Starter kann vorab mit [`--gwr auto`](docs/gwr.md#zwölf-stunden-cache) den GWR-Auszug laden.
 
 ## Schnellstart mit dem Plattform-ZIP
 
@@ -14,6 +14,7 @@ Starter `bin\dmav.bat`. Eine Java-Laufzeit ist im Plattform-ZIP enthalten.
 bin/dmav validate --refdata testsuite/datasets/Toleranzstufen.xtf \
   testsuite/datasets/FixpunkteKategorie3.xtf
 bin/dmav test CH031151
+bin/dmav test CH112352
 bin/dmav test Einzelobjekte
 bin/dmav test Grundstuecke
 bin/dmav test Rohrleitungen
@@ -22,7 +23,7 @@ bin/dmav test GWRC02a
 bin/dmav test
 ```
 
-`dmav test` führt alle 106 FULL-Paare aus. `dmav test --all` schliesst
+`dmav test` führt alle 107 FULL-Paare aus. `dmav test --all` schliesst
 die technischen Integrations- und Speichertests ein.
 
 `dmav validate meine-daten.xtf` aktiviert die Zusatzmodelle anhand der
@@ -39,7 +40,7 @@ Ausführung mit anderen Validatoren.
 | [Einzelobjekte](docs/einzelobjekte.md) | 38 | GWRC02c |
 | [Toleranzstufen und Nomenklatur](docs/perimeter.md) | 2 | |
 | [Bodenbedeckung](docs/perimeter.md) | 4 | GWRC02a |
-| [HoheitsgrenzenAV](docs/perimeter.md) | 3 | |
+| [HoheitsgrenzenAV](docs/perimeter.md) mit [Gemeindeverzeichnis](docs/gemeinden.md) | 4 | |
 | [Grundstücke](docs/grundstuecke.md) | 11 | |
 | [Gebäudeadressen](docs/gebaeudeadressen.md) | 12 | GWRB01, GWRB02, GWRC02–05, GWRC07–09, GWRC13 |
 | [Rohrleitungen](docs/rohrleitungen.md) | 2 | |
@@ -48,7 +49,7 @@ Ausführung mit anderen Validatoren.
 
 ```sh
 data=testsuite/datasets
-bin/dmav validate --storage memory --json \
+bin/dmav validate --config testsuite/municipalities.ini --storage memory --json \
   --scope 449 --refmapping testsuite/mappings/Gebaeudeadressen-449.xtf \
   "$data/Gebaeudeadressen.xtf" testsuite/references/dmav/Grundstuecke.xtf \
   "$data/FixpunkteKategorie3.xtf" "$data/Toleranzstufen.xtf" \
@@ -59,8 +60,9 @@ bin/dmav validate --storage memory --json \
 Der Lauf prüft 20 465 Primärobjekte. Die 12 582 Objekte aus dem Grundstücke-Basket
 dienen zugleich den anderen Themen als Vergleichsdaten. Das Mapping
 lädt die sechs Objekte des lokalen Ortschaftenauszugs als Referenzen.
+Die INI bindet den BFS-Auszug vom 1. Januar 2026 mit 2 280 Zeilen ein.
 Die bereits primär gelieferte Bodenbedeckung wird nur einmal gelesen.
-Der Grundbestand enthält kein Bergwerk. Zwei der 94 Regeln haben deshalb
+Der Grundbestand enthält kein Bergwerk. Zwei der 95 Regeln haben deshalb
 nur in den synthetischen FULL-Fällen Kandidaten.
 
 Der Lauf findet keine Verletzung und endet mit **Code 5**. Vollständige
@@ -148,7 +150,7 @@ Die beiden JPMS-Module `dmav-topology` und `ilivalid-gwr` registrieren
 Der gemeinsame Validator stellt die allgemeinen Funktionen, Parameterbindung, Objektzugriff
 und Geometriedienste. Hinweise zu [Topologie](docs/topologie.md),
 [Messungen](benchmarks/README.md) und [Fremdquellen](NOTICE.md) ergänzen
-die Abnahme. CH112352 bleibt offen. GWRC10 ist in der Geowerkstatt-Quelle auskommentiert.
+die Abnahme. GWRC10 ist in der Geowerkstatt-Quelle auskommentiert.
 
 ## CI und Snapshots
 

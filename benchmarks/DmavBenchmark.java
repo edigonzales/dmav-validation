@@ -1,6 +1,7 @@
 package guru.interlis.dmav;
 
 import com.sun.management.ThreadMXBean;
+import guru.interlis.csv.*;
 import guru.interlis.execution.CancellationToken;
 import guru.interlis.model.QualifiedName;
 import guru.interlis.transfer.*;
@@ -85,6 +86,10 @@ class DmavBenchmark {
             throw new UnsupportedOperationException("Requires JVM thread allocation counters");
         }
         ALLOCATION.setThreadAllocatedMemoryEnabled(true);
+        if (Arrays.equals(args, new String[]{"--municipalities"})) {
+            municipalities();
+            return;
+        }
         if (Arrays.equals(args, new String[]{"--addresses"})) {
             addresses();
             return;
@@ -109,7 +114,7 @@ class DmavBenchmark {
             perimeter(args[0].equals("--land-cover"));
             return;
         }
-        throw new IllegalArgumentException("Expected --addresses, --pipelines, --pipelines-mixed, --parcels, --einzelobjekte, --perimeter, --land-cover or --references");
+        throw new IllegalArgumentException("Expected --municipalities, --addresses, --pipelines, --pipelines-mixed, --parcels, --einzelobjekte, --perimeter, --land-cover or --references");
     }
 
     private static final class AddressGeometry implements GeometryEngine {
@@ -142,6 +147,78 @@ class DmavBenchmark {
                     return result;
                 }
             });
+        }
+    }
+
+    private static void municipalities() throws Exception {
+        var schema = Models.compile("DMAV_HoheitsgrenzenAV_Gemeinde_Validierung_V1_0");
+        var model = "DMAV_HoheitsgrenzenAV_V1_0";
+        var roots = TransferModels.withReferences(schema, List.of(model));
+        var transfer = ((TransferPlanningResult.Ready) TransferPlanner.plan(schema, TransferPlanner.Names.ORIGINAL, roots)).plan();
+        var primary = schema.queries().findQualifiedName(QualifiedName.of(model));
+        var plans = new ArrayList<ValidationPlan>();
+        for (var selected : List.of(List.<guru.interlis.model.SymbolRef>of(), schema.rootModels())) {
+            plans.add(((ValidationPlanningResult.Ready) ValidationPlanner.plan(transfer, ValidationProfile.DATASET,
+                    Models.bindings(schema), primary, selected)).plan());
+        }
+        var data = Files.readAllBytes(Models.DATA.resolve("HoheitsgrenzenAV.xtf"));
+        var csv = Files.readAllBytes(Models.DATA.resolve("../references/bfs/municipalities.csv"));
+        var options = Models.profile("strict").csvSource("municipalities").options();
+        var xml = new java.io.ByteArrayOutputStream();
+        try (var reader = new CsvReader(transfer, new ByteArrayInputStream(csv), options);
+             var writer = new guru.interlis.xtf24.Xtf24Writer(transfer, xml)) {
+            for (var e = reader.readNext(TOKEN); e.isPresent(); e = reader.readNext(TOKEN)) writer.write(e.get());
+        }
+        var xtf = xml.toByteArray();
+        measure(List.of("baseline", "CH112352 CSV", "CH112352 equivalent XTF"), 4, 9, stage ->
+                lookup(plans.get(stage == 0 ? 0 : 1), () -> new Xtf24Reader(transfer, new ByteArrayInputStream(data)),
+                        () -> stage == 1 ? new CsvReader(transfer, new ByteArrayInputStream(csv), options)
+                                : new Xtf24Reader(transfer, new ByteArrayInputStream(xtf)), "CH112352", stage == 0 ? 0 : 1));
+
+        var synthetic = Models.compile(Models.STRICT, List.of("Lookup"), Models.HOME.resolve("benchmarks/Lookup.ili"));
+        var both = TransferModels.withReferences(synthetic, List.of("Requests"));
+        var mapping = ((TransferPlanningResult.Ready) TransferPlanner.plan(synthetic, TransferPlanner.Names.ORIGINAL, both)).plan();
+        var plan = ((ValidationPlanningResult.Ready) ValidationPlanner.plan(mapping, ValidationProfile.DATASET,
+                Models.bindings(synthetic), synthetic.queries().findQualifiedName(QualifiedName.of("Requests")),
+                synthetic.rootModels())).plan();
+        var query = CsvReadOptions.builder().targetClass("Requests.Queries.Request").build();
+        var requests = new StringBuilder("Code,Name\n");
+        var register = new StringBuilder("Level,BfsCode,Name\n");
+        for (int i = 0; i < 100_000; i++) {
+            var row = (1 + i % 9999) + ",Place" + i + "\n";
+            register.append("3,").append(row);
+            requests.append(row);
+        }
+        var all = requests.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var one = "Code,Name\n1,Place0\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var rows = register.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        measure(List.of("100k rows, 1 lookup", "100k rows, 100k lookups"), 1, 3, stage ->
+                lookup(plan, () -> new CsvReader(mapping, new ByteArrayInputStream(stage == 0 ? one : all), query),
+                        () -> new CsvReader(mapping, new ByteArrayInputStream(rows), options), "OneMatch", stage == 0 ? 1 : 100_000));
+    }
+
+    private static Sample lookup(ValidationPlan plan, java.util.function.Supplier<TransferReader> primary,
+                                 java.util.function.Supplier<TransferReader> reference, String rule, int expected) {
+        long bytes = ALLOCATION.getCurrentThreadAllocatedBytes();
+        long start = System.nanoTime();
+        try (var storage = new Storage();
+             var session = DatasetValidator.session(plan, DatasetOptions.defaults(), storage)) {
+            try (var input = primary.get()) {
+                session.readInput(new InputDescriptor(new InputId("data"), InputRole.PRIMARY), input, TOKEN);
+            }
+            if (expected > 0) try (var input = reference.get()) {
+                session.readInput(new InputDescriptor(new InputId("reference"), InputRole.REFERENCE), input, TOKEN);
+            }
+            var report = session.finish(TOKEN);
+            var result = new Sample(System.nanoTime() - start, ALLOCATION.getCurrentThreadAllocatedBytes() - bytes,
+                    storage.usage().bytes(), storage.scans, storage.loads);
+            long checked = report.coverage().constraints().stream().filter(row ->
+                    plan.declarationName(row.constraint()).last().equals(rule)
+                    && row.status() == ValidationCoverage.ConstraintStatus.CHECKED)
+                    .mapToLong(ValidationCoverage.ConstraintCount::occurrences).sum();
+            if (report.detectedViolations() != 0 || checked != expected)
+                throw new AssertionError(report.examples() + " checked=" + checked);
+            return result;
         }
     }
 

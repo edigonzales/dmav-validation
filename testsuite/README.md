@@ -19,7 +19,7 @@ erwarten einen Fehler. Die Regelkennung in der Diagnose ist ausschlaggebend.
 
 Im entpackten Plattformpaket führt `bin/dmav test CH031151` das Paar,
 `bin/dmav test Grundstuecke` alle elf Paare dieses Themas und `bin/dmav test`
-alle 106 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
+alle 107 Paare aus. Dabei werden die kompilierten Modelle und Pläne innerhalb
 des Laufs wiederverwendet. `bin/dmav test --all` ergänzt die technischen
 Integrationstests einschliesslich separater CLI-Prozesse für die
 Speichervarianten und kann mehrere Minuten dauern. Unbekannte Kennungen
@@ -39,7 +39,7 @@ die zusätzlichen Eingaben. Die folgenden Pfade gelten relativ zu `testsuite`.
 | CH043452, CH054351 | `references/synthetic/Testfixpunkte.xtf`, `datasets/FixpunkteKategorie3.xtf`, `references/synthetic/LandUndGrenzpunkt.xtf` |
 | Übrige Einzelobjekte ohne GWR | Keine |
 | Toleranzstufen, Nomenklatur, übrige Bodenbedeckung | `references/synthetic/Liegenschaft.xtf` |
-| HoheitsgrenzenAV | `references/dmav/Grundstuecke.xtf` |
+| HoheitsgrenzenAV | `references/dmav/Grundstuecke.xtf` und [BFS-CSV](references/bfs/municipalities.csv) über [municipalities.ini](municipalities.ini) für [CH112352](../docs/gemeinden.md) |
 | CH086951 | `references/synthetic/GrundstueckeLFP3.xtf` |
 | CH087251, CH087252, CH087351 | `references/synthetic/GrundstueckeLFP3.xtf` und `references/synthetic/Testfixpunkte.xtf` |
 | Übrige Grundstücksfälle | Keine |
@@ -67,7 +67,7 @@ bin/dmav validate --json --refdata testsuite/datasets/Toleranzstufen.xtf \
   testsuite/cases/FixpunkteKategorie3/CH031151/invalid.xtf
 ```
 
-Die 106 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
+Die 107 Paare enthalten Auszüge mit ihren Nachführungen, vollständige Baskets
 oder gezielt konstruierte Geometrien. Bei den Fixpunkten variieren Höhe,
 Genauigkeit und zugehörige Toleranzstufe. Bei den Einzelobjekten wechseln
 Objektart und Geometrie. Die Flächenvergleiche prüfen Abweichungen über

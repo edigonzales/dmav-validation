@@ -22,7 +22,7 @@ public final class Main {
                         dmav validate [--config SOURCE] [--model TOPIC] [--refdata FILE] [--storage memory|mvstore|file-pool] [--json] FILE...
                         dmav validate --profile strict-gwr --scope BFS --gwr FILE|URL|auto [options] FILE...
                         dmav validate [--config SOURCE] --explain-config [--json]
-                        Options: --scope BFS --language CODE --data-repository DIR --refmapping SOURCE
+                        Options: --online-refdata --scope BFS --language CODE --data-repository DIR --refmapping SOURCE
                                  --ref-model NAME --repository DIR
                         dmav test [TOPIC|RULE|--all]
                         """);
@@ -59,6 +59,10 @@ public final class Main {
                 data.add(option);
             } else if (option.equals("--")) {
                 positional = true;
+            } else if (option.equals("--online-refdata")) {
+                command.remove("--offline");
+                command.add("--offline-models");
+                command.add(option);
             } else if (option.equals("--explain-config")) {
                 explain = true;
                 command.add(option);

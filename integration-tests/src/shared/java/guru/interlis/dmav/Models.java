@@ -61,10 +61,10 @@ final class Models {
         return compile(STRICT, List.of(roots));
     }
 
-    static CompiledSchema compile(Path directory, List<String> models) throws Exception {
+    static CompiledSchema compile(Path directory, List<String> models, Path... additional) throws Exception {
         var sources = new LinkedHashMap<SourceId, SourceText>();
         try (var files = Files.list(directory)) {
-            for (var file : files.filter(p -> p.toString().endsWith(".ili")).sorted().toList()) {
+            for (var file : java.util.stream.Stream.concat(files, Arrays.stream(additional)).filter(p -> p.toString().endsWith(".ili")).sorted().toList()) {
                 var id = new SourceId(file.toUri().toString());
                 sources.put(id, new SourceText(id, new SourceRevision(1), Files.readString(file)));
             }
