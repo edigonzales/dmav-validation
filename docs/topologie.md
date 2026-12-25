@@ -24,7 +24,7 @@ ein räumlicher Endpunktindex aufgebaut. Der zweite Durchgang umfasst
 auch Segmente mit exakten Treffern. Nur so bleibt eine andere gemeinsame
 Referenz innerhalb der Toleranz auffindbar. Bei `covers` genügt die
 exakte Zugehörigkeit jedes Segments zu irgendeiner Referenz.
-[Vergleichsregeln und Grenzwerte](https://github.com/edigonzales/interlis-java/blob/main/docs/contracts/norm-decisions.md#punkt--und-grenzvergleiche-in-dmav)
+[Vergleichsregeln und Grenzwerte](https://github.com/edigonzales/interlis-compiler/blob/main/docs/contracts/norm-decisions.md#punkt--und-grenzvergleiche-in-dmav)
 gelten für beide Topologieversionen. Fehlende oder numerisch unentscheidbare
 Geometrieauswertungen ergeben keine fachliche Verletzung.
 

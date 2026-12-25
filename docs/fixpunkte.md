@@ -44,7 +44,7 @@ Nachführungsobjekte bleiben erhalten.
 `Toleranzstufen.xtf` enthält aus derselben Datei den vollständigen Basket
 `b0dd459e-8e72-4df4-a341-9f407158e87a` mit zwei Nachführungen und elf Flächen.
 Für die vier Kreisbögen sind die Originalwerte in der vom strengen XTF-2.4-Reader
-erwarteten [Elementreihenfolge](https://github.com/edigonzales/interlis-java/blob/main/docs/contracts/norm-decisions.md#xtf-decision-39)
+erwarteten [Elementreihenfolge](https://github.com/edigonzales/interlis-compiler/blob/main/docs/contracts/norm-decisions.md#xtf-decision-39)
 `c1, c2, a1, a2` angeordnet. Die XTF-Kopien sind eigenständige lokale FULL-Transfers.
 
 | Fall | Ersetzte TID | Erwartete Verletzung | Code mit Flächen | Code ohne Flächen |

@@ -72,7 +72,7 @@ Dieser Aufruf zeigt die beiden aktivierten Prüfmodelle ohne Datenbankzugriff.
 Modellmetadaten. Die Diagnose behält ihre Regelkennung und den Schweregrad.
 
 Die [Beispiele der Testsuite](../testsuite/examples/README.md) sind lokal
-ausführbar. Der [CLI-Vertrag](https://github.com/edigonzales/interlis-java/blob/main/docs/usage/validator.md#ini-konfiguration)
+ausführbar. Der [CLI-Vertrag](https://github.com/edigonzales/interlis-validator/blob/main/docs/usage/validator.md#ini-konfiguration)
 beschreibt alle unterstützten Optionen.
 
 Für Hoheitsgrenzen lädt die Quelle `municipalities` das

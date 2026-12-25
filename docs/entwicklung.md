@@ -4,7 +4,7 @@ Gradle bezieht die Bibliotheken und das plattformunabhängige ZIP
 `guru.interlis:interlis-validator-bindist` aus dem
 [SOGEO-Snapshot-Repository](https://jars.sogeo.services/snapshots/).
 In [gradle.properties](../gradle.properties) wählt `interlisVersion` die Version des
-[Compiler-SDK](https://github.com/edigonzales/interlis-java). `validatorVersion` wählt
+[Compiler-SDK](https://github.com/edigonzales/interlis-compiler). `validatorVersion` wählt
 die fünf SDK-Module und das CLI-ZIP aus [interlis-validator](https://github.com/edigonzales/interlis-validator).
 Die Plugins verwenden dieselbe Validator-API wie der ausgelieferte Starter. Für einen eigenständigen Checkout genügt folgender Build.
 
@@ -25,7 +25,7 @@ beide Checkouts ein. Ohne `--include-build` verwendet Gradle die Snapshots.
 ```sh
 ./gradlew --include-build ../interlis-validator installDist
 ./gradlew --include-build ../interlis-validator test --tests '*ParcelTest'
-./gradlew --include-build ../interlis-java --include-build ../interlis-validator check benchmarkClasses
+./gradlew --include-build ../interlis-compiler --include-build ../interlis-validator check benchmarkClasses
 ```
 
 Gradle baut die benötigten Projekte und das CLI-ZIP ohne lokale Maven-Publikation.
@@ -53,7 +53,7 @@ die Abnahme. GWRC10 ist in der Geowerkstatt-Quelle auskommentiert.
 
 [GitHub Actions](../.github/workflows/ci.yml) prüft DMAV mit Java 25 auf Linux x86-64.
 Der Workflow aktualisiert die SOGEO-Snapshots vor dem Build. Bei gemeinsamen
-Änderungen zuerst die Compiler-Snapshots aus `interlis-java`, dann das SDK und
+Änderungen zuerst die Compiler-Snapshots aus `interlis-compiler`, dann das SDK und
 die CLI aus `interlis-validator` veröffentlichen und danach den DMAV-Build starten.
 Pull Requests laufen ohne SOGEO-Zugangsdaten. Reine Markdown-Änderungen
 lösen keinen automatischen Lauf aus.

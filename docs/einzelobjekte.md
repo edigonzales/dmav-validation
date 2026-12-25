@@ -43,8 +43,8 @@ bleibt als strenger Compiler-Test mit 81 Typfehlern erhalten.
 Der Header nennt das Fachmodell. 20 Nachführungen, 666 Einzelobjekte
 und 436 Messpunkte behalten ihre TIDs, Werte und Reihenfolge.
 
-Für den strengen Reader stehen bei 17 [Kreisbögen](https://github.com/edigonzales/interlis-java/blob/main/docs/contracts/norm-decisions.md#xtf-decision-39)
-`c1, c2` vor `a1, a2`. Bei 36 [gruppierten Strukturattributen](https://github.com/edigonzales/interlis-java/blob/main/docs/contracts/norm-decisions.md#xtf-decision-41)
+Für den strengen Reader stehen bei 17 [Kreisbögen](https://github.com/edigonzales/interlis-compiler/blob/main/docs/contracts/norm-decisions.md#xtf-decision-39)
+`c1, c2` vor `a1, a2`. Bei 36 [gruppierten Strukturattributen](https://github.com/edigonzales/interlis-compiler/blob/main/docs/contracts/norm-decisions.md#xtf-decision-41)
 erhält jeder Eintrag ein eigenes Attribut-Element. Betroffen sind 30
 Linienelement-, vier Objektname- und zwei Flächenelement-Attribute.
 
